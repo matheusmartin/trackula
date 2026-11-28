@@ -1,5 +1,5 @@
 import { cellFill, isFullCell } from '../../model/CellFill.js';
-import { formatCompact, formatNumber, formatPoints, formatValue, shortDay } from '../../model/Format.js';
+import { dayText, formatCompact, formatNumber, formatPoints, formatValue } from '../../model/Format.js';
 import { metricDayKey } from '../../model/LogEntry.js';
 import { GoalMark, NumberMetric, YesNoMetric, goalMark } from '../../model/Metric.js';
 import { countInputProps } from './CountInputModifier.js';
@@ -52,7 +52,7 @@ export function DayCell({
 }) {
   if (day.isAfter(today)) return <span class="day-cell day-cell-after" aria-hidden="true" />;
   const shown = value == null ? null : (points ?? pointsOfValue(metric, value));
-  const description = `${metric.name}, ${shortDay(day)}: ${valueText(metric, value, shown)}${hint(metric)}`;
+  const description = `${metric.name}, ${dayText(day, today)}: ${valueText(metric, value, shown)}${hint(metric)}`;
   const classes = [
     'day-cell',
     ...fillClasses(shown),
@@ -95,7 +95,7 @@ export function DayCell({
 export function ScoreCell({ day, today, score, showsDay = false }) {
   if (day.isAfter(today)) return <span class="day-cell day-cell-after" aria-hidden="true" />;
   const points = score == null ? null : score / 100;
-  const description = `${shortDay(day)}: ${score == null ? 'no score' : `score ${formatNumber(score)}%`}`;
+  const description = `${dayText(day, today)}: ${score == null ? 'no score' : `score ${formatNumber(score)}%`}`;
   return (
     <span
       class={['day-cell', ...fillClasses(points), showsDay ? 'day-cell-with-day' : null].filter(Boolean).join(' ')}

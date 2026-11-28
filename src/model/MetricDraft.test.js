@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
+import { dayText } from './Format.js';
 import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
 import {
   DraftField,
@@ -216,13 +217,23 @@ describe('MetricDraft', () => {
     expect(water.copy({ usesTrend: true }).equals(water)).toBe(false);
   });
 
-  test('the deleted summary gives the number of values and the last day', () => {
-    expect(deletedSummary({ id: 's', values: 142, lastDay: Day.of(2026, 10, 30), isYesNo: false })).toBe(
+  test('the deleted summary gives the number of values and the last day, with its year if it is another year', () => {
+    /**
+     * The text of a day for `today`.
+     * @param {Day} today
+     * @returns {(day: Day) => string}
+     */
+    const textOn = (today) => (d) => dayText(d, today);
+    const thisYear = textOn(Day.of(2026, 11, 28));
+    expect(deletedSummary({ id: 's', values: 142, lastDay: Day.of(2026, 10, 30), isYesNo: false }, thisYear)).toBe(
       '142 values · last on Oct 30',
     );
-    expect(deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isYesNo: false })).toBe(
+    expect(deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isYesNo: false }, thisYear)).toBe(
       '1 value · last on Oct 3',
     );
-    expect(deletedSummary({ id: 's', values: 0, lastDay: null, isYesNo: false })).toBe('No values');
+    expect(
+      deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isYesNo: false }, textOn(Day.of(2027, 1, 2))),
+    ).toBe('1 value · last on Oct 3, 2026');
+    expect(deletedSummary({ id: 's', values: 0, lastDay: null, isYesNo: false }, thisYear)).toBe('No values');
   });
 });

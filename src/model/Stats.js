@@ -83,6 +83,19 @@ export class YesNoStats {
 export const STRENGTH_WEIGHT = 0.05;
 
 /**
+ * `days` without today if `values` has no value on today. Today is not over: a day without a value yet is not a missed
+ * day. Example: before the first value of the day, the done rate of a yes/no metric does not go down.
+ * @template T
+ * @param {Day[]} days The days of a period, oldest first.
+ * @param {Map<Day, T>} values
+ * @param {Day} today
+ * @returns {Day[]}
+ */
+export function withoutOpenToday(days, values, today) {
+  return days.at(-1) === today && !values.has(today) ? days.slice(0, -1) : days;
+}
+
+/**
  * The yes/no numbers of `states` for the period `days`. `today` is the last day of the period.
  * @param {Map<Day, boolean>} states
  * @param {Day[]} days

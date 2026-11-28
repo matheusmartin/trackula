@@ -43,6 +43,18 @@ export function shortDay(day) {
 }
 
 /**
+ * The text of a day alone: the short month and the day, and the year only if it is not the year of `today`.
+ * Examples, with today in 2026: "Sep 28", "Dec 30, 2025". A period or a bar label gives its own year: see
+ * {@link formatDateRange} and {@link barLabel}.
+ * @param {Day} day
+ * @param {Day} today
+ * @returns {string}
+ */
+export function dayText(day, today) {
+  return day.year === today.year ? shortDay(day) : `${shortDay(day)}, ${day.year}`;
+}
+
+/**
  * `value` without zeros at the end. Examples: 82 → "82", 2.5 → "2.5".
  *
  * This also removes float noise, for example 82.10000000000001 → "82.1" and 82.00000000000001 → "82". For values of

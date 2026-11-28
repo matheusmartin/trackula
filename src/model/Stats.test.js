@@ -13,6 +13,7 @@ import {
   strength,
   trend,
   yesNoStates,
+  withoutOpenToday,
   yesNoStats,
 } from './Stats.js';
 import { byId, meditate, rows } from './testing/Fixtures.js';
@@ -53,6 +54,13 @@ describe('Stats', () => {
     expect(s.streaks).toEqual([2, 3]);
     // Today without entry yet: the current streak counts up to yesterday.
     expect(yesNoStats(states, range(8), day(7)).currentStreak).toBe(3);
+  });
+
+  test('withoutOpenToday drops today only if today has no value', () => {
+    expect(withoutOpenToday(range(8), states, day(7))).toEqual(range(7));
+    expect(withoutOpenToday(range(7), states, day(6))).toEqual(range(7));
+    // A period that ends before today keeps all its days.
+    expect(withoutOpenToday(range(4), states, day(7))).toEqual(range(4));
   });
 
   test('yesNoStats weekday rates', () => {

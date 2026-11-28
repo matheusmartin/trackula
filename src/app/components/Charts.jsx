@@ -1,5 +1,5 @@
 // The chart kinds of the chart cards: bars, stacked bars, lines, a donut, bars over time and range bars.
-import { barLabel, barTitle, formatNumber, formatPercent, shortDay } from '../../model/Format.js';
+import { barLabel, barTitle, formatNumber, formatPercent } from '../../model/Format.js';
 import {
   COLUMN_UNITS,
   ChartCard,
@@ -17,6 +17,7 @@ import {
   spokenValues,
   yScale,
 } from './ChartParts.jsx';
+import { useDayText } from './DayText.js';
 import './Charts.css';
 
 /** @import { JSX } from 'preact' */
@@ -265,6 +266,7 @@ export function Legend({ parts }) {
  * @returns {JSX.Element}
  */
 export function LineChart({ title, description, days, values, trend = null, dots = true, decimals = 2, range = null }) {
+  const dayText = useDayText();
   const present = values.filter((v) => v != null);
   const all = [...present, ...(trend ?? []).filter((v) => v != null)];
   if (all.length === 0) {
@@ -286,8 +288,8 @@ export function LineChart({ title, description, days, values, trend = null, dots
    */
   const format = (value) => formatNumber(value, decimals);
   const spoken =
-    `${title}: from ${format(shown[0])} on ${shortDay(days[0])} to ` +
-    `${format(shown[shown.length - 1])} on ${shortDay(days[days.length - 1])}, lowest ` +
+    `${title}: from ${format(shown[0])} on ${dayText(days[0])} to ` +
+    `${format(shown[shown.length - 1])} on ${dayText(days[days.length - 1])}, lowest ` +
     `${format(Math.min(...shown))}, highest ${format(Math.max(...shown))}`;
   const width = Math.max(1, values.length - 1);
   /**
@@ -327,14 +329,14 @@ export function LineChart({ title, description, days, values, trend = null, dots
                     cy={coordinate(y(v) * PLOT_SCALE)}
                     r={values.length > 60 ? '1.5' : '2.5'}
                   >
-                    <title>{`${shortDay(days[i])}: ${format(v)}`}</title>
+                    <title>{`${dayText(days[i])}: ${format(v)}`}</title>
                   </circle>
                 ),
               )}
           </svg>
           <div class="chart-ends chart-labels chart-label">
-            <span>{shortDay(days[0])}</span>
-            <span>{shortDay(days[days.length - 1])}</span>
+            <span>{dayText(days[0])}</span>
+            <span>{dayText(days[days.length - 1])}</span>
           </div>
         </div>
       </div>

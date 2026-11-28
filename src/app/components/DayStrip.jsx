@@ -1,8 +1,9 @@
 import { useRef } from 'preact/hooks';
 import { weekBars } from '../../model/DayBars.js';
-import { barLabel, shortDay } from '../../model/Format.js';
+import { barLabel } from '../../model/Format.js';
 import { roundHalfAwayFromZero } from '../../model/Numbers.js';
 import { BarUnit } from '../../model/Zoom.js';
+import { useDayText } from './DayText.js';
 import { useElementWidth } from './ElementWidth.js';
 import './DayStrip.css';
 
@@ -65,6 +66,7 @@ export function DayStrip({
   months = true,
 }) {
   const [measure, width] = useElementWidth();
+  const dayText = useDayText();
   // The pointer that drags on the strip. Null: no drag.
   const dragging = useRef(/** @type {number | null} */ (null));
   const plot = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -127,7 +129,7 @@ export function DayStrip({
           {shown.map((bar, i) => {
             const out = from != null && to != null && (bar.end.isBefore(from) || bar.start.isAfter(to));
             const opacity = (bar.weekend ? 0.5 : 1) * (out ? 0.3 : 1);
-            const day = bar.start === bar.end ? shortDay(bar.start) : `Week of ${shortDay(bar.start)}`;
+            const day = bar.start === bar.end ? dayText(bar.start) : `Week of ${dayText(bar.start)}`;
             const h = bar.height == null ? 1.5 : Math.max(1, bar.height * height);
             return (
               <rect

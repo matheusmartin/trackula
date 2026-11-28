@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CountQueue } from '../../model/CountQueue.js';
 import { daysBetween } from '../../model/Day.js';
-import { formatNumber, shortDay, withUnit } from '../../model/Format.js';
+import { dayText, formatNumber, withUnit } from '../../model/Format.js';
 import { metricDayKey, planValue } from '../../model/LogEntry.js';
 import { CALENDAR_DAYS, DayLayout, MainView, dayLayoutOf } from '../../model/MainView.js';
 import { NumberMetric, YesNoMetric, groupOf, metricsOf } from '../../model/Metric.js';
@@ -236,7 +236,7 @@ export function TodayPage({
         const last = cells.at(-1);
         if (last == null || undoCells.length === 0) return;
         const value = dayValues(last.metric, written.log, new Map()).get(last.day) ?? null;
-        setUndo({ text: writeText(last.metric, last.day, value), cells: undoCells });
+        setUndo({ text: writeText(last.metric, last.day, value, today), cells: undoCells });
       },
     );
   }
@@ -579,12 +579,13 @@ function problemsText(count) {
  * @param {Metric} metric
  * @param {Day} day
  * @param {number | null} value
+ * @param {Day} today
  * @returns {string}
  */
-function writeText(metric, day, value) {
+function writeText(metric, day, value, today) {
   let text = 'no value';
   if (value != null && metric instanceof YesNoMetric) text = value === 1 ? 'yes' : 'no';
   else if (value != null && metric instanceof NumberMetric)
     text = withUnit(formatStep(value, metric.step), metric.unit);
-  return `${metric.name}: ${text} on ${shortDay(day)}.`;
+  return `${metric.name}: ${text} on ${dayText(day, today)}.`;
 }

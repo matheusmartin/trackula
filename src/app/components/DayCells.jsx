@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { shortDay } from '../../model/Format.js';
+import { dayText } from '../../model/Format.js';
 import { metricDayKey, parseMetricDay } from '../../model/LogEntry.js';
 import { NumberMetric, YesNoMetric } from '../../model/Metric.js';
 import { pointsByMetric } from '../../model/Score.js';
@@ -118,7 +118,7 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
       <NumberEditor
         key={`${m.id} ${d}`}
         metric={m}
-        label={`${m.name} · ${d === today ? 'today' : shortDay(d)}`}
+        label={`${m.name} · ${d === today ? 'today' : dayText(d, today)}`}
         current={values.get(d) ?? null}
         start={near == null ? null : (values.get(near) ?? null)}
         busy={busy}

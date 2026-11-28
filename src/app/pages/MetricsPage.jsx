@@ -15,6 +15,7 @@ import { useNavigator, useRoute } from '../Navigation.js';
 import { AppCard } from '../components/AppCard.jsx';
 import { AppIconButton } from '../components/AppIconButton.jsx';
 import { Button } from '../components/Button.jsx';
+import { useDayText } from '../components/DayText.js';
 import { useElementWidth } from '../components/ElementWidth.js';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Notice, NoticeKind } from '../components/Notice.jsx';
@@ -122,6 +123,7 @@ function targetOf(route, data) {
  * @returns {JSX.Element}
  */
 export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
+  const dayText = useDayText();
   const navigator = useNavigator();
   const route = useRoute(navigator);
   const [measure, width] = useElementWidth();
@@ -270,7 +272,7 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
             <OtherRow
               key={deleted.id}
               title={deleted.id}
-              text={deletedSummary(deleted)}
+              text={deletedSummary(deleted, dayText)}
               button="Restore"
               enabled={!busy}
               onClick={() => openForm(Route.restoreMetric(deleted.id))}
