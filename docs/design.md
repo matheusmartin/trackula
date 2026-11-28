@@ -1,8 +1,8 @@
 # Design
 
-Status: phase 1 of the consolidation, for review. This file gives the look of the app: colors, type, space, layout,
-components, number formats and interaction. `docs/product.md` gives the behavior and the words. Phase 3 puts these
-rules in the code, and phase 4 applies them to each screen. Until then, the app does not follow all of them.
+This file gives the look of the app: colors, type, space, layout, components, number formats and interaction.
+`docs/product.md` gives the behavior and the words. "Open items" at the end lists the rules that the code does not
+follow yet.
 
 The tokens are CSS variables in `src/app/theme.css`. A rule of the app uses a token, not a fixed value. Example:
 `gap: var(--space-3)`, not `gap: 12px`.
@@ -18,9 +18,9 @@ Each color has one role, the same on all screens. The table gives the light and 
 | Accent | `--primary` | `#b8321a` | `#ff8c66` | Links, text buttons, the focus ring. | Data, warnings. |
 | Selected | `--primary-container` | `#ffdfd4` | `#7a2a14` | The selected item of the navigation and of the chips. | Data. |
 | Data | `--cell-image`, `--cell`, `--on-cell` | `#c3540a` → `#b5470a`, `#bd4e0a`, white | the same gradient, `#ec7a3b` | The day cells (`--cell-image`), the bars, lines and dots of the charts (`--cell`), the fill of a Today tile, the score, a change for the better. | Text. |
-| Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: the range of the 4 weeks before, a `no` in the day strip, the start of the color scale of the day bars. | The main data. |
+| Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: a `no` in the day strip, the start of the color scale of the day bars. | The main data. |
 | No points | `--cell-value` | `#e2e6eb` | `#323c49` | A day cell with a value and 0 points. | — |
-| Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, the `no` days of a yes/no metric, a bar below 0, the diamond of this week. | The main data. |
+| Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, the `no` days of a yes/no metric, a bar below 0. | The main data. |
 | Warning | `--warning`, `--warning-container` | `#b45309`, `#fde7cf` | `#f0a35a`, `#4d2c0a` | Sheet warnings, the warning sign of a tile over a limit. | Day cells, charts. |
 | Error | `--error`, `--error-container` | `#ba1a1a`, `#ffdad6` | `#ffb4ab`, `#93000a` | A failed write or load, an invalid field. | Data. |
 | Neutral | `--surface…`, `--on-surface…`, `--outline…` | slate grey | slate blue | Pages, cards, text, borders. | — |
@@ -143,26 +143,24 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
 
 ## Components
 
-The shared components. Each one replaces the parts in the right column. Phases 2 and 3 made `PeriodBar`, `Notice`,
-`Snackbar` (with Undo), `Button`, `Dialog`, `KeyNumbers` (in `ChartParts.jsx`) and a first `TextField`. Phase 4 makes
-the others with the redraw of their screens: the Days screen made `DayCell`, the metric detail made the first
-`Calendar`.
+The shared components, in `src/app/components/`. A screen uses them, and does not make its own version.
 
-| Component | Variants | Replaces |
+| Component | File | Variants and use |
 |---|---|---|
-| `Button` | `main` (the main action, the gradient), `filled`, `outlined`, `text`; 40 or 48 px high; tones primary, error, neutral, inverse, inherit | `PrimaryButton` and the button classes of the screens (done) |
-| `IconButton` | standard, small | `AppIconButton` |
-| `Chip` | filter (one or more selected) | `GroupChips`, the kind and goal chips of the form |
-| `Card` | with title, description and content | the chart cards, the calendar headings, the tiles' frame |
-| `KeyNumbers` | — | `KeyNumbers` in `ChartParts.jsx` (done) |
-| `DayCell` | see "Day cell" | the cells of `HabitTable`, `MonthCalendar` and `ScoreCalendar` (done: `DayCell` and `ScoreCell` in `DayCell.jsx`) |
-| `Calendar` | editable, read-only | `MonthCalendar` and `ScoreCalendar` (done: both are a `MonthsCard` in `MonthCalendar.jsx`; the cells of the metric come from `useDayCells`) |
-| `PeriodBar` | — | `WindowBar` (done in phase 2: `Period.jsx`). Since the detail redraw: P9 of the canvas, with `DayStrip` |
-| `Notice` | info, warning, error | `Notice`, the sheet warnings |
-| `Snackbar` | with Undo, with Try again | new |
-| `Dialog` | confirm | the alert dialog of the metrics screen (done: `ConfirmDialog` in `Dialog.jsx`) |
-| `TextField` | text, number | the fields of the form (done) and of the number editor |
-| `EmptyState` | — | the empty states of the Today page, of the metrics screen and of the setup screen (done: `EmptyState.jsx`) |
+| `Button` | `Button.jsx` | `main` (the main action, the gradient), `filled`, `outlined`, `text`; 40 or 48 px high; tones primary, error, neutral, inverse, inherit. |
+| `AppIconButton` | `AppIconButton.jsx` | An icon button with a tooltip. |
+| `FilterChip` | `GroupChips.jsx` | One or more selected. The group chips, the span chips of the period panel, the kind and goal chips of the form. |
+| `SegmentedButtons` | `SegmentedButtons.jsx` | One selected. The layouts of the Days screen, the Week and Month switch. |
+| `AppCard`, `ChartCard` | `AppCard.jsx`, `ChartParts.jsx` | A card. `ChartCard` has a title, one sentence and an action. |
+| `KeyNumbers` | `ChartParts.jsx` | The key numbers of a period. |
+| `DayCell`, `ScoreCell` | `DayCell.jsx` | See "Day cell". `useDayCells` (`DayCells.jsx`) gives the cells and the inputs of the metrics. |
+| `MonthsCard` | `MonthCalendar.jsx` | The Days card: 1 to 3 months of day cells. `MonthCalendar` (editable) and `ScoreCalendar` (read-only) use it. |
+| `PeriodBar` | `Period.jsx` | The period panel and its thin row, with `DayStrip`. |
+| `Notice` | `Notice.jsx` | Info, warning, error. |
+| `Snackbar` | `Snackbar.jsx` | The message after a write, with Undo or Try again. |
+| `ConfirmDialog` | `Dialog.jsx` | A question before a delete, or before a form with changes closes. |
+| `TextField` | `TextField.jsx` | The text and number fields of the form. |
+| `EmptyState` | `EmptyState.jsx` | A screen without content: the Today screen without metrics, the metrics screen without a form, the setup screen. |
 
 The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`, `ChangeTable`) use the Data role
 (`--cell`) for a metric and for the score. The `ChangeTable` tints a better cell with `--cell` and a worse cell with
@@ -170,8 +168,7 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 
 ## Numbers and dates
 
-`Format.js` gives each format. Phase 4 adds the year to a day of another year, and checks the rule for today in each
-chart.
+`Format.js` gives each format.
 
 | Kind | Rule | Example |
 |---|---|---|
@@ -196,9 +193,9 @@ chart.
 
 | State | Look |
 |---|---|
-| Hover | A layer of the text color at 8% on the element. |
-| Focus | A 2 px ring in `--primary`, 2 px outside the element. |
-| Pressed | A layer of the text color at 12%. |
+| Hover | A layer of the text color at 10% on the element. |
+| Focus | A 2 px ring in `--primary`, 2 px outside the element, and the hover layer. |
+| Pressed | No layer while the element is pressed. |
 | Selected | `--primary-container` with `--on-primary-container`. |
 | Disabled | 38% opacity. No hover. |
 | Dragged | `--elevate2` and the hover layer. |
@@ -208,7 +205,7 @@ chart.
   `--elevate2`, the text and an Undo button in `--inverse-primary`. It has `role="status"`.
 - An error: the cell shows the value of the sheet again. The message shows the error and a "Try again" button.
 - Loading: a progress circle in the page and in the app bar. No skeleton.
-- Empty: an icon, a title, one sentence and one button. Example: "No metrics yet" with "Add metric".
+- Empty: an icon, a title, one sentence and one button (`EmptyState`). Example: "No metrics yet" with "Add a metric".
 - Motion: `--duration-short` (150 ms) for a state, `--duration-medium` (250 ms) for a new view or the Undo message,
   with `--easing-standard`. With `prefers-reduced-motion`, there is no movement: only fades.
 
@@ -221,8 +218,8 @@ chart.
 
 ## Base styles
 
-Phase 3 removed BeerCSS. `src/app/base.css` gives the base look of the HTML elements, in the cascade layer `base`: a
-rule of the app replaces a base rule without a more specific selector.
+The app has no CSS framework. `src/app/base.css` gives the base look of the HTML elements, in the cascade layer
+`base`: a rule of the app replaces a base rule without a more specific selector.
 
 - No browser margins and paddings, and `box-sizing: border-box`.
 - A heading has the font of the text around it. A type class gives its size.
@@ -233,15 +230,11 @@ rule of the app replaces a base rule without a more specific selector.
 Each component sets the rest of its look in its own CSS file. `theme.css` keeps the tokens, the type classes and the
 progress circle.
 
-## Findings that this file closes
+## Open items
 
-| Finding | Rule |
-|---|---|
-| U2: colors with conflicting meanings | Color roles, day cell |
-| U3: numbers without one format | Numbers and dates |
-| U4: widths that change from screen to screen | Layout |
-| U5: sections with two styles | Layout: each part is a card |
-| U6: buttons with many looks | Components: `Button` |
-| C4: BeerCSS | Base styles |
-| C6: no spacing or radius tokens | Space, corners and sizes |
-| D4: no design document | This file |
+The rules of this file that the code does not follow yet:
+
+- Day: the year of a day of another year. `shortDay` in `Format.js` gives only the month and the day.
+- Today is not over: the Score screen and the score bars show no score for today until a metric has a value on today.
+  The charts of the metric detail are not checked one by one.
+- The number editor has its own text field, not `TextField`.

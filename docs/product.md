@@ -1,8 +1,7 @@
 # Product
 
-Status: approved on 2026-11-26, in phase 0 of the consolidation. The owner decided the items marked **Decision** and
-approved all proposals (P1 to P8). This file gives the behavior of the app. Some parts are not in the app yet: phases
-2 to 4 of the consolidation make them. `docs/data-model.md` gives the sheet format. `docs/design.md` gives the look.
+This file gives the behavior of the app and its words. The owner decided the items marked **Decision**.
+`docs/data-model.md` gives the sheet format, `docs/design.md` the look and `docs/architecture.md` the code.
 
 ## Purpose
 
@@ -62,16 +61,15 @@ that the app must not use for the same thing.
 | Period | The days that a screen or a chart shows. | window, range |
 | Sheet | The Google Sheet with the data. | spreadsheet, file |
 
-Phase 3 applied this list to the texts of the app (P8). The names in the code can still use other words, for example
-`ZoomWindow` for a period.
+The texts of the app use this list. Some names in the code still use other words, for example `ZoomWindow` for a
+period.
 
 ## Numbers
 
-**Decision.** `docs/design.md` gives the exact formats. Phase 3 puts them in `Format.js`.
+**Decision.** `docs/design.md` gives the exact formats, and `Format.js` makes them.
 
 - A value uses the decimals of the step of its metric. Example: step 0.1 gives `82.6`, step 1 gives `8`.
-- A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`. Now the app shows
-  `57%`, `+3.95%` and `91.3%` on one screen.
+- A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`.
 - Today is not over. A chart does not show today as 0 before you record a value: it shows no bar for today.
 
 ## Write model
@@ -81,7 +79,7 @@ Phase 3 applied this list to the texts of the app (P8). The names in the code ca
 - Yes/no: a tap sets yes, or no if the value is yes. The value goes to the sheet at once. A yes/no cell or tile waits
   while a write runs, so that a second tap reads the new value.
 - Count: a tap adds the step. A right-click or a double tap subtracts it. The taps go to the sheet at once, in one
-  write for each cell (as now: see `CountQueue`).
+  write for each cell (see `CountQueue`). There is no reset: a count goes to no value only with subtractions.
 - Number: the ruler and the text field change the value on the screen. The value goes to the sheet when you release
   the ruler, press Enter, or move the focus out of the editor. A press on the ruler without a move confirms the value.
   An empty field clears the day. In a table or a calendar, Enter also closes the editor, and the editor has Close and
@@ -97,13 +95,11 @@ Phase 3 applied this list to the texts of the app (P8). The names in the code ca
 
 ## Screens
 
-The screens after phase 2 of the consolidation. Phase 4 redraws them.
-
 | Screen | Address | How you open it | What it does |
 |---|---|---|---|
 | Sign-in | — | First open | The logo, the name, one line about the app ("Record your habits and numbers each day, and see your score.") and the Google sign-in button. A note below it: the data stays in the Google Sheet of the user. |
 | Setup | — | After the sign-in, without a sheet | "Choose a sheet": pick a sheet with the Google Picker. The app adds the tabs. |
-| Today | `#/today` | Navigation | One tile for each metric. A number tile has a ruler. A yes/no tile has a check mark. A count tile adds its step at each tap. The fill of a yes/no or count tile shows the points of today, as a day cell. |
+| Today | `#/today` | Navigation | One tile for each metric. A number tile has a ruler. A yes/no tile has a check mark. A count tile adds its step at each tap. See "Today tiles". |
 | Days | `#/days` | Navigation | The recent days in one of two layouts. Table: one card with the score bars on top, then one row for each metric and one column for each day, 5 to 14 days. Calendars: the score bars of the days, then a month grid for each metric for 31 days, and a chart of each number or count metric. The cell color shows the points of the day. |
 | Score | `#/score` | Navigation | The score of a period: the period panel (span chips, dates, a bar for each day), key numbers, 4 charts and tables, and the Days card with the score of each day. A tap on a bar over time shows its month in the Days card. |
 | Metric detail | `#/metric/<id>` | A tap on a metric name | The values of a period: the period panel (span chips, dates, a bar for each day), key numbers, 3 to 5 charts, and the Days card: a month calendar to see and edit the days. A tap on a bar over time shows its month in the calendar. |
@@ -114,6 +110,55 @@ The screens after phase 2 of the consolidation. Phase 4 redraws them.
 Shared parts: the group chips filter Today, Days and Score. Each input writes at once, with an Undo message. When the
 sheet has problems, the navigation screens show one line with their number and a Show button.
 
+### Today tiles
+
+- The fill of a yes/no or count tile shows the points of today, as a day cell.
+- A yes/no or count tile with a value has a mark: a check mark if the value reaches a target, a warning sign if the
+  value is over a limit. A value within a limit has no mark: the day is not over. Examples: Water `at least 8` with 8
+  gets a check mark. Coffee `no` with `yes`, and Coffee `at most 2` with 3, get a warning sign. Coffee `at most 2`
+  with 1 gets no mark.
+- The tiles do not show the score.
+
+### Score screen
+
+The score only, for a period. Each part shows different data, so that no part shows again the days or the weekdays
+of another part. There is no total: the score of a day is a percentage. The score bars of the days are also at the
+top of the Days screen.
+
+- Key numbers: "per day" (the average of the days with a score), "change", "best day" and "best weekday".
+- "change" compares the first half of the period with the second half. Example: in the 14 days from Oct 1 to Oct 14,
+  the days from Oct 8 to Oct 14 compare with the days from Oct 1 to Oct 7. With an odd number of days, the second half
+  has one day more. The change does not use the days before the period: at "All", there are none.
+- "Average per day": one bar for each week, month or quarter of the period, with the average score of its days with a
+  score. The scale is 0 to 100%. A tap on a bar shows its month in the Days card.
+- "Strength (%)": how strong the habits are. Each day with a score moves the strength 5% of the way to the score of
+  that day. So it goes up slowly on days with a high score and down slowly on days with a low score. One bad day
+  changes it only a little. Example: 20 days at 100% give 64%. The strength uses the days before the period too.
+- "Score by group": a table with one row for each group. A switch selects its columns:
+  - Week: one column for each week, the 4 weeks before and this week (the last column). Each cell has the average
+    score of the group on the same weekdays as this week. Example: on a Wednesday, each week counts its Monday to
+    Wednesday.
+  - Month: one column for each month, the 3 months before and this month (the last column), up to the end of the
+    period. Each cell has the average score of the group in the days of that month. Example: on Nov 10, the columns
+    are Aug, Sep, Oct and Nov, and Nov counts Nov 1 to Nov 10.
+  - The color of a cell shows the change from the column before: the data orange for more, wine for less, stronger
+    for a larger change. A cell of the first column, or without change, is grey. A column without a score of the
+    group shows "–". The score of a group is the average of the points of its metrics on a day, as a percentage. A
+    group without a score in these weeks or months has no row. With a group selected, or with only one group, the
+    table is by metric: "Score by metric", with one row for each metric. The score of a metric is its points as a
+    percentage. "This week" and "this month" are the week and the month of the end of the period.
+- "Weekday averages": the average score on each weekday. For the score of all metrics, with 2 or more groups, each bar
+  stacks the part of each group, in one tone of the data orange for each group. The part of a group on a day is the
+  sum of the points of its metrics, divided by the number of metrics that count on that day. So the parts of a weekday
+  add up to its average. The legend names the groups.
+- "Days": month calendars with the score of each day, read-only. Today has no score until a metric has a value on
+  today. The card shows the month of the end of the period, and its arrows show the other months.
+- The group filter also applies to the score. With a group selected, the score bars and the Score screen show the
+  score of the metrics of that group only, and the title shows the group, for example "Score · Habits". The `Score`
+  column of the sheet always has the score of all metrics.
+
+### Charts
+
 The charts of the metric detail and of the Score screen:
 
 | Kind | Key numbers | Charts | Days |
@@ -123,29 +168,11 @@ The charts of the metric detail and of the Score screen:
 | number | latest, change, lowest, highest, average, days recorded | averages and range, values and trend, distribution | month calendar |
 | score | per day, change, best day, best weekday | average per day, strength, score by group (a Week and Month switch), weekday averages | month calendar |
 
-## Proposals
-
-The owner approved all proposals on 2026-11-26. Phase 2 makes P1, P5, P6 and P7. Phase 3 makes P8. Phase 4 makes
-P2, P3 and P4 with the redraw of their screens.
-
-| ID | Proposal | Why |
-|---|---|---|
-| P1 | Merge "5 days" and "31 days" into one screen, "Days", with two layouts: Table and Calendars. The table shows as many days as the width can hold: 5 on a phone, up to 14 on a desktop. The navigation then has 3 items: Today, Days, Score. | The two screens show the recent days of all metrics, to check and fix them. The table of 5 days leaves half of a desktop empty. |
-| P2 | Remove the heatmap from the metric detail. The month calendar shows the days of the period and lets you edit them. A tap on a bar of a chart shows its month in the calendar. | The heatmap and the calendar show the same days. The Score screen already has only the calendar. |
-| P3 | Merge "Score by group and week" and "Score by group and month" into one table, with a Week and Month switch. | The two tables have the same rows and the same colors. |
-| P4 | Remove "This week and the 4 weeks before" from the Score screen. | The group table and the weekday averages show the same data in a simpler form. |
-| P5 | Show the sheet warnings as one line at the top of the navigation screens, with a "Show" button that opens the problems in the Metrics screen. | Now a long list of warnings shows at the bottom of each navigation screen. |
-| P6 | The score is a screen of its own, not a metric. | The detail screen now has a branch for the score in each part. No visible change. |
-| P7 | Give each screen an address: `#/today`, `#/days`, `#/score`, `#/metric/<id>`, `#/metrics`, `#/metrics/new`, `#/metrics/edit/<id>`, `#/metrics/fix/<row>`, `#/metrics/restore/<column>`. An edit has `edit/`, so that a metric with the id `new` has its own address. The Back button of the browser goes to the screen before. | A reload now goes back to Today, and you cannot keep a link to a metric. |
-| P8 | Apply the list of "Words" to all texts. Example: "no entry" becomes "no value", "Habit strength" becomes "Strength". | The same thing has two names now. |
-
-The sheet format: P1 to P8 need no change of the sheet. A later phase proposes a change only if a screen needs it, and
-only to a format that stays easy to read and change by hand.
-
-## Not in this work
+## Out of scope
 
 - More users, sharing, accounts or a backend.
 - Other storage than one Google Sheet.
 - Reminders and notifications.
 - New metric kinds.
 - Apps for Android or iOS. The installed web app stays.
+- A change of the sheet format, unless a screen needs it. A new format must stay easy to read and change by hand.
