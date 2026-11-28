@@ -392,6 +392,26 @@ describe('MetricsPage', () => {
     expect(store.metricsWrites).toEqual([]);
   });
 
+  test('a wide screen shows the list and the form side by side, and Back goes to the list', async () => {
+    // A content width of 1000 px: 2 panes.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 800));
+    await showPage();
+    expect(screen.getByRole('heading', { name: 'No metric open' })).toBeTruthy();
+    click('Water Count · glasses · Nutrition at least 8');
+    await screen.findByRole('heading', { name: 'Edit metric' }, { timeout: TIMEOUT });
+    // The list stays, with the metric of the form marked.
+    expect(screen.getByRole('heading', { name: 'Metrics' })).toBeTruthy();
+    const water = screen.getByRole('button', { name: /^Water / });
+    expect(water.getAttribute('aria-current')).toBe('true');
+    // Another metric takes the place of the form in the history.
+    click('Walk Count · min · Activities at least 30');
+    await waitFor(() => expect(field('Name').value).toBe('Walk'), { timeout: TIMEOUT });
+    expect(screen.getByRole('button', { name: /^Walk / }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Water / }).getAttribute('aria-current')).toBeNull();
+    navigator.back();
+    await screen.findByRole('heading', { name: 'No metric open' }, { timeout: TIMEOUT });
+  });
+
   test('Back closes the screen', async () => {
     await showPage();
     click('Back');

@@ -137,7 +137,7 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
 | Days, calendars | The score bars first, in one card, as in the table. Then 1 calendar card for each metric. | The same, with the card grid: 2 or 3 calendars in each row, all of the same size. |
 | Score, metric detail | The period panel (chips, then the dates, then the strip), the key numbers in 2 columns, then the cards in 1 column. | The period panel (chips and dates in one row), the key numbers in one row, then the card grid. The last small card of a row that is not full fills the row. |
 | Metric detail, Days card | One month, with arrows to change it. Each cell shows its day number and its value. | Up to 3 months side by side, each with its name. A tap on a bar over time shows its month in the card. |
-| Metrics | The list. A tap opens the form as a screen. | The list on the left and the form on the right. |
+| Metrics | The list. A tap opens the form as a screen. | From a content width of 920 px: the list on the left and the form on the right. The list marks the metric of the form with the selected color. Without a form, the right side asks to pick a metric. |
 
 ## Components
 
@@ -160,7 +160,7 @@ the others with the redraw of their screens: the Days screen made `DayCell`, the
 | `Snackbar` | with Undo, with Try again | new |
 | `Dialog` | confirm | the alert dialog of the metrics screen (done: `ConfirmDialog` in `Dialog.jsx`) |
 | `TextField` | text, number | the fields of the form (done) and of the number editor |
-| `EmptyState` | — | the empty states of the Today page (done: `EmptyState.jsx`) and of the metrics screen |
+| `EmptyState` | — | the empty states of the Today page and of the metrics screen (done: `EmptyState.jsx`) |
 
 The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`, `ChangeTable`) use the Data role
 (`--cell`) for a metric and for the score. The `ChangeTable` tints a better cell with `--cell` and a worse cell with

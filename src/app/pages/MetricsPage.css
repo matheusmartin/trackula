@@ -1,4 +1,5 @@
-/* MetricsPage.jsx: one column, at most --form-width wide, in the middle. */
+/* MetricsPage.jsx: one column, at most --form-width wide, in the middle. With 2 panes: the list on the left and the
+   form on the right, both at the top. */
 .metrics-page {
   display: flex;
   flex-direction: column;
@@ -6,6 +7,24 @@
   inline-size: 100%;
   max-inline-size: var(--form-width);
   margin-inline: auto;
+}
+
+.metrics-panes {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, var(--form-width));
+  justify-content: center;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.metrics-panes .metrics-page,
+.metrics-form-pane > .metric-form {
+  max-inline-size: none;
+  margin-inline: 0;
+}
+
+.metrics-form-pane {
+  min-inline-size: 0;
 }
 
 .metrics-title-row {
@@ -21,22 +40,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.metrics-empty {
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
-  text-align: center;
-}
-
-.metrics-empty-title,
-.metrics-empty-text {
-  margin: 0;
-}
-
-.metrics-empty-text {
-  color: var(--on-surface-variant);
 }
 
 /* The rows with problems and the deleted metrics. */

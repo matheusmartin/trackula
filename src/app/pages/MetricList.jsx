@@ -36,9 +36,11 @@ const DRAG_SLOP = 6;
  * @param {(metric: Metric) => void} props.onEdit
  * @param {(metric: Metric, up: boolean) => void} props.onMove
  * @param {(metric: Metric, other: Metric) => void} props.onDrop
+ * @param {string | null} [props.selected] The id of the metric of the open form, with the selected color. Default:
+ *   null.
  * @returns {JSX.Element}
  */
-export function MetricList({ metrics, busy, hasMouse, onEdit, onMove, onDrop }) {
+export function MetricList({ metrics, busy, hasMouse, onEdit, onMove, onDrop, selected = null }) {
   const [dropped, setDropped] = useState(/** @type {Metric[] | null} */ (null));
   useEffect(() => {
     if (!busy) setDropped(null);
@@ -166,7 +168,13 @@ export function MetricList({ metrics, busy, hasMouse, onEdit, onMove, onDrop }) 
         return (
           <div
             key={m.id}
-            class={isDragged ? 'metric-list-item metric-list-item-dragged' : 'metric-list-item'}
+            class={[
+              'metric-list-item',
+              isDragged ? 'metric-list-item-dragged' : null,
+              m.id === selected ? 'metric-list-item-selected' : null,
+            ]
+              .filter(Boolean)
+              .join(' ')}
             ref={(element) => {
               if (element != null) rows.current.set(m.id, element);
               else rows.current.delete(m.id);
@@ -185,6 +193,7 @@ export function MetricList({ metrics, busy, hasMouse, onEdit, onMove, onDrop }) 
               isFirst={i === 0}
               isLast={i === shown.length - 1}
               hasMouse={hasMouse}
+              selected={m.id === selected}
               onEdit={() => onEdit(m)}
               onMove={(up) => move(m, up)}
             />
@@ -215,11 +224,12 @@ function sum(values) {
  * @param {boolean} props.isFirst
  * @param {boolean} props.isLast
  * @param {boolean} props.hasMouse
+ * @param {boolean} props.selected True for the metric of the open form.
  * @param {() => void} props.onEdit
  * @param {(up: boolean) => void} props.onMove
  * @returns {JSX.Element}
  */
-function MetricRow({ metric, busy, isFirst, isLast, hasMouse, onEdit, onMove }) {
+function MetricRow({ metric, busy, isFirst, isLast, hasMouse, selected, onEdit, onMove }) {
   const canMoveUp = !busy && !isFirst;
   const canMoveDown = !busy && !isLast;
   const name = metric.name;
@@ -234,7 +244,7 @@ function MetricRow({ metric, busy, isFirst, isLast, hasMouse, onEdit, onMove }) 
 
   return (
     <div class={hasMouse ? 'metric-row metric-row-mouse' : 'metric-row'}>
-      <button type="button" class="metric-row-edit" onClick={onEdit}>
+      <button type="button" class="metric-row-edit" aria-current={selected ? 'true' : undefined} onClick={onEdit}>
         <MetricIcon icon={metric.icon} />
         <span class="metric-row-texts">
           <span class="metric-row-name body-large">{name}</span>
