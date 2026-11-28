@@ -2,7 +2,6 @@ import { Fragment } from 'preact';
 import { weekRows } from '../../model/Day.js';
 import { formatNumber, weekdayNames, weekLabels } from '../../model/Format.js';
 import { DayLayout, tableDayCount } from '../../model/MainView.js';
-import { goalSummary } from '../../model/MetricDraft.js';
 import { AppCard } from './AppCard.jsx';
 import { useDayCells } from './DayCells.jsx';
 import { useElementWidth } from './ElementWidth.js';
@@ -17,16 +16,28 @@ import './HabitTable.css';
 /** @import { DayLayout as Layout } from '../../model/MainView.js' */
 /** @import { Metric, NumberMetric } from '../../model/Metric.js' */
 
-/** The size of a day cell and the space between two cells, in CSS pixels. See "Day cell" in docs/design.md. */
-const CELL = 40;
+/**
+ * The smallest and the largest size of a day cell of the table, and the space between two cells and at the edges of the
+ * table, in CSS pixels. The cells are as large as the width allows. See "Day cell" in docs/design.md.
+ */
+const MIN_CELL = 28;
+const MAX_CELL = 36;
 const CELL_GAP = 4;
 
-/** The smallest width of the name column, and the width from which it also shows the goal of each metric. */
-const NAME_WIDTH = 104;
-const NAME_WITH_GOAL = 180;
+/**
+ * The width of the name column that the cells leave when the width allows it, and its smallest width. The number of
+ * days keeps `NAME_FOR_DAYS` for the names, so that most names fit on one line.
+ */
+const NAME_WIDTH = 136;
+const NAME_MIN = 104;
+const NAME_FOR_DAYS = 160;
 
-/** The padding of the table card at each side, in CSS pixels. */
+/** The padding of a card at each side, in CSS pixels, and the smaller padding of the table card on a phone. */
 const CARD_PADDING = 12;
+const NARROW_CARD_PADDING = 4;
+
+/** The largest width of a table card with the smaller padding, in CSS pixels: a phone. */
+const NARROW = 599;
 
 /** The height of the bar of a score of 100%, in CSS pixels. */
 const BAR_HEIGHT = 72;
@@ -41,7 +52,30 @@ const VALUE_COLUMN = 30;
  * @returns {number}
  */
 export function tableDays(width) {
-  return tableDayCount(width - 2 * CARD_PADDING - CELL_GAP, NAME_WIDTH, CELL + CELL_GAP);
+  return tableDayCount(width - 2 * tablePadding(width) - 2 * CELL_GAP, NAME_FOR_DAYS, MAX_CELL + CELL_GAP);
+}
+
+/**
+ * The padding of the table card at each side: smaller on a phone, so that the metric names have the space.
+ * @param {number} width The width of the card, in CSS pixels.
+ * @returns {number}
+ */
+function tablePadding(width) {
+  return width <= NARROW ? NARROW_CARD_PADDING : CARD_PADDING;
+}
+
+/**
+ * The size of the day cells and the width of the name column of a table card of `width` CSS pixels with `days` day
+ * columns. The table has a space of `CELL_GAP` between the columns and at its two edges, so it fills the card exactly.
+ * Example: a card of 358 px (a phone) with 5 days gives cells of 36 px and a name column of 142 px.
+ * @param {number} width
+ * @param {number} days
+ * @returns {{ cell: number, nameWidth: number }}
+ */
+export function tableLayout(width, days) {
+  const inner = width - 2 * tablePadding(width) - (days + 2) * CELL_GAP;
+  const cell = Math.min(MAX_CELL, Math.max(MIN_CELL, Math.floor((inner - NAME_WIDTH) / days)));
+  return { cell, nameWidth: Math.max(NAME_MIN, inner - cell * days) };
 }
 
 /**
@@ -137,7 +171,7 @@ export function HabitTable({
         <div class="habit-calendars">
           {metrics.map((m) => (
             <AppCard key={m.id} class="habit-calendar">
-              <MetricName metric={m} onOpen={onOpen} withGoal />
+              <MetricName metric={m} onOpen={onOpen} />
               <MonthGrid days={days} cell={(d) => cell(m, d)} />
               {calendarExtra?.(m, valuesOf(m))}
               {editorOf(m)}
@@ -148,13 +182,12 @@ export function HabitTable({
     );
   }
 
-  // The name column takes the space that the day columns leave. The table scrolls sideways in its card if it is too
-  // narrow.
-  const nameWidth = Math.max(NAME_WIDTH, width - 2 * CARD_PADDING - CELL_GAP - (CELL + CELL_GAP) * days.length);
-  const withGoal = nameWidth >= NAME_WITH_GOAL;
+  // The name column takes the space that the day columns leave. The table scrolls sideways in its card only if the
+  // card is too narrow for the smallest cells.
+  const { cell: cellSize, nameWidth } = tableLayout(width, days.length);
   return (
     <div ref={measure} class="habit-table-box">
-      <AppCard class="habit-table-card">
+      <AppCard class={width <= NARROW ? 'habit-table-card habit-table-card-narrow' : 'habit-table-card'}>
         <div class="habit-table-head">
           <h2 class="title-medium">{`Last ${formatNumber(days.length)} days`}</h2>
           <p class="habit-table-text body-small">
@@ -162,11 +195,11 @@ export function HabitTable({
           </p>
         </div>
         <div class="habit-table-scroll">
-          <table class="habit-table">
+          <table class="habit-table" style={{ '--cell-size': `${cellSize}px` }}>
             <colgroup>
               <col style={{ inlineSize: `${nameWidth}px` }} />
               {days.map((d) => (
-                <col key={d.toString()} style={{ inlineSize: `${CELL}px` }} />
+                <col key={d.toString()} style={{ inlineSize: `${cellSize}px` }} />
               ))}
             </colgroup>
             <thead>
@@ -196,7 +229,7 @@ export function HabitTable({
                   <Fragment key={m.id}>
                     <tr class="habit-table-row">
                       <th scope="row" class="habit-table-name">
-                        <MetricName metric={m} onOpen={onOpen} withGoal={withGoal} />
+                        <MetricName metric={m} onOpen={onOpen} />
                       </th>
                       {days.map((d) => (
                         <td key={d.toString()}>{cell(m, d)}</td>
@@ -403,21 +436,18 @@ export function MonthGrid({ days, cell }) {
 }
 
 /**
- * The icon and the name of `metric`. With `withGoal`, the goal below the name. With `onOpen`, a link to its detail
- * screen.
+ * The icon and the name of `metric`. With `onOpen`, a link to its detail screen.
  * @param {object} props
  * @param {Metric} props.metric
  * @param {((metric: Metric) => void) | null} [props.onOpen] Null: the name is not a link.
- * @param {boolean} [props.withGoal] Default: false.
  * @returns {JSX.Element}
  */
-export function MetricName({ metric, onOpen = null, withGoal = false }) {
+export function MetricName({ metric, onOpen = null }) {
   const content = (
     <>
       <MetricIcon icon={metric.icon} />
       <span class="metric-name-texts">
         <span class="metric-name-text">{metric.name}</span>
-        {withGoal && <span class="metric-name-goal body-small">{`Goal: ${goalSummary(metric)}`}</span>}
       </span>
     </>
   );

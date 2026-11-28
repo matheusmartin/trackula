@@ -1,8 +1,7 @@
 import { useMemo, useRef } from 'preact/hooks';
 import { isFilled } from '../../model/CellFill.js';
-import { formatNumber, formatPoints, withUnit } from '../../model/Format.js';
+import { formatPoints } from '../../model/Format.js';
 import { GoalMark, NumberMetric, YesNoMetric, goalMark } from '../../model/Metric.js';
-import { goalSummary } from '../../model/MetricDraft.js';
 import { formatStep } from '../../model/NumberInput.js';
 import { dayValues, nearestDay } from '../../model/Summary.js';
 import { countInputProps, useCountInput } from './CountInputModifier.js';
@@ -176,14 +175,13 @@ function Mark({ mark }) {
 
 /**
  * The text of `mark` for screen readers, after the value. Empty for `NONE`. Examples: ", goal reached", ", over the
- * limit of the goal at most 2".
- * @param {Metric} m
+ * limit".
  * @param {GoalMark} mark
  * @returns {string}
  */
-function markText(m, mark) {
+function markText(mark) {
   if (mark === GoalMark.REACHED) return ', goal reached';
-  if (mark === GoalMark.OVER_LIMIT) return `, over the limit of the goal ${goalSummary(m)}`;
+  if (mark === GoalMark.OVER_LIMIT) return ', over the limit';
   return '';
 }
 
@@ -220,9 +218,7 @@ function YesNoTile({ metric, value, points, enabled, onClick }) {
       class={fill.class}
       style={fill.style}
       disabled={!enabled}
-      title={
-        value == null ? undefined : `${done ? 'Yes' : 'No'}${markText(metric, mark)}, ${formatPoints(points ?? 0)}`
-      }
+      title={value == null ? undefined : `${done ? 'Yes' : 'No'}${markText(mark)}, ${formatPoints(points ?? 0)}`}
       onClick={onClick}
     >
       <span class="tile-top">
@@ -236,19 +232,8 @@ function YesNoTile({ metric, value, points, enabled, onClick }) {
 }
 
 /**
- * The target of a count tile, below its counter: "of 8 glasses" for the goal `at least`, "max 2 glasses" for the goal
- * `at most`.
- * @param {NumberMetric} m
- * @returns {string}
- */
-function targetText(m) {
-  const target = withUnit(formatNumber(m.goal.target, 3), m.unit);
-  return m.goal.isMaximum ? `max ${target}` : `of ${target}`;
-}
-
-/**
- * A tile with a counter: the value of today, 0 when empty, with the {@link Mark} and the target of the goal, in the top
- * right corner. Its tooltip has the value, the points and the inputs. A tile with a count has the full fill.
+ * A tile with a counter: the value of today, 0 when empty, with the {@link Mark}, in the top right corner. The goal
+ * shows only in the metric form. Its tooltip has the value, the points and the inputs. A tile with a count has the full fill.
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {number | null} props.value
@@ -268,7 +253,7 @@ function CountTile({ metric, value, points, input }) {
       class={fill.class}
       style={fill.style}
       aria-label={metric.name}
-      title={`${counter}${markText(metric, mark)}${pointsText}. Tap or click: +${step}. Double-tap or right-click: −${step}.`}
+      title={`${counter}${markText(mark)}${pointsText}. Tap or click: +${step}. Double-tap or right-click: −${step}.`}
       {...input}
     >
       <span class="tile-top">
@@ -278,7 +263,6 @@ function CountTile({ metric, value, points, input }) {
             <Mark mark={mark} />
             <span class="tile-counter">{counter}</span>
           </span>
-          <span class="tile-target">{targetText(metric)}</span>
         </span>
       </span>
       <TileName metric={metric} />

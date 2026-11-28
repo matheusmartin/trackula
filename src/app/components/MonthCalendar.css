@@ -61,10 +61,10 @@
   justify-content: center;
 }
 
-/* A cell fills its column, up to 40 px. */
+/* A cell fills its column, up to 34 px. */
 .month-days-day > .day-cell {
   inline-size: 100%;
-  max-inline-size: 40px;
+  max-inline-size: 34px;
   block-size: auto;
   aspect-ratio: 1;
 }

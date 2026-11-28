@@ -186,7 +186,7 @@ describe('MainPage', () => {
     await showPage();
     const vitamins = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Vitamins' }));
     fireEvent.click(vitamins);
-    await waitFor(() => expect(vitamins.getAttribute('title')).toBe('Yes, over the limit of the goal no, 0 points'), {
+    await waitFor(() => expect(vitamins.getAttribute('title')).toBe('Yes, over the limit, 0 points'), {
       timeout: TIMEOUT,
     });
     // A yes tile of the goal yes reaches the goal: it is checked, without a limit.
@@ -219,9 +219,7 @@ describe('MainPage', () => {
     await waitFor(() => expect(tile.title).toBe('2, 1 point. Tap or click: +1. Double-tap or right-click: −1.'));
     mouseClick(tile);
     await waitFor(() =>
-      expect(tile.title).toBe(
-        '3, over the limit of the goal at most 2, 0 points. Tap or click: +1. Double-tap or right-click: −1.',
-      ),
+      expect(tile.title).toBe('3, over the limit, 0 points. Tap or click: +1. Double-tap or right-click: −1.'),
     );
   });
 

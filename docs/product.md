@@ -106,10 +106,11 @@ period.
 | Score | `#/score` | Navigation | The score of a period: the period panel (span chips, dates, a bar for each day), key numbers, 4 charts and tables, and the Days card with the score of each day. A tap on a bar over time shows its month in the Days card. |
 | Metric detail | `#/metric/<id>` | A tap on a metric name | The values of a period: the period panel (span chips, dates, a bar for each day), key numbers, 3 to 5 charts, and the Days card: a month calendar to see and edit the days. A tap on a bar over time shows its month in the calendar. |
 | Metrics | `#/metrics` | `tune` button in the app bar, or Show in the line of the sheet problems | The problems of the sheet first, then the list of metrics, in order. Add, move and delete metrics. Restore deleted metrics. Fix the rows with problems. |
-| Metric form | `#/metrics/new`, `#/metrics/edit/<id>`, `#/metrics/fix/<row>`, `#/metrics/restore/<column>` | A tap on a metric, Add metric, Fix or Restore | Name, icon, kind, unit, step, group and goal. On a wide screen it shows next to the list. |
+| Metric form | `#/metrics/new`, `#/metrics/edit/<id>`, `#/metrics/fix/<row>`, `#/metrics/restore/<column>` | A tap on a metric, Add metric, Fix or Restore | Name, icon, kind, unit, step, group and goal. On a wide screen it shows next to the list. The goal shows only here. |
 | More menu | — | App bar | Change sheet, Sign out. |
 
-Shared parts: the group chips filter Today, Days and Score. Each input writes at once, with an Undo message. When the
+Shared parts: the group chips filter Today, Days and Score. The goal of a metric shows only in the metric form: the
+other screens show the values, the marks of the Today tiles and the score. Each input writes at once, with an Undo message. When the
 sheet has problems, the navigation screens show one line with their number and a Show button.
 
 ### Today tiles

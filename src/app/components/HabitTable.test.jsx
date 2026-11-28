@@ -4,7 +4,7 @@ import { Day, daysBetween } from '../../model/Day.js';
 import { LogTable } from '../../model/LogEntry.js';
 import { DayLayout } from '../../model/MainView.js';
 import { YesNoMetric } from '../../model/Metric.js';
-import { HabitTable } from './HabitTable.jsx';
+import { HabitTable, tableDays, tableLayout } from './HabitTable.jsx';
 
 /** @import { DayLayout as Layout } from '../../model/MainView.js' */
 
@@ -56,6 +56,22 @@ function showTable(layout) {
   );
   return calls;
 }
+
+describe('tableLayout', () => {
+  test('the table fills its card exactly: cells from 28 to 36 px, and the name column takes the rest', () => {
+    // A phone card of 358 px: 4 px of padding at each side, 7 spaces of 4 px, 5 cells of 36 px, a name of 142 px.
+    expect(tableDays(358)).toBe(5);
+    expect(tableLayout(358, 5)).toEqual({ cell: 36, nameWidth: 142 });
+    // A small phone: smaller cells, so that the name keeps 136 px or more.
+    expect(tableLayout(328, 5)).toEqual({ cell: 31, nameWidth: 137 });
+    // A wide card: 12 px of padding, 14 cells of 36 px, and a wide name column.
+    expect(tableDays(1168)).toBe(14);
+    expect(tableLayout(1168, 14)).toEqual({ cell: 36, nameWidth: 576 });
+    // A tablet: 13 days, not 14, so that the names keep 160 px or more.
+    expect(tableDays(736)).toBe(13);
+    expect(tableLayout(736, 13)).toEqual({ cell: 36, nameWidth: 184 });
+  });
+});
 
 describe('HabitTable', () => {
   test('the table card has a score bar in the column of each day with a score, and today without a value has none', () => {

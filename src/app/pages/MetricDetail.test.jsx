@@ -225,11 +225,12 @@ describe('MetricDetail', () => {
     expect(button('Next month').disabled).toBe(false);
   });
 
-  test('the title shows the kind, the unit and the goal', async () => {
+  test('the title shows the kind and the unit, but not the goal', async () => {
     await showPage();
     await openDetail('Weight');
     expect(screen.getByRole('heading', { name: 'Weight', level: 2 })).toBeTruthy();
-    expect(hasText('^Number · kg · goal ')).toBe(true);
+    expect(hasText('^Number · kg$')).toBe(true);
+    expect(hasText('· goal ')).toBe(false);
   });
 
   test('a swipe on the calendar shows the month before but not a month after this month', async () => {

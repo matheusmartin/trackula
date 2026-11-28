@@ -37,6 +37,9 @@ Rules:
   full, a `no` or no value has only a border. With the points, a day over a limit was grey. Example: Coffee `yes` with
   the goal `no` looked like a day without a value. Option "Before" of the day cell canvas
   (https://claude.ai/artifact/57TE8HCghpyWJZMsEim2WE). The score bars and the score cells still show the points.
+- **Decision (owner, 2026-11-28):** the goal of a metric shows only in the metric form. The Days table, the
+  calendars, the title of the detail screen, the metric list and the Today tiles do not show it. The marks of a Today
+  tile (a check mark, a warning sign) stay.
 - **Decision (owner, 2026-11-28):** the bars of the day strip of a metric have one color, and their height is the
   value, scaled to the data of the metric. Rule 1 of the height comparison
   (https://claude.ai/artifact/LVq9kKXT7HEDMLA2832jKT): the owner preferred it to a height by points or by the goal.
@@ -74,7 +77,12 @@ are to the goals.
 - The current day looks like the other days (see "Color roles").
 - A yes/no or count tile of the Today screen has the same fill: full for a `yes` or a count, else a thin outline. Its
   mark shows the goal: a check mark for a target reached, a warning sign over a limit.
-- Size: 40 px or more, in a touch target of 48 px where the screen has the space. Corners: `--radius-s`.
+- Size, the same as before the redraw: in the Days table 28 to 36 px, as large as the width allows; in the small
+  calendars of the Days screen 26 px, with 11 px text; in the Days card of a metric or of the score 34 px. Corners:
+  `--radius-s`.
+- The Days table fills its card exactly: the cells, a space of 4 px between the columns and at the edges, and the name
+  column. On a phone the card has 4 px of side padding, so that the names have the space. The number of days keeps
+  160 px for the names.
 - Tooltip: the metric, the day, the value and the points. Example: "Water, Nov 26: 5 glasses, 0.6 points". Over a
   limit: "Coffee, Nov 24: 3 cups, over the limit".
 
@@ -106,7 +114,8 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
 | `.label-medium` | 12 / 16 px | 500 | The labels of the navigation. Text in a day cell. |
 
 - No other font size, except the ruler, the value field of the number editor (28 px, 22 px in a table), the logo of
-  the sign-in screen, and the day number in a cell of a month calendar (10 / 12 px, weight 400).
+  the sign-in screen, the day number in a cell of a month calendar (10 / 12 px, weight 400), and the text in a cell of
+  the small calendars of the Days screen (11 / 14 px).
 - Numbers that line up in columns use `font-variant-numeric: tabular-nums`: tables, cells, key numbers and axes.
 - Text starts with a capital letter, and the other words are in lowercase ("Add metric", not "Add Metric").
 
@@ -234,7 +243,7 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 - Each action works with touch, a mouse and the keyboard. The focus is always visible.
 - Each icon button has a `title` and an `aria-label`. Each cell, tile and chart mark with a value has a `title`.
 - A color is never the only sign. Example: an over-limit tile also has a warning icon, and a done tile a check mark.
-- Touch targets are 48 px or more. Day cells are 40 px or more.
+- Touch targets are 48 px or more, except the day cells (see "Day cell").
 
 ## Base styles
 

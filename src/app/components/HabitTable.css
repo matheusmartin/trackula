@@ -7,6 +7,16 @@
   padding: var(--space-3);
 }
 
+/* On a phone the table goes nearer to the edges of the card, so that the metric names have the space. The texts keep
+   their place. */
+.habit-table-card-narrow {
+  padding-inline: var(--space-1);
+}
+
+.habit-table-card-narrow > :is(.habit-table-head, .cell-legend) {
+  padding-inline: var(--space-3);
+}
+
 .habit-table-head {
   display: flex;
   flex-direction: column;
@@ -23,7 +33,8 @@
   overflow-y: hidden;
 }
 
-/* The columns have fixed widths: the day columns are 40 px, with 4 px between them and at the edges. */
+/* The columns have fixed widths: the day columns are 28 to 36 px (--cell-size), with 4 px between them and at the
+   edges. */
 .habit-table {
   inline-size: 100%;
   table-layout: fixed;
@@ -216,12 +227,14 @@
   justify-content: center;
 }
 
-/* A calendar cell fills its column, up to 40 px. */
+/* A cell of the small calendars: 26 px, or less if the column is narrower. 11 px text, so that "82.9" fits. */
 .month-grid-day > .day-cell {
   inline-size: 100%;
-  max-inline-size: 40px;
+  max-inline-size: 26px;
   block-size: auto;
   aspect-ratio: 1;
+  font-size: 11px;
+  line-height: 14px;
 }
 
 /* The icon and the name of a metric. The name has at most 2 lines. */
@@ -243,11 +256,6 @@
   flex-direction: column;
   min-inline-size: 0;
 }
-
-.metric-name-goal {
-  color: var(--on-surface-variant);
-}
-
 .metric-name-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;

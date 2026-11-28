@@ -381,24 +381,14 @@ export function metricSummary(metric) {
 }
 
 /**
- * The goal of `metric` as in the `goal` cell, for the metrics list. Examples: "at least 8", "yes".
- * @param {Metric} metric
- * @returns {string}
- */
-export function goalSummary(metric) {
-  if (metric instanceof YesNoMetric) return metric.goalIsYes ? 'yes' : 'no';
-  return goalText(metric.goal);
-}
-
-/**
- * The kind, the unit and the goal of `metric`, for the title of its detail screen. Examples: "Number · kg · goal at
- * most 80 from 83", "Yes/no · goal yes".
+ * The kind and the unit of `metric`, for the title of its detail screen. The goal shows only in the metric form.
+ * Examples: "Number · kg", "Yes/no".
  * @param {Metric} metric
  * @returns {string}
  */
 export function detailSummary(metric) {
   const unit = metric instanceof NumberMetric ? metric.unit : null;
-  return [kindOf(metric).label, unit, `goal ${goalSummary(metric)}`].filter((part) => part !== null).join(' · ');
+  return [kindOf(metric).label, unit].filter((part) => part !== null).join(' · ');
 }
 
 /**

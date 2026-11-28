@@ -397,14 +397,14 @@ describe('MetricsPage', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 800));
     await showPage();
     expect(screen.getByRole('heading', { name: 'No metric open' })).toBeTruthy();
-    click('Water Count · glasses · Nutrition at least 8');
+    click('Water Count · glasses · Nutrition');
     await screen.findByRole('heading', { name: 'Edit metric' }, { timeout: TIMEOUT });
     // The list stays, with the metric of the form marked.
     expect(screen.getByRole('heading', { name: 'Metrics' })).toBeTruthy();
     const water = screen.getByRole('button', { name: /^Water / });
     expect(water.getAttribute('aria-current')).toBe('true');
     // Another metric takes the place of the form in the history.
-    click('Walk Count · min · Activities at least 30');
+    click('Walk Count · min · Activities');
     await waitFor(() => expect(field('Name').value).toBe('Walk'), { timeout: TIMEOUT });
     expect(screen.getByRole('button', { name: /^Walk / }).getAttribute('aria-current')).toBe('true');
     expect(screen.getByRole('button', { name: /^Water / }).getAttribute('aria-current')).toBeNull();
