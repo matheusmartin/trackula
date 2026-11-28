@@ -110,7 +110,8 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - A `Map` key of two values is a text. Example: `metricDayKey(metricId, day)`, and `parseMetricDay(key)` gives the two
   values back.
 - An error that code catches by its type is a subclass of `Error`. Example: `InvalidMetricException`.
-- Text for the user comes from `Format.js`, never from `toString()` of a number.
+- Text for the user comes from `Format.js`, never from `toString()` of a number. A day alone uses `dayText(day,
+  today)`, or `useDayText()` of `DayText.js` in a component without `today`: the App gives today in `TodayContext`.
 
 ## History
 

@@ -1,19 +1,26 @@
 // The key numbers and the charts of one metric in the time window of the detail screen.
 import { YesNoMetric } from '../../model/Metric.js';
 import {
+  dayText,
   formatDays,
   formatFixed,
   formatNumber,
   formatPercent,
   formatValue,
   formatValueChange,
-  shortDay,
   weekdayNames,
   withUnit,
 } from '../../model/Format.js';
 import { stepDecimals } from '../../model/NumberInput.js';
 import { roundHalfAwayFromZero } from '../../model/Numbers.js';
-import { countStats, numberStats, streakLengths, streakRanges, yesNoStats } from '../../model/Stats.js';
+import {
+  countStats,
+  numberStats,
+  streakLengths,
+  streakRanges,
+  withoutOpenToday,
+  yesNoStats,
+} from '../../model/Stats.js';
 import { Aggregate, zoomBars } from '../../model/Zoom.js';
 import { ChartGrid, KeyNumbers } from './ChartParts.jsx';
 import { BarChart, DonutChart, LineChart, TimeBars } from './Charts.jsx';
@@ -34,6 +41,9 @@ import './MetricCharts.css';
  * - `values`: the value of each day with a value. For yes/no metrics: 1 for yes and 0 for no, as the rate bars expect.
  * - `states`: the yes/no states of a yes/no metric: true for `yes`, false for `no`. Empty for other metrics.
  * - `onBar`: a click on a bar over time calls it with the bar. Example: the calendar shows the month of the bar.
+ *
+ * Today is not over: without a value on today, the key numbers and the charts do not count today. See
+ * `withoutOpenToday`.
  * @param {object} props
  * @param {Metric} props.metric
  * @param {ZoomWindow} props.window
@@ -43,6 +53,7 @@ import './MetricCharts.css';
  * @returns {JSX.Element}
  */
 export function MetricCharts({ metric, window, values, states, onBar = null }) {
+  const days = withoutOpenToday(window.days, values, window.today);
   /** @type {JSX.Element} */
   let content;
   if (values.size === 0) {
@@ -50,15 +61,22 @@ export function MetricCharts({ metric, window, values, states, onBar = null }) {
     content = <NoData score={false} />;
   } else if (metric instanceof YesNoMetric) {
     content = (
-      <YesNoCharts window={window} values={values} stats={yesNoStats(states, window.days, window.to)} onBar={onBar} />
+      <YesNoCharts
+        window={window}
+        days={days}
+        values={values}
+        stats={yesNoStats(states, days, window.to)}
+        onBar={onBar}
+      />
     );
   } else if (metric.isCount) {
     content = (
       <CountCharts
         metric={metric}
         window={window}
+        days={days}
         values={values}
-        stats={countStats(values, window.days)}
+        stats={countStats(values, days)}
         onBar={onBar}
       />
     );
@@ -67,8 +85,9 @@ export function MetricCharts({ metric, window, values, states, onBar = null }) {
       <NumberCharts
         metric={metric}
         window={window}
+        days={days}
         values={values}
-        stats={numberStats(values, window.days)}
+        stats={numberStats(values, days)}
         onBar={onBar}
       />
     );
@@ -166,12 +185,13 @@ export function timeBarItem(
 /**
  * @param {object} props
  * @param {ZoomWindow} props.window
+ * @param {Day[]} props.days The days of the window, without today if today has no value.
  * @param {Map<Day, number>} props.values
  * @param {YesNoStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
  * @returns {JSX.Element}
  */
-function YesNoCharts({ window, values, stats, onBar }) {
+function YesNoCharts({ window, days, values, stats, onBar }) {
   return (
     <>
       <KeyNumbers
@@ -180,7 +200,10 @@ function YesNoCharts({ window, values, stats, onBar }) {
           ['rate', formatPercent(stats.rate)],
           ['missed (no)', formatNumber(stats.no)],
           ['no value', formatNumber(stats.none)],
-          [window.atEnd ? 'current streak' : `streak on ${shortDay(window.to)}`, formatDays(stats.currentStreak)],
+          [
+            window.atEnd ? 'current streak' : `streak on ${dayText(window.to, window.today)}`,
+            formatDays(stats.currentStreak),
+          ],
           ['longest streak', formatDays(stats.longestStreak)],
         ]}
       />
@@ -201,7 +224,7 @@ function YesNoCharts({ window, values, stats, onBar }) {
               <LineChart
                 title="Strength (%)"
                 description="It goes up on done days and down on all other days."
-                days={window.days}
+                days={days}
                 values={stats.strength.map((s) => s * 100)}
                 dots={false}
                 decimals={0}
@@ -282,12 +305,13 @@ function withMetricUnit(value, metric, decimals = 1) {
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {ZoomWindow} props.window
+ * @param {Day[]} props.days The days of the window, without today if today has no value.
  * @param {Map<Day, number>} props.values
  * @param {CountStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
  * @returns {JSX.Element}
  */
-function CountCharts({ metric, window, values, stats, onBar }) {
+function CountCharts({ metric, window, days, values, stats, onBar }) {
   const best = stats.best;
   const average = stats.average;
   return (
@@ -298,7 +322,9 @@ function CountCharts({ metric, window, values, stats, onBar }) {
           ['per day', average == null ? '–' : withMetricUnit(average, metric)],
           [
             'best day',
-            best == null ? '–' : `${formatFixed(best.value, stepDecimals(metric.step))} · ${shortDay(best.day)}`,
+            best == null
+              ? '–'
+              : `${formatFixed(best.value, stepDecimals(metric.step))} · ${dayText(best.day, window.today)}`,
           ],
           ['days recorded', formatNumber(stats.logged)],
         ]}
@@ -316,7 +342,7 @@ function CountCharts({ metric, window, values, stats, onBar }) {
               <LineChart
                 title="Running total"
                 description="The sum of all values from the start of the period."
-                days={window.days}
+                days={days}
                 values={stats.running}
                 dots={false}
                 decimals={0}
@@ -369,31 +395,33 @@ function dayValue(dayValue, metric) {
  * `label` and the day of `dayValue`. Example: "latest · Oct 10".
  * @param {string} label
  * @param {DayValue | null} dayValue
+ * @param {Day} today
  * @returns {string}
  */
-function dayLabel(label, dayValue) {
-  return `${label} · ${dayValue == null ? '' : shortDay(dayValue.day)}`;
+function dayLabel(label, dayValue, today) {
+  return `${label} · ${dayValue == null ? '' : dayText(dayValue.day, today)}`;
 }
 
 /**
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {ZoomWindow} props.window
+ * @param {Day[]} props.days The days of the window, without today if today has no value.
  * @param {Map<Day, number>} props.values
  * @param {NumberStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
  * @returns {JSX.Element}
  */
-function NumberCharts({ metric, window, values, stats, onBar }) {
+function NumberCharts({ metric, window, days, values, stats, onBar }) {
   const average = stats.average;
   return (
     <>
       <KeyNumbers
         items={[
-          [dayLabel('latest', stats.latest), dayValue(stats.latest, metric)],
+          [dayLabel('latest', stats.latest, window.today), dayValue(stats.latest, metric)],
           ['change', stats.change == null ? '–' : formatValueChange(stats.change, metric.step, metric.unit)],
-          [dayLabel('lowest', stats.low), dayValue(stats.low, metric)],
-          [dayLabel('highest', stats.high), dayValue(stats.high, metric)],
+          [dayLabel('lowest', stats.low, window.today), dayValue(stats.low, metric)],
+          [dayLabel('highest', stats.high, window.today), dayValue(stats.high, metric)],
           ['average', average == null ? '–' : withMetricUnit(average, metric, 2)],
           ['days recorded', formatNumber(stats.logged)],
         ]}
@@ -415,7 +443,7 @@ function NumberCharts({ metric, window, values, stats, onBar }) {
               <LineChart
                 title="Values and trend"
                 description="Dots are the values. The line is the trend: it ignores small daily changes."
-                days={window.days}
+                days={days}
                 values={stats.values}
                 trend={stats.trend}
               />

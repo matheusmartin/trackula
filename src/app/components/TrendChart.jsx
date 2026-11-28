@@ -1,5 +1,6 @@
 import { chartBars, chartPoints } from '../../model/Chart.js';
-import { formatNumber, shortDay, withUnit } from '../../model/Format.js';
+import { formatNumber, withUnit } from '../../model/Format.js';
+import { useDayText } from './DayText.js';
 import './TrendChart.css';
 
 /** @import { JSX } from 'preact' */
@@ -58,6 +59,7 @@ export function TrendChart({
   showsValues = false,
   color = null,
 }) {
+  const dayText = useDayText();
   const points = chartPoints(days, values, { width: CHART_WIDTH, height: CHART_HEIGHT, fromZero });
   if (points.length === 0) return null;
   const high = Math.max(...points.map((p) => p.value));
@@ -65,7 +67,7 @@ export function TrendChart({
   const bars = showsBars ? chartBars(days, values, { width: CHART_WIDTH, height: CHART_HEIGHT }) : [];
   const label =
     `Values from ${format(low)} to ${withUnit(format(high), unit)}, ` +
-    `${shortDay(days[0])} to ${shortDay(days[days.length - 1])}`;
+    `${dayText(days[0])} to ${dayText(days[days.length - 1])}`;
   // All values 0 on a scale from 0: the only label is at the bottom, with the line or the bars.
   const onlyBottom = high === 0 && (showsBars || fromZero);
   const classes = ['trend-chart', showsValues && !showsBars ? 'trend-chart-side-padding' : null].filter(Boolean);
@@ -76,7 +78,7 @@ export function TrendChart({
    * @param {number} value
    * @returns {JSX.Element}
    */
-  const tooltip = (day, value) => <title>{`${shortDay(day)}: ${withUnit(format(value), unit)}`}</title>;
+  const tooltip = (day, value) => <title>{`${dayText(day)}: ${withUnit(format(value), unit)}`}</title>;
 
   // A grid: the Y axis labels on the left of the plot, and the first and last day below it.
   return (
@@ -110,8 +112,8 @@ export function TrendChart({
             ))}
         </div>
         <div class="trend-chart-x">
-          <span class="trend-chart-label">{shortDay(days[0])}</span>
-          <span class="trend-chart-label">{shortDay(days[days.length - 1])}</span>
+          <span class="trend-chart-label">{dayText(days[0])}</span>
+          <span class="trend-chart-label">{dayText(days[days.length - 1])}</span>
         </div>
       </div>
     </div>

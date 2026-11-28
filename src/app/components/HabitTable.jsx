@@ -1,6 +1,6 @@
 import { Fragment } from 'preact';
 import { weekRows } from '../../model/Day.js';
-import { formatNumber, shortDay, weekdayNames, weekLabels } from '../../model/Format.js';
+import { formatNumber, weekdayNames, weekLabels } from '../../model/Format.js';
 import { DayLayout, tableDayCount } from '../../model/MainView.js';
 import { goalSummary } from '../../model/MetricDraft.js';
 import { AppCard } from './AppCard.jsx';
@@ -8,6 +8,7 @@ import { useDayCells } from './DayCells.jsx';
 import { useElementWidth } from './ElementWidth.js';
 import { MetricIcon } from './MetricIcon.jsx';
 import { outset } from './Outset.js';
+import { useDayText } from './DayText.js';
 import './HabitTable.css';
 
 /** @import { ComponentChildren, JSX } from 'preact' */
@@ -259,8 +260,9 @@ function ScoreName({ title, onScore, withUnit = true }) {
  * @returns {JSX.Element}
  */
 function ScoreBar({ day, score, withValue = true }) {
+  const dayText = useDayText();
   if (score == null) return <div class="score-bar-box" />;
-  const text = `${shortDay(day)}: score ${formatNumber(score)}%`;
+  const text = `${dayText(day)}: score ${formatNumber(score)}%`;
   return (
     <div class="score-bar-box" role="img" title={text} aria-label={text}>
       {withValue && <span class="score-bar-value label-medium">{formatNumber(score)}</span>}

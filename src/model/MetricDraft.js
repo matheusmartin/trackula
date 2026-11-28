@@ -1,11 +1,12 @@
 // The values of the metrics form, their checks, and the summaries of the metrics list.
-import { formatNumber, formatTrimmed, shortDay, withUnit } from './Format.js';
+import { formatNumber, formatTrimmed, withUnit } from './Format.js';
 import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
 import { goalText } from './MetricCells.js';
 import { InvalidMetricRow } from './MetricsTable.js';
 import { parseDecimal } from './NumberInput.js';
 import { InvalidMetricException, cellText, parseMetricRow } from './Parse.js';
 
+/** @import { Day } from './Day.js' */
 /** @import { DeletedMetric } from './DeletedMetric.js' */
 /** @import { Metric } from './Metric.js' */
 /** @import { Cell } from './Parse.js' */
@@ -424,10 +425,11 @@ export function goalExamples(goal, unit) {
  * The values of the deleted metric `deleted`, for the metrics list. Examples: "142 values · last on Oct 30", "No
  * values".
  * @param {DeletedMetric} deleted
+ * @param {(day: Day) => string} dayText The text of a day. Example: `(d) => dayText(d, today)`.
  * @returns {string}
  */
-export function deletedSummary(deleted) {
+export function deletedSummary(deleted, dayText) {
   if (deleted.values === 0) return 'No values';
   const count = deleted.values === 1 ? '1 value' : `${deleted.values} values`;
-  return deleted.lastDay === null ? count : `${count} · last on ${shortDay(deleted.lastDay)}`;
+  return deleted.lastDay === null ? count : `${count} · last on ${dayText(deleted.lastDay)}`;
 }

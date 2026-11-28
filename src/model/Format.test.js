@@ -3,6 +3,7 @@ import { Day, daysBetween, weekRows } from './Day.js';
 import {
   barLabel,
   barTitle,
+  dayText,
   formatCompact,
   formatDateRange,
   formatDays,
@@ -69,6 +70,12 @@ describe('Format', () => {
   test('shortMonth and shortDay', () => {
     expect([shortMonth(1), shortMonth(9), shortMonth(12)]).toEqual(['Jan', 'Sep', 'Dec']);
     expect(shortDay(Day.of(2026, 9, 28))).toBe('Sep 28');
+  });
+
+  test('dayText gives the year only for a day of another year', () => {
+    const today = Day.of(2026, 1, 3);
+    expect(dayText(Day.of(2026, 1, 2), today)).toBe('Jan 2');
+    expect(dayText(Day.of(2025, 12, 30), today)).toBe('Dec 30, 2025');
   });
 
   test('formatTrimmed removes the zeros at the end and the float noise', () => {

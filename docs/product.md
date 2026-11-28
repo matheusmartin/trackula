@@ -70,7 +70,9 @@ period.
 
 - A value uses the decimals of the step of its metric. Example: step 0.1 gives `82.6`, step 1 gives `8`.
 - A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`.
-- Today is not over. A chart does not show today as 0 before you record a value: it shows no bar for today.
+- Today is not over. Before you record a value on today, a chart shows no bar for today, and the key numbers do not
+  count today. Example: in the morning, the done rate of a yes/no metric does not go down.
+- A day alone has the year only if it is not this year. Example: "Dec 30, 2025".
 
 ## Write model
 

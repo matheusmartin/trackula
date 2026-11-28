@@ -43,4 +43,22 @@ describe('MetricCharts', () => {
       expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     }
   });
+
+  test('today without a value does not count: today is not over', () => {
+    const states = new Map([
+      [Day.of(2026, 10, 1), true],
+      [Day.of(2026, 10, 2), false],
+    ]);
+    render(
+      <MetricCharts
+        metric={new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' })}
+        window={new ZoomWindow(ZoomStep.WEEK1, Day.of(2026, 10, 1), today)}
+        values={new Map([...states].map(([d, yes]) => [d, yes ? 1 : 0]))}
+        states={states}
+      />,
+    );
+    // Oct 1 and Oct 2 only: 1 of 2 days done, and no day without a value.
+    expect(screen.getByTitle('rate: 50%')).toBeTruthy();
+    expect(screen.getByTitle('no value: 0')).toBeTruthy();
+  });
 });

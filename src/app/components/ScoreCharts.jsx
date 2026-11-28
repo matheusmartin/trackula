@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { monthOf } from '../../model/Day.js';
 import {
+  dayText,
   formatNumber,
   formatPercent,
   formatScore,
@@ -164,7 +165,7 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
         items={[
           ['per day', perDay == null ? '–' : scoreText(perDay)],
           ['change', average != null && previous != null ? formatScoreChange(average - previous) : '–'],
-          ['best day', best == null ? '–' : `${scoreText(best.value)} · ${shortDay(best.day)}`],
+          ['best day', best == null ? '–' : `${scoreText(best.value)} · ${dayText(best.day, window.today)}`],
           [
             'best weekday',
             weekday == null
@@ -219,7 +220,7 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
  * @returns {string}
  */
 function weekName(window) {
-  return window.atEnd ? 'this week' : `the week of ${shortDay(barStart(window.to, BarUnit.WEEK))}`;
+  return window.atEnd ? 'this week' : `the week of ${dayText(barStart(window.to, BarUnit.WEEK), window.today)}`;
 }
 
 /** The columns of the score table: weeks or months. */
@@ -269,7 +270,7 @@ function ScoreTable({ parts, window }) {
     <ChangeTable
       title={title}
       description={
-        `The average score of each ${parts.noun} in ${month} (last column, up to ${shortDay(window.to)}) and in ` +
+        `The average score of each ${parts.noun} in ${month} (last column, up to ${dayText(window.to, window.today)}) and in ` +
         `the ${formatNumber(COMPARED_MONTHS)} months before. The color shows the change from the month before.`
       }
       columns={monthsUntil(window.to, COMPARED_MONTHS).map((m) => shortMonth(m.month))}

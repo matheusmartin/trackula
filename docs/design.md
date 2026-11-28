@@ -89,8 +89,8 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
 | `.label-large` | 14 / 20 px | 500 | Buttons and chips. |
 | `.label-medium` | 12 / 16 px | 500 | The labels of the navigation. Text in a day cell. |
 
-- No other font size, except the ruler, the logo of the sign-in screen, and the day number in a cell of a month
-  calendar (10 / 12 px, weight 400).
+- No other font size, except the ruler, the value field of the number editor (28 px, 22 px in a table), the logo of
+  the sign-in screen, and the day number in a cell of a month calendar (10 / 12 px, weight 400).
 - Numbers that line up in columns use `font-variant-numeric: tabular-nums`: tables, cells, key numbers and axes.
 - Text starts with a capital letter, and the other words are in lowercase ("Add metric", not "Add Metric").
 
@@ -160,6 +160,7 @@ The shared components, in `src/app/components/`. A screen uses them, and does no
 | `Snackbar` | `Snackbar.jsx` | The message after a write, with Undo or Try again. |
 | `ConfirmDialog` | `Dialog.jsx` | A question before a delete, or before a form with changes closes. |
 | `TextField` | `TextField.jsx` | The text and number fields of the form. |
+| `NumberEditor` | `NumberEditor.jsx` | The ruler and the value field of a number metric. The value field is not a `TextField`: it has no label, it shows a large value next to the unit, and Enter writes the value. |
 | `EmptyState` | `EmptyState.jsx` | A screen without content: the Today screen without metrics, the metrics screen without a form, the setup screen. |
 
 The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`, `ChangeTable`) use the Data role
@@ -232,9 +233,4 @@ progress circle.
 
 ## Open items
 
-The rules of this file that the code does not follow yet:
-
-- Day: the year of a day of another year. `shortDay` in `Format.js` gives only the month and the day.
-- Today is not over: the Score screen and the score bars show no score for today until a metric has a value on today.
-  The charts of the metric detail are not checked one by one.
-- The number editor has its own text field, not `TextField`.
+The rules of this file that the code does not follow yet. None now.

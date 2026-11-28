@@ -5,6 +5,7 @@ import { DemoStore } from '../sheets/DemoStore.js';
 import { ActionBarHost, ActionBarContext } from './components/ActionBar.jsx';
 import { Header } from './components/Header.jsx';
 import { Notice } from './components/Notice.jsx';
+import { TodayContext } from './components/DayText.js';
 import { RAIL_WIDTH } from './components/Sizes.js';
 import { Symbol } from './components/Symbol.jsx';
 import { NavigatorContext, Navigator, useRoute } from './Navigation.js';
@@ -70,19 +71,24 @@ function AppContent({ platform, navigator }) {
    * @param {() => void} onExpired
    * @returns {JSX.Element}
    */
-  const todayPage = (store, isExpired, onExpired) => (
-    <TodayPage
-      store={store}
-      today={platform.today()}
-      expired={isExpired}
-      onExpired={onExpired}
-      reload={reload}
-      onBusy={setBusy}
-      hasMouse={platform.hasMouse}
-      readPref={(key) => platform.readPref(key)}
-      writePref={(key, value) => platform.writePref(key, value)}
-    />
-  );
+  const todayPage = (store, isExpired, onExpired) => {
+    const today = platform.today();
+    return (
+      <TodayContext.Provider value={today}>
+        <TodayPage
+          store={store}
+          today={today}
+          expired={isExpired}
+          onExpired={onExpired}
+          reload={reload}
+          onBusy={setBusy}
+          hasMouse={platform.hasMouse}
+          readPref={(key) => platform.readPref(key)}
+          writePref={(key, value) => platform.writePref(key, value)}
+        />
+      </TodayContext.Provider>
+    );
+  };
 
   if (demo != null) {
     return (
