@@ -1,4 +1,4 @@
-import { cellFill, isFullCell } from '../../model/CellFill.js';
+import { isFilled, isFullScore, scoreFill } from '../../model/CellFill.js';
 import { dayText, formatCompact, formatNumber, formatPoints, formatValue } from '../../model/Format.js';
 import { metricDayKey } from '../../model/LogEntry.js';
 import { GoalMark, NumberMetric, YesNoMetric, goalMark } from '../../model/Metric.js';
@@ -12,11 +12,10 @@ import './DayCell.css';
 /** @import { CountInput } from '../../services/CountInput.js' */
 
 /**
- * The day cell of a metric: its fill shows the points of the day. See "Day cell" in docs/design.md.
+ * The day cell of a metric: its fill shows the value of the day, not the points. See "Day cell" in docs/design.md.
  *
- * - No value: no fill, a thin border.
- * - A value: the grey cell color, with the brand gradient on it. More points give a stronger gradient, and only 1
- *   point gives the full gradient. A value over a limit has 0 points.
+ * - A `yes` or a number: the full brand gradient, whatever the goal. See `isFilled`.
+ * - A `no` or no value: no fill, a thin border.
  * - A day after today: no cell.
  *
  * A number or count cell shows its value. A yes/no cell has no text. The tooltip and the name for screen readers give
@@ -53,9 +52,10 @@ export function DayCell({
   if (day.isAfter(today)) return <span class="day-cell day-cell-after" aria-hidden="true" />;
   const shown = value == null ? null : (points ?? pointsOfValue(metric, value));
   const description = `${metric.name}, ${dayText(day, today)}: ${valueText(metric, value, shown)}${hint(metric)}`;
+  const filled = isFilled(metric, value);
   const classes = [
     'day-cell',
-    ...fillClasses(shown),
+    ...(filled ? ['day-cell-value', 'day-cell-full'] : ['day-cell-none']),
     selected ? 'day-cell-selected' : null,
     showsDay ? 'day-cell-with-day' : null,
   ].filter(Boolean);
@@ -65,7 +65,7 @@ export function DayCell({
     <button
       type="button"
       class={classes.join(' ')}
-      style={shown == null ? undefined : { '--cell-fill': cellFill(shown) }}
+      style={filled ? { '--cell-fill': 1 } : undefined}
       disabled={!enabled}
       title={description}
       aria-label={description}
@@ -82,8 +82,9 @@ export function DayCell({
 }
 
 /**
- * The read-only day cell of the score: the same fill as a metric cell, from the score of the day (0 to 100). It shows
- * the score. A day without a score has only a border. A day after today has no cell. With `showsDay`, the day number
+ * The read-only day cell of the score: its fill shows the score of the day (0 to 100), the grey cell color with the
+ * brand gradient on it. A higher score gives a stronger gradient, and only 100 gives the full gradient. See
+ * `scoreFill`. It shows the score. A day without a score has only a border. A day after today has no cell. With `showsDay`, the day number
  * is above the score, for a month calendar.
  * @param {object} props
  * @param {Day} props.day
@@ -98,8 +99,8 @@ export function ScoreCell({ day, today, score, showsDay = false }) {
   const description = `${dayText(day, today)}: ${score == null ? 'no score' : `score ${formatNumber(score)}%`}`;
   return (
     <span
-      class={['day-cell', ...fillClasses(points), showsDay ? 'day-cell-with-day' : null].filter(Boolean).join(' ')}
-      style={points == null ? undefined : { '--cell-fill': cellFill(points) }}
+      class={['day-cell', ...scoreClasses(points), showsDay ? 'day-cell-with-day' : null].filter(Boolean).join(' ')}
+      style={points == null ? undefined : { '--cell-fill': scoreFill(points) }}
       role="img"
       title={description}
       aria-label={description}
@@ -115,13 +116,13 @@ export function ScoreCell({ day, today, score, showsDay = false }) {
 }
 
 /**
- * The classes of the fill of a cell with `points`. Null: no value.
- * @param {number | null} points
+ * The classes of the fill of a score cell with `score`, from 0 to 1. Null: no score.
+ * @param {number | null} score
  * @returns {(string | null)[]}
  */
-function fillClasses(points) {
-  if (points == null) return ['day-cell-none'];
-  return ['day-cell-value', isFullCell(points) ? 'day-cell-full' : null];
+function scoreClasses(score) {
+  if (score == null) return ['day-cell-none'];
+  return ['day-cell-value', isFullScore(score) ? 'day-cell-full' : null];
 }
 
 /**

@@ -66,7 +66,7 @@ describe('HabitTable', () => {
     expect(bars.map((b) => b.getAttribute('aria-label'))).toEqual(['Sep 30: score 100%', 'Oct 1: score 0%']);
     // The score row has one cell for each day, as the day rows.
     expect(scoreRow.querySelectorAll('td')).toHaveLength(days.length);
-    expect(screen.getByRole('list', { name: 'Cell colors' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Cell colors' }).textContent).toBe('No value, or noYes, or a number');
   });
 
   test('a click on a yes/no cell writes yes, and a click on a yes writes no', () => {

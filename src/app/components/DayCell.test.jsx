@@ -59,32 +59,28 @@ describe('DayCell', () => {
     expect(cell.textContent).toBe('');
   });
 
-  test('some points give a part of the gradient, and the name tells the value and the points', () => {
+  test('a number has the full gradient with any points, and the name tells the value and the points', () => {
     const cell = showCell(water, 5);
     expect(cell.getAttribute('aria-label')).toBe('Water, Oct 3: 5 glasses, 0.6 points');
-    expect(cell.className).toBe('day-cell day-cell-value');
-    expect(cell.style.getPropertyValue('--cell-fill')).toBe('0.475');
+    expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
+    expect(cell.style.getPropertyValue('--cell-fill')).toBe('1');
     expect(cell.textContent).toBe('5');
   });
 
-  test('only a full point gives the full gradient', () => {
-    const cell = showCell(water, 8);
-    expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
-    expect(cell.style.getPropertyValue('--cell-fill')).toBe('1');
-  });
-
-  test('a value over a limit has 0 points and says so', () => {
+  test('a value over a limit also has the full gradient, and the name says the limit', () => {
     const cell = showCell(coffee, 3);
     expect(cell.getAttribute('aria-label')).toBe('Coffee, Oct 3: 3 cups, over the limit');
-    expect(cell.style.getPropertyValue('--cell-fill')).toBe('0');
+    expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
   });
 
-  test('a yes/no cell has no text, and a no is a value with 0 points', () => {
-    expect(showCell(read, 1).getAttribute('aria-label')).toBe('Read, Oct 3: yes, 1 point');
+  test('a yes/no cell has no text: a yes is full, and a no has only a border', () => {
+    const yes = showCell(read, 1);
+    expect(yes.getAttribute('aria-label')).toBe('Read, Oct 3: yes, 1 point');
+    expect(yes.className).toBe('day-cell day-cell-value day-cell-full');
     cleanup();
     const no = showCell(read, 0);
     expect(no.getAttribute('aria-label')).toBe('Read, Oct 3: no, 0 points');
-    expect(no.className).toBe('day-cell day-cell-value');
+    expect(no.className).toBe('day-cell day-cell-none');
     expect(no.textContent).toBe('');
   });
 
@@ -120,7 +116,7 @@ describe('DayCell', () => {
 });
 
 describe('ScoreCell', () => {
-  test('the score cell shows the score with the same fill, and a day without a score has only a border', () => {
+  test('the fill of a score cell grows with the score, and a day without a score has only a border', () => {
     render(
       <>
         <ScoreCell day={today} today={today} score={62.5} />

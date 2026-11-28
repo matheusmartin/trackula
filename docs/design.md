@@ -19,7 +19,7 @@ Each color has one role, the same on all screens. The table gives the light and 
 | Selected | `--primary-container` | `#ffdfd4` | `#7a2a14` | The selected item of the navigation and of the chips. | Data. |
 | Data | `--cell-image`, `--cell`, `--on-cell` | `#c3540a` → `#b5470a`, `#bd4e0a`, white | the same gradient, `#ec7a3b` | The day cells (`--cell-image`), the bars, lines and dots of the charts (`--cell`), the fill of a Today tile, the score, a change for the better. | Text. |
 | Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: a `no` in the day strip, the start of the color scale of the day bars. | The main data. |
-| No points | `--cell-value` | `#e2e6eb` | `#323c49` | A day cell with a value and 0 points. | — |
+| Score ground | `--cell-value` | `#e2e6eb` | `#323c49` | A score cell: the color of 0%, below the gradient of a higher score. | The day cells of a metric. |
 | Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, the `no` days of a yes/no metric, a bar below 0. | The main data. |
 | Warning | `--warning`, `--warning-container` | `#b45309`, `#fde7cf` | `#f0a35a`, `#4d2c0a` | Sheet warnings, the warning sign of a tile over a limit. | Day cells, charts. |
 | Error | `--error`, `--error-container` | `#ba1a1a`, `#ffdad6` | `#ffb4ab`, `#93000a` | A failed write or load, an invalid field. | Data. |
@@ -33,6 +33,10 @@ Rules:
 - **Decision (owner, 2026-11-28):** the data color is the deep orange of the brand gradient (`#c3540a` → `#b5470a`),
   not its red: red on all data was too strong. Option B of the color mocks. An orange this dark keeps white text at
   4.5:1 or more.
+- **Decision (owner, 2026-11-28):** the fill of a day cell shows the value, not the points: a `yes` or a number is
+  full, a `no` or no value has only a border. With the points, a day over a limit was grey. Example: Coffee `yes` with
+  the goal `no` looked like a day without a value. Option "Before" of the day cell canvas
+  (https://claude.ai/artifact/57TE8HCghpyWJZMsEim2WE). The score bars and the score cells still show the points.
 - **Decision (owner, 2026-11-28):** scheme R05, "Mono ember", of the color schemes canvas
   (https://claude.ai/artifact/C17UorNzgi5P3sugCKVU8N): one hue for the data. The second marks use the soft orange,
   not grey. "Less" and "no" use wine. The groups are 4 tones of the data orange, so they match the brand. The other
@@ -50,28 +54,37 @@ Rules:
 
 ## Day cell
 
-The day cell is the same component in the Days table, in the calendars and in the Days card of the Score screen. Its fill shows the
-points of the day, so you can see your goals at a glance.
+The day cell is the same component in the Days table, in the calendars and in the Days card of the metric detail. Its
+fill shows the value of the day: what you recorded. The goal does not change it. The score bars show how near the days
+are to the goals.
 
 | State | Look | Example |
 |---|---|---|
 | No value | No fill. A 1 px border in `--outline`. | You did not record Water on that day. |
-| Value, 0 points | `--cell-value` fill. The value in `--on-surface`. | Weight 84.1 for the goal `at most 80 from 83`. |
-| Value, some points | `--cell-value`, with `--cell-image` on it at an opacity of 0.1 + 0.6 × points (10% to 70%). The value in `--on-surface`. | Water 5 for `at least 8`: 0.625 points, 48%. |
-| Value, 1 point | `--cell-image` fill. The value in `--on-cell`. | Meditate yes for the goal `yes`. |
-| Over a limit | 0 points: `--cell-value` fill. | Coffee 3 for `at most 2`. |
+| No | The same as no value. | Vitamins `no`. |
+| Yes | `--cell-image` fill. | Meditate `yes`. Coffee `yes` with the goal `no`. |
+| A number | `--cell-image` fill. The value in `--on-cell`. | Water 5 for `at least 8`. Weight 84.1. |
 | After today | No cell. | — |
-| Score | The same scale, from the score of the day: 0% is `--cell-value`, 100% is the full `--cell-image`. | 73.1% is a strong tint. |
 
 - A cell shows the value of a number or count metric, and no text for a yes/no metric.
-- Only a full point gets the full brand fill. So "goal reached" and "almost" look different, and the text has enough
-  contrast: dark text up to 70%, white text on the full fill. In the dark theme the text is light on all fills.
-- A number metric shows its points, also over its target. Example: Weight 82.6 for `at most 80 from 83` has 0.13
-  points: a light tint.
+- A `no` and no value look the same. The tooltip tells them apart.
 - The current day looks like the other days (see "Color roles").
+- A yes/no or count tile of the Today screen has the same fill: full for a `yes` or a count, else a thin outline. Its
+  mark shows the goal: a check mark for a target reached, a warning sign over a limit.
 - Size: 40 px or more, in a touch target of 48 px where the screen has the space. Corners: `--radius-s`.
 - Tooltip: the metric, the day, the value and the points. Example: "Water, Nov 26: 5 glasses, 0.6 points". Over a
   limit: "Coffee, Nov 24: 3 cups, over the limit".
+
+The score cell (the Days card of the Score screen) shows the score of the day on a scale:
+
+| Score | Look |
+|---|---|
+| No score | No fill. A 1 px border in `--outline`. |
+| 0% | `--cell-value` fill. |
+| 1% to 99% | `--cell-value`, with `--cell-image` on it at an opacity of 0.1 + 0.6 × score (10% to 70%). Example: 73.1% is a strong tint. |
+| 100% | The full `--cell-image`, the score in `--on-cell`. |
+
+- Text on a score cell: dark up to 70%, white on the full fill. In the dark theme the text is light on all fills.
 
 ## Type
 
