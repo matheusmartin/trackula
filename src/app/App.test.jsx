@@ -45,6 +45,8 @@ describe('App', () => {
   test('sign in, then choose a sheet, then the Today page', async () => {
     const platform = new FakePlatform();
     render(<App platform={platform} />);
+    expect(screen.getByRole('heading', { name: 'Trackula' })).toBeTruthy();
+    expect(screen.getByText('Record your habits and numbers each day, and see your score.')).toBeTruthy();
 
     click('Sign in with Google');
     await screen.findByRole('heading', { name: 'Choose a sheet' });

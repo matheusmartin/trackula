@@ -50,7 +50,6 @@
 :where(.button-main) {
   min-block-size: 52px;
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-l);
   color: var(--on-action);
   background-color: var(--action-end);
   /* The gradient goes from the top-left corner to the bottom-right corner. On a wide button, that is about the angle

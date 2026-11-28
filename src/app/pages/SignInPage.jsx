@@ -8,8 +8,9 @@ import './SignInPage.css';
 /** @import { Platform, Session } from '../Platform.js' */
 
 /**
- * The full-screen sign-in page: the logo, the app name and a short text in the middle, and the Google sign-in button
- * at the bottom. Sizes use the smaller of the width and the height, so the page fits portrait and landscape screens.
+ * The full-screen sign-in page: the logo, the app name, one line about the app, and the Google sign-in button with a
+ * note on the data. On a wide screen, all parts are one group in the middle. On a phone, the button is at the bottom,
+ * near the thumb. Sizes use the smaller of the width and the height, so the page fits portrait and landscape screens.
  * If the screen is too small for all parts, for example a phone in landscape, the page scrolls.
  *
  * While the Google window is open, the button is disabled and a progress circle shows.
@@ -43,11 +44,10 @@ export function SignInPage({ platform, expired, onSignedIn }) {
 
   return (
     <main class="sign-in-page">
-      {/* An empty first part: then the logo part is in the middle of the page. */}
-      <div />
       <div class="sign-in-logo">
         <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" />
         <h1 class="sign-in-title">Trackula</h1>
+        <p class="sign-in-tagline body-large">Record your habits and numbers each day, and see your score.</p>
       </div>
       <div class="sign-in-actions">
         {expired && <Notice text="Google access lasts 1 hour. Sign in again to continue." />}

@@ -1,16 +1,8 @@
-/* SetupPage.jsx: one card, at most --form-width wide, in the middle. */
-.setup-page {
+/* SetupPage.jsx: the button part below the text of the empty state. */
+.setup-actions {
   display: flex;
-  justify-content: center;
-}
-
-.setup-card {
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-3);
   inline-size: 100%;
-  max-inline-size: var(--form-width);
-  padding: var(--space-4);
-}
-
-.setup-card :is(h2, p) {
-  margin: 0;
+  max-inline-size: 384px;
 }
