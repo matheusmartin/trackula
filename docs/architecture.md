@@ -59,9 +59,9 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - `src/app/`: `main.jsx` starts the app. `App.jsx` shows the sign-in page, then the setup page, then the main page.
   `Navigation.js` keeps the screen and the address of the browser tab the same. `Platform.js` describes the browser
   parts, `BrowserPlatform.js` is the browser version and `testing/FakePlatform.js` the fake.
-  - `pages/`: `TodayPage.jsx` loads the sheet, does the writes and shows the screen of the address: the views of the
-    navigation, `MetricDetail.jsx`, `ScorePage.jsx` and `MetricsPage.jsx` with `MetricList.jsx` and `MetricForm.jsx`.
-    `SignInPage.jsx` and `SetupPage.jsx`.
+  - `pages/`: `MainPage.jsx` shows the screen of the address: the views of the navigation, `MetricDetail.jsx`,
+    `ScorePage.jsx` and `MetricsPage.jsx` with `MetricList.jsx` and `MetricForm.jsx`. `SheetData.js` (`useSheetData`)
+    loads the sheet and does the writes for it. `SignInPage.jsx` and `SetupPage.jsx`.
   - `components/`: the shared components (see "Components" in `docs/design.md`) and the charts.
   - `base.css`, `theme.css`, `roboto.css`, `symbols.woff2`.
 - `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, the manifest and
@@ -80,8 +80,10 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - A write starts as a plan of the model, for example `planValue` or `planSaveMetric`. The store reads the data again,
   makes the write from the plan and the latest rows, sends it, then loads again (`Store.change`,
   `Store.changeMetrics`). So manual edits in the sheet do not break a write.
-- `TodayPage` writes one change at a time. An input that comes while a write runs waits for the next write. See
+- `useSheetData` writes one change at a time. An input that comes while a write runs waits for the next write. See
   "Write model" in `docs/product.md`.
+- The reload button of the app bar adds 1 to `reloads` in the App. `useSheetData` loads the sheet again at each new
+  number.
 
 ## Service worker
 

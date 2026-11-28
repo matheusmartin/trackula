@@ -11,7 +11,7 @@ import { Symbol } from './components/Symbol.jsx';
 import { NavigatorContext, Navigator, useRoute } from './Navigation.js';
 import { SetupPage } from './pages/SetupPage.jsx';
 import { SignInPage } from './pages/SignInPage.jsx';
-import { ReloadHandle, TodayPage } from './pages/TodayPage.jsx';
+import { MainPage } from './pages/MainPage.jsx';
 import { saveSpreadsheetId, savedSpreadsheetId } from './Platform.js';
 import './App.css';
 
@@ -20,7 +20,7 @@ import './App.css';
 /** @import { Platform, Session } from './Platform.js' */
 
 /**
- * The root of the UI. Shows sign-in, then sheet setup, then the Today page. In demo mode, only the Today page. The
+ * The root of the UI. Shows sign-in, then sheet setup, then the main page. In demo mode, only the main page. The
  * address of the browser tab gives the screen: see {@link Navigator} and `Route`.
  * @param {object} props
  * @param {Platform} props.platform
@@ -51,9 +51,11 @@ function AppContent({ platform, navigator }) {
   // and back button at the top.
   const route = useRoute(navigator);
   const view = route.view;
-  const reload = useMemo(() => new ReloadHandle(), []);
+  // The number of presses of the reload button. The main page loads the sheet again at each new number.
+  const [reloads, setReloads] = useState(0);
+  const reload = () => setReloads((n) => n + 1);
 
-  // True while the Today page loads or writes: the app bar shows a progress circle instead of the reload button.
+  // True while the main page loads or writes: the app bar shows a progress circle instead of the reload button.
   const [busy, setBusy] = useState(false);
 
   const demo = useMemo(() => (platform.isDemo ? new DemoStore(platform.today(), DEMO_DELAY) : null), [platform]);
@@ -65,22 +67,22 @@ function AppContent({ platform, navigator }) {
   const openMetrics = () => navigator.go(Route.METRICS);
 
   /**
-   * The Today page with the state of the App.
+   * The main page with the state of the App.
    * @param {Store} store
    * @param {() => boolean} isExpired
    * @param {() => void} onExpired
    * @returns {JSX.Element}
    */
-  const todayPage = (store, isExpired, onExpired) => {
+  const mainPage = (store, isExpired, onExpired) => {
     const today = platform.today();
     return (
       <TodayContext.Provider value={today}>
-        <TodayPage
+        <MainPage
           store={store}
           today={today}
           expired={isExpired}
           onExpired={onExpired}
-          reload={reload}
+          reloads={reloads}
           onBusy={setBusy}
           hasMouse={platform.hasMouse}
           readPref={(key) => platform.readPref(key)}
@@ -93,7 +95,7 @@ function AppContent({ platform, navigator }) {
   if (demo != null) {
     return (
       <Layout
-        header={<Header onReload={() => reload.run?.()} busy={busy} onMetrics={openMetrics} />}
+        header={<Header onReload={reload} busy={busy} onMetrics={openMetrics} />}
         showsNavigation={view != null}
         view={view ?? MainView.TODAY}
         onView={showView}
@@ -101,7 +103,7 @@ function AppContent({ platform, navigator }) {
       >
         {/* Only on the main views: a detail screen and a form have their own title at the top. */}
         {view != null && <Notice text="Demo mode: sample data. Nothing goes to Google Sheets." />}
-        {todayPage(
+        {mainPage(
           demo,
           () => false,
           () => {},
@@ -149,7 +151,7 @@ function AppContent({ platform, navigator }) {
     return (
       <SheetPage key={spreadsheetId} session={session} spreadsheetId={spreadsheetId}>
         {(store) =>
-          todayPage(
+          mainPage(
             store,
             () => session.expired,
             () => {
@@ -166,7 +168,7 @@ function AppContent({ platform, navigator }) {
     <Layout
       header={
         <Header
-          onReload={connected ? () => reload.run?.() : null}
+          onReload={connected ? reload : null}
           busy={busy}
           onMetrics={connected ? openMetrics : null}
           onSignOut={
@@ -212,7 +214,7 @@ const DEMO_DELAY = 400;
  * @returns {JSX.Element}
  */
 function SheetPage({ session, spreadsheetId, children }) {
-  // The first store: the Today page keeps it.
+  // The first store: the main page keeps it.
   const [store] = useState(() => session.store(spreadsheetId));
   return children(store);
 }
