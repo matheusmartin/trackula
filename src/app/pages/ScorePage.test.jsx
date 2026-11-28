@@ -8,7 +8,7 @@ import { DemoStore } from '../../sheets/DemoStore.js';
 import { NavigatorContext, Navigator } from '../Navigation.js';
 import { CountingStore } from '../testing/CountingStore.js';
 import { FakeHistory } from '../testing/FakePlatform.js';
-import { ReloadHandle, TodayPage } from './TodayPage.jsx';
+import { MainPage } from './MainPage.jsx';
 
 /** The longest wait for the UI in a test. */
 const TIMEOUT = 5000;
@@ -34,12 +34,11 @@ async function showPage(start = MainView.DAYS) {
   const navigator = new Navigator(new FakeHistory(Route.ofView(start).hash));
   render(
     <NavigatorContext.Provider value={navigator}>
-      <TodayPage
+      <MainPage
         store={store}
         today={today}
         expired={() => false}
         onExpired={() => {}}
-        reload={new ReloadHandle()}
         onBusy={() => {}}
         readPref={() => null}
         writePref={() => {}}

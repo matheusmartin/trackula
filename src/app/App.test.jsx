@@ -12,8 +12,8 @@ const EXPIRED_TEXT = 'Google access lasts 1 hour. Sign in again to continue.';
 
 afterEach(cleanup);
 
-/** Waits until the Today page shows the data of the sheet: the metric "Weight". */
-async function waitForTodayPage() {
+/** Waits until the main page shows the data of the sheet: the metric "Weight". */
+async function waitForMainPage() {
   await screen.findAllByText('Weight', {}, { timeout: TIMEOUT });
 }
 
@@ -26,13 +26,13 @@ function click(name) {
 }
 
 /**
- * Signs in and waits until the Today page shows.
+ * Signs in and waits until the main page shows.
  * @param {FakePlatform} platform
  */
-async function signInToTodayPage(platform) {
+async function signInToMainPage(platform) {
   render(<App platform={platform} />);
   click('Sign in with Google');
-  await waitForTodayPage();
+  await waitForMainPage();
 }
 
 describe('App', () => {
@@ -56,7 +56,7 @@ describe('App', () => {
     click('Choose sheet');
     await waitFor(() => expect(platform.readPref('spreadsheetId')).toBe('sheet-1'), { timeout: TIMEOUT });
     expect(platform.session.prepared).toEqual(['sheet-1']);
-    await waitForTodayPage();
+    await waitForMainPage();
     expect(screen.getByText('Days')).toBeTruthy();
     click('More');
     expect(screen.getByRole('menuitem', { name: 'Change sheet' })).toBeTruthy();
@@ -65,7 +65,7 @@ describe('App', () => {
 
   test('the Metrics button opens the metrics screen without the navigation', async () => {
     const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
-    await signInToTodayPage(platform);
+    await signInToMainPage(platform);
 
     click('Metrics');
     await screen.findByRole('button', { name: 'Add metric' });
@@ -81,7 +81,7 @@ describe('App', () => {
 
   test('the Back button of the browser closes the metrics screen', async () => {
     const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
-    await signInToTodayPage(platform);
+    await signInToMainPage(platform);
     click('Metrics');
     await screen.findByRole('heading', { name: 'Metrics' });
     expect(platform.history.depth).toBe(1);
@@ -111,7 +111,7 @@ describe('App', () => {
   test('a view of the navigation changes the address without a new history entry', async () => {
     const platform = new FakePlatform({ isDemo: true });
     render(<App platform={platform} />);
-    await waitForTodayPage();
+    await waitForMainPage();
     click('Score');
     await waitFor(() => expect(platform.history.hash()).toBe('#/score'));
     expect(platform.history.depth).toBe(0);
@@ -119,7 +119,7 @@ describe('App', () => {
 
   test('a saved sheet opens after the sign-in, and Change sheet forgets it', async () => {
     const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
-    await signInToTodayPage(platform);
+    await signInToMainPage(platform);
 
     click('More');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Change sheet' }));
@@ -130,7 +130,7 @@ describe('App', () => {
 
   test('an expired session shows the sign-in page with the reason', async () => {
     const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
-    await signInToTodayPage(platform);
+    await signInToMainPage(platform);
 
     platform.session.expired = true;
     click('Reload');
@@ -139,13 +139,13 @@ describe('App', () => {
     // The second sign-in keeps the account: no account selection. It gives a new token.
     platform.session.expired = false;
     click('Sign in with Google');
-    await waitForTodayPage();
+    await waitForMainPage();
     expect(platform.signIns).toEqual([true, false]);
   });
 
   test('sign out shows the sign-in page without the expiry text', async () => {
     const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
-    await signInToTodayPage(platform);
+    await signInToMainPage(platform);
 
     click('More');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
@@ -157,7 +157,7 @@ describe('App', () => {
 
   test('the reload button loads the data again', async () => {
     const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
-    await signInToTodayPage(platform);
+    await signInToMainPage(platform);
     await screen.findByRole('button', { name: 'Reload' });
     const loads = platform.session.countingStore.loads;
 
@@ -170,7 +170,7 @@ describe('App', () => {
   test('demo mode shows the data without sign-in, and the views', async () => {
     render(<App platform={new FakePlatform({ isDemo: true })} />);
     expect(screen.queryByText('Sign in with Google')).toBeNull();
-    await waitForTodayPage();
+    await waitForMainPage();
     for (const label of ['Today', 'Days', 'Score']) expect(screen.getAllByText(label)).toHaveLength(1);
   });
 
