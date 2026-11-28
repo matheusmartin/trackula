@@ -24,19 +24,21 @@ const UNITS = 10;
 const MIN_MONTH_WIDTH = 28;
 
 /**
- * The CSS color of a bar: the soft data color for a `no`, and from the soft data color to the data color for 0 to 1
- * point.
+ * The CSS color of a bar. With `pointColors`: from the soft data color to the data color for 0 to 1 point, as the
+ * score. Else the data color for each bar: the height shows the value, and the color does not show the goal.
  * @param {DayBar} bar
+ * @param {boolean} pointColors
  * @returns {string}
  */
-function barColor(bar) {
-  if (bar.points == null) return 'var(--data-soft)';
-  return `color-mix(in oklab, var(--data-soft), var(--cell) ${Math.round(25 + 75 * bar.points)}%)`;
+function barColor(bar, pointColors) {
+  if (!pointColors) return 'var(--cell)';
+  return `color-mix(in oklab, var(--data-soft), var(--cell) ${Math.round(25 + 75 * (bar.points ?? 0))}%)`;
 }
 
 /**
  * A strip of thin bars: one bar for each day of `bars`, or one for each week when the strip is too narrow for days.
- * The bar of a Saturday or a Sunday is lighter, so that the weeks show. A day without a value is a thin line.
+ * The bar of a Saturday or a Sunday is lighter, so that the weeks show. A day without a value is a thin line. Each bar
+ * has the data color, or with `pointColors` a color from its points (the score strip).
  *
  * - With `from` and `to`: a box on these days, and the bars out of the box are dim.
  * - With `onPoint`: a press, a tap or a drag calls it with the day under the pointer. All moves of a drag go to the
@@ -53,6 +55,8 @@ function barColor(bar) {
  * @param {((day: Day) => void) | null} [props.onPoint] Default: null.
  * @param {number} [props.height] The height of the bars, in CSS pixels. Default: 32.
  * @param {boolean} [props.months] Default: true.
+ * @param {boolean} [props.pointColors] True if the color of a bar shows its points, as on the Score screen. Default:
+ *   false, one color.
  * @returns {JSX.Element | null}
  */
 export function DayStrip({
@@ -64,6 +68,7 @@ export function DayStrip({
   onPoint = null,
   height = 32,
   months = true,
+  pointColors = false,
 }) {
   const [measure, width] = useElementWidth();
   const dayText = useDayText();
@@ -139,7 +144,9 @@ export function DayStrip({
                 y={height - h}
                 width={UNITS - gap}
                 height={h}
-                style={bar.height == null ? { opacity: out ? 0.15 : 0.45 } : { fill: barColor(bar), opacity }}
+                style={
+                  bar.height == null ? { opacity: out ? 0.15 : 0.45 } : { fill: barColor(bar, pointColors), opacity }
+                }
               >
                 <title>{`${day}: ${bar.height == null ? 'no value' : valueText(bar)}`}</title>
               </rect>

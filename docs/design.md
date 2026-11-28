@@ -18,7 +18,7 @@ Each color has one role, the same on all screens. The table gives the light and 
 | Accent | `--primary` | `#b8321a` | `#ff8c66` | Links, text buttons, the focus ring. | Data, warnings. |
 | Selected | `--primary-container` | `#ffdfd4` | `#7a2a14` | The selected item of the navigation and of the chips. | Data. |
 | Data | `--cell-image`, `--cell`, `--on-cell` | `#c3540a` → `#b5470a`, `#bd4e0a`, white | the same gradient, `#ec7a3b` | The day cells (`--cell-image`), the bars, lines and dots of the charts (`--cell`), the fill of a Today tile, the score, a change for the better. | Text. |
-| Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: a `no` in the day strip, the start of the color scale of the day bars. | The main data. |
+| Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: the start of the color scale of the score bars in the day strip. | The main data. |
 | Score ground | `--cell-value` | `#e2e6eb` | `#323c49` | A score cell: the color of 0%, below the gradient of a higher score. | The day cells of a metric. |
 | Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, the `no` days of a yes/no metric, a bar below 0. | The main data. |
 | Warning | `--warning`, `--warning-container` | `#b45309`, `#fde7cf` | `#f0a35a`, `#4d2c0a` | Sheet warnings, the warning sign of a tile over a limit. | Day cells, charts. |
@@ -37,6 +37,9 @@ Rules:
   full, a `no` or no value has only a border. With the points, a day over a limit was grey. Example: Coffee `yes` with
   the goal `no` looked like a day without a value. Option "Before" of the day cell canvas
   (https://claude.ai/artifact/57TE8HCghpyWJZMsEim2WE). The score bars and the score cells still show the points.
+- **Decision (owner, 2026-11-28):** the bars of the day strip of a metric have one color, and their height is the
+  value, scaled to the data of the metric. Rule 1 of the height comparison
+  (https://claude.ai/artifact/LVq9kKXT7HEDMLA2832jKT): the owner preferred it to a height by points or by the goal.
 - **Decision (owner, 2026-11-28):** scheme R05, "Mono ember", of the color schemes canvas
   (https://claude.ai/artifact/C17UorNzgi5P3sugCKVU8N): one hue for the data. The second marks use the soft orange,
   not grey. "Less" and "no" use wine. The groups are 4 tones of the data orange, so they match the brand. The other
@@ -140,8 +143,11 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
   one bar for each day of all data, a lighter bar on a Saturday or a Sunday, a box on the period. A strip too narrow
   for days (less than 1.5 px a day) shows weeks. When the page scrolls past the panel, a thin row with the span, the
   dates and the bars of the period stays below the app bar. A tap on it opens the panel.
-- The day bars: yes is a full bar, no a short soft bar; a count, a number and the score have the height of their
-  value. The color goes from the soft data color (0 points) to the data color (1 point). No value: a thin line.
+- The day bars of a metric: a yes is a full bar, a no a short bar; a count and a number have the height of their
+  value, scaled to the data of the metric (from 0 to the highest count, or from a little below the lowest number to
+  the highest). Each bar has the data color: the color does not show the goal. No value: a thin line. The day bars of
+  the score have the height of the score, and their color goes from the soft data color (0%) to the data color
+  (100%).
 
 | Screen | Narrow | Wide |
 |---|---|---|

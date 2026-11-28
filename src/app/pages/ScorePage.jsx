@@ -42,7 +42,7 @@ export function ScorePage({ title, scores, today, metrics, points }) {
       <div class="metric-detail-header">
         <h2 class="metric-detail-title headline-small">{title}</h2>
       </div>
-      <PeriodBar period={period} bars={bars} valueText={scoreText} wide={width >= WIDE_CONTENT} />
+      <PeriodBar period={period} bars={bars} valueText={scoreText} wide={width >= WIDE_CONTENT} pointColors />
       <ChartsArea period={period}>
         <ScoreCharts window={period.window} values={scores} scoreMetrics={metrics} points={points} onBar={onBar} />
       </ChartsArea>

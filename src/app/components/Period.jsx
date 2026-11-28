@@ -115,9 +115,11 @@ export function useBarTap(period) {
  * @param {DayBar[]} props.bars One bar for each day of all data. See `dayBars`.
  * @param {(bar: DayBar) => string} props.valueText The value of a bar in its tooltip. Example: "6 glasses, 0.8 points".
  * @param {boolean} props.wide True on wide screens.
+ * @param {boolean} [props.pointColors] True if the color of a bar shows its points: the score. Default: false. See
+ *   `DayStrip`.
  * @returns {JSX.Element}
  */
-export function PeriodBar({ period, bars, valueText, wide }) {
+export function PeriodBar({ period, bars, valueText, wide, pointColors = false }) {
   const { window, steps, index, zoom, moveTo } = period;
   // The last step shows all data. See zoomSteps.
   const last = steps.length - 1;
@@ -170,6 +172,7 @@ export function PeriodBar({ period, bars, valueText, wide }) {
         from={window.from}
         to={window.to}
         onPoint={(d) => moveTo(window.endCenteredOn(d))}
+        pointColors={pointColors}
       />
     </div>
   );
@@ -191,6 +194,7 @@ export function PeriodBar({ period, bars, valueText, wide }) {
             dates={dates}
             bars={inWindow}
             valueText={valueText}
+            pointColors={pointColors}
             open={open}
             onToggle={() => setOpen(!open)}
           />
@@ -210,11 +214,12 @@ export function PeriodBar({ period, bars, valueText, wide }) {
  * @param {string} props.dates
  * @param {DayBar[]} props.bars The bars of the window.
  * @param {(bar: DayBar) => string} props.valueText
+ * @param {boolean} props.pointColors See `DayStrip`.
  * @param {boolean} props.open True while the panel shows below the row.
  * @param {() => void} props.onToggle
  * @returns {JSX.Element}
  */
-function PeriodRow({ span, name, dates, bars, valueText, open, onToggle }) {
+function PeriodRow({ span, name, dates, bars, valueText, pointColors, open, onToggle }) {
   const row = useRef(/** @type {HTMLButtonElement | null} */ (null));
   useStickyHeight(row);
   return (
@@ -230,7 +235,7 @@ function PeriodRow({ span, name, dates, bars, valueText, open, onToggle }) {
       <span class="period-row-span label-large">{span}</span>
       <span class="period-row-dates body-medium">{dates}</span>
       <span class="period-row-bars" aria-hidden="true">
-        <DayStrip bars={bars} label="" valueText={valueText} height={14} months={false} />
+        <DayStrip bars={bars} label="" valueText={valueText} height={14} months={false} pointColors={pointColors} />
       </span>
       <Symbol name={open ? 'expand_less' : 'expand_more'} />
     </button>
