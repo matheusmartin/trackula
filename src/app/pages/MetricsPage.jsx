@@ -15,6 +15,8 @@ import { useNavigator, useRoute } from '../Navigation.js';
 import { AppCard } from '../components/AppCard.jsx';
 import { AppIconButton } from '../components/AppIconButton.jsx';
 import { Button } from '../components/Button.jsx';
+import { useElementWidth } from '../components/ElementWidth.js';
+import { EmptyState } from '../components/EmptyState.jsx';
 import { Notice, NoticeKind } from '../components/Notice.jsx';
 import { Symbol } from '../components/Symbol.jsx';
 import { FormSetup, MetricForm } from './MetricForm.jsx';
@@ -27,6 +29,9 @@ import './MetricsPage.css';
 /** @import { InvalidMetricRow, MetricsTable } from '../../model/MetricsTable.js' */
 /** @import { MetricsWrite } from '../../model/MetricsWrite.js' */
 /** @import { Snapshot } from '../../sheets/Store.js' */
+
+/** The content width from which the list and the form show side by side, in CSS pixels. */
+const TWO_PANES = 920;
 
 /** The form of a new metric. */
 class NewTarget {}
@@ -99,8 +104,13 @@ function targetOf(route, data) {
  * The metrics screen. It shows the metrics in the order of the sheet, which is also the order in the app, the rows of
  * the `Metrics` tab that are not valid, and the deleted metrics: the `Log` columns without a metric. A click on a
  * metric, Add metric, Fix or Restore opens the form (see {@link MetricForm}). Each form has its own address (see
- * `Route`), so the Back button of the browser closes it. Wide screens: the screen is at most `FORM_WIDTH` wide and
- * centered. The screen needs the `Navigator` of the App in `NavigatorContext`.
+ * `Route`), so the Back button of the browser closes it. The screen needs the `Navigator` of the App in
+ * `NavigatorContext`.
+ *
+ * - Narrow content: the list, or the form as a screen of its own, at most `FORM_WIDTH` wide and centered.
+ * - Content of 920 px or more: the list on the left and the form on the right. The list marks the metric of the form.
+ *   Without a form, the right side asks to pick a metric. A form that opens while a form shows takes its place in the
+ *   history, so that Back and the close of a form go to the list.
  * @param {object} props
  * @param {Snapshot} props.data The latest data of the sheet.
  * @param {boolean} props.busy True while data loads or saves. The buttons that write are disabled.
@@ -114,6 +124,8 @@ function targetOf(route, data) {
 export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
   const navigator = useNavigator();
   const route = useRoute(navigator);
+  const [measure, width] = useElementWidth();
+  const twoPanes = width >= TWO_PANES;
   // The form of the address. It stays the same object while the address stays: a reload keeps the changes of the form.
   const form = useMemo(() => targetOf(route, data), [route]);
   const metrics = data.metrics;
@@ -133,6 +145,17 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
   const shownForm = form != null && !isGone ? form : null;
   const formState = useFormSetup(shownForm, edited, data);
 
+  /**
+   * Opens the form of `to`. Side by side, a form in place of a form: Back goes to the list, not to the form before.
+   * @param {Route} to
+   */
+  function openForm(to) {
+    if (twoPanes && route.isForm) navigator.show(to);
+    else navigator.go(to);
+  }
+
+  /** @type {JSX.Element | null} */
+  let formElement = null;
   if (shownForm != null && formState != null) {
     const target = shownForm;
     const takenIds = new Set([
@@ -143,7 +166,7 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
     const groups = [...new Set(metrics.map((m) => m.group).filter((g) => g != null))];
     // After a save, a delete or a discard: the guard of the form does not ask again.
     const close = () => navigator.back(true);
-    return (
+    formElement = (
       <MetricForm
         key={formState.version}
         setup={formState.setup}
@@ -161,13 +184,13 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
     );
   }
 
-  return (
+  const list = (
     <div class="metrics-page">
       <div class="metrics-title-row">
         <AppIconButton icon="arrow_back" title="Back" onClick={() => navigator.back()} />
         <h2 class="metrics-title headline-small">Metrics</h2>
         {/* Without metrics, the button is in the empty state. */}
-        {metrics.length > 0 && <AddButton enabled={!busy} onClick={() => navigator.go(Route.NEW_METRIC)} />}
+        {metrics.length > 0 && <AddButton enabled={!busy} onClick={() => openForm(Route.NEW_METRIC)} />}
       </div>
       <Help
         text={
@@ -186,7 +209,7 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
               text={capitalized(row.problem)}
               button="Fix"
               enabled={!busy}
-              onClick={() => navigator.go(Route.fixRow(row.row))}
+              onClick={() => openForm(Route.fixRow(row.row))}
             />
           ))}
         </OtherRows>
@@ -208,13 +231,20 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
       )}
 
       {metrics.length === 0 ? (
-        <EmptyState enabled={!busy} onAdd={() => navigator.go(Route.NEW_METRIC)} />
+        <EmptyState
+          icon="playlist_add"
+          title="No metrics yet"
+          text="Add a metric to record it each day, for example a habit or your weight."
+        >
+          <AddButton enabled={!busy} onClick={() => openForm(Route.NEW_METRIC)} />
+        </EmptyState>
       ) : (
         <MetricList
           metrics={metrics}
           busy={busy}
           hasMouse={hasMouse}
-          onEdit={(m) => navigator.go(Route.editMetric(m.id))}
+          selected={twoPanes && shownForm instanceof EditTarget ? shownForm.id : null}
+          onEdit={(m) => openForm(Route.editMetric(m.id))}
           onMove={(m, up) =>
             onWrite(
               (t) => nonNull(planMoveMetric(t, m.id, up)),
@@ -243,11 +273,27 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
               text={deletedSummary(deleted)}
               button="Restore"
               enabled={!busy}
-              onClick={() => navigator.go(Route.restoreMetric(deleted.id))}
+              onClick={() => openForm(Route.restoreMetric(deleted.id))}
             />
           ))}
         </OtherRows>
       )}
+    </div>
+  );
+
+  if (!twoPanes) return <div ref={measure}>{formElement ?? list}</div>;
+  return (
+    <div ref={measure} class="metrics-panes">
+      {list}
+      <div class="metrics-form-pane">
+        {formElement ?? (
+          <EmptyState
+            icon="edit_note"
+            title="No metric open"
+            text="Pick a metric on the left to change it, or add a metric."
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -365,26 +411,6 @@ function planSave(target, table, metric) {
  */
 function AddButton({ enabled, onClick }) {
   return <Button variant="filled" size="large" icon="add" text="Add metric" enabled={enabled} onClick={onClick} />;
-}
-
-/**
- * The screen without metrics: an icon, a short text and the Add metric button.
- * @param {object} props
- * @param {boolean} props.enabled
- * @param {() => void} props.onAdd
- * @returns {JSX.Element}
- */
-function EmptyState({ enabled, onAdd }) {
-  return (
-    <AppCard class="metrics-empty">
-      <Symbol name="playlist_add" size={40} color="var(--primary)" />
-      <h3 class="metrics-empty-title title-medium">No metrics yet</h3>
-      <p class="metrics-empty-text body-medium">
-        Add a metric to record it each day, for example a habit or your weight.
-      </p>
-      <AddButton enabled={enabled} onClick={onAdd} />
-    </AppCard>
-  );
 }
 
 /**

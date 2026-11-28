@@ -16,6 +16,16 @@
   border-block-start: 1px solid var(--outline-variant);
 }
 
+/* The metric of the open form, next to the list: the selected color of the navigation. */
+.metric-list-item-selected {
+  color: var(--on-primary-container);
+  background-color: var(--primary-container);
+}
+
+.metric-list-item-selected .metric-row-edit {
+  color: inherit;
+}
+
 .metric-list-dragging {
   cursor: grabbing;
   user-select: none;

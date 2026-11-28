@@ -179,7 +179,7 @@
 
 .metric-form-chart-line {
   fill: none;
-  stroke: var(--primary);
+  stroke: var(--cell);
   stroke-width: 2.5px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
