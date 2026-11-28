@@ -70,7 +70,7 @@ export class ReloadHandle {
  */
 
 /**
- * The main page: the metrics in Today tiles, a table or calendars, where the user records entries, or the score only.
+ * The main page: the metrics in Today tiles, a table or calendars, where the user records values, or the score only.
  * The screen comes from the address (see `Route`): a view of the navigation, the detail screen of a metric, or the
  * metrics screen and its forms. The page needs the `Navigator` of the App in `NavigatorContext`.
  *

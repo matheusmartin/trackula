@@ -1,5 +1,8 @@
 # Data model
 
+This file gives the format of the sheet and the rules that the app follows when it reads and writes it.
+`docs/product.md` gives what the app shows.
+
 ## Overview
 
 - Storage is one Google Sheet.
@@ -19,7 +22,7 @@ One row for each metric. The row order is the display order in the app.
 |-----------|---------|----------|-------------------------|-------------|
 | `id`      | text    | Yes      | lowercase, `a-z0-9_-`   | Stable key. It is the column header in the `Log` tab. Do not change it after first use. |
 | `name`    | text    | Yes      | any                     | Name that the app shows. You can change it at any time. |
-| `kind`    | text    | Yes      | `yesno`, `number`, `count` | `yesno`: done (`yes`) or not done (`no`). `number`: a value, with a line chart from the lowest to the highest value. In the app, a tap on a `number` cell opens an editor with a ruler and a text field. The value goes to the sheet when you release the ruler, press Enter or leave the editor. An empty field clears the day. `count`: the same as `number`, but with a bar chart from 0. In the app, a click or tap on a `count` cell adds `step`. A right-click (mouse) or a double-tap (touch) subtracts it. A count goes to empty only with subtractions: there is no reset. |
+| `kind`    | text    | Yes      | `yesno`, `number`, `count` | `yesno`: done (`yes`) or not done (`no`). `number`: a measurement, for example a weight. `count`: an amount of the day, for example glasses of water. The kind sets the input and the charts of the app: see "Write model" in `docs/product.md`. |
 | `unit`    | text    | No       | any                     | Example: `kg`, `glasses`, `steps`. Empty for `yesno`. |
 | `step`    | number  | No       | > 0                     | Input step for `number` and `count`. Example: `0.1` for weight. Default: `1`. |
 | `group`   | text    | No       | any                     | Groups metrics on the screen. Example: `habits`, `body`. |
@@ -45,12 +48,12 @@ Example:
 
 ### Metrics screen
 
-The metrics screen of the app changes the `Metrics` tab, so you do not need to open the sheet. Rules:
+The metrics screen of the app changes the `Metrics` tab, so you do not need to open the sheet. These are its changes
+to the tab:
 
-- The list shows the metrics in row order: the order in the app. On a phone or a tablet, the arrows move a row before
-  the metric above it or after the metric below it. With a mouse or a touchpad, you drag a metric: its row goes
-  before the row of the metric at the drop place if it moves up, or after it if it moves down. Empty rows and
-  invalid rows between them do not move.
+- Move: an arrow puts the row before the row of the metric above it, or after the row of the metric below it. A drag
+  puts the row before the row of the metric at the drop place if it moves up, or after it if it moves down. Empty rows
+  and invalid rows between them do not move.
 - "Add metric" writes a new row after the last row. The app makes the `id` from the name: lowercase letters and
   digits, with `_` between the words. Example: "Morning teeth" gives `morning_teeth`. If a metric, an invalid row or
   a `Log` column has this id, a number goes after it: `morning_teeth_2`. So a new metric does not get the values of a
@@ -102,11 +105,8 @@ Examples:
 - A number cell, for example `8`, means `at least 8`.
 - Older app versions wrote `>=` and `<=`. They are the same as `at least` and `at most`. Example: `<= 80` is `at most 80`.
 - When you reach a goal, set a new goal with a new start. Example: change `at most 80 from 83` to `at most 78 from 80`.
-- The goals `yes` and `at least` are targets. The goals `no` and `at most` are limits. On the Today screen, a
-  `yesno` or `count` tile with a value has a mark: a check mark if the value reaches a target, a warning sign if the
-  value is over a limit. A value within a limit has no mark: the day is not over. Examples: Water `at least 8` with
-  8 gets a check mark. Coffee `no` with `yes`, and Coffee `at most 2` with 3, get a warning sign. Coffee `at most 2`
-  with 1 gets no mark.
+- The goals `yes` and `at least` are targets. The goals `no` and `at most` are limits. "Today tiles" in
+  `docs/product.md` tells how the app marks them.
 
 ## Tab `Log`
 
@@ -124,10 +124,11 @@ Rules:
 - The app adds a column at the end when a metric has no column, or when the tab has no `Score` column. The app does
   this when it loads the sheet.
 - The column order does not matter. You can move columns.
-- `yesno`: `yes` means "done", `no` means "not done". Case does not matter. An empty cell means no value: the app shows it like `no`, and the [score](#score) counts it as `no`.
-  - A tap in the app writes `yes`, or `no` if the day is `yes`.
+- `yesno`: `yes` means "done", `no` means "not done". Case does not matter. An empty cell means no value: the
+  [score](#score) counts it as `no`.
   - Old app versions wrote `1` for `yes`. When the app opens the sheet, it changes these cells to `yes` (and `0` to `no`). It does not change empty cells.
-- `number` and `count`: one value per day. For amounts, for example glasses of water, it is the day total. Single entries are not stored.
+- `number` and `count`: one value for each day. For an amount, for example glasses of water, it is the total of the
+  day. The sheet does not keep each tap.
 - The app adds a row when a day has no row. It does not delete rows. A row with only a date is valid.
 
 Example:
@@ -142,14 +143,14 @@ Result in the app for 2026-09-30: weight 82.1 kg, meditate done, water 5 glasses
 ## Score
 
 The score of a day is a percentage from 0 to 100. Each metric has a goal, and gives 0 to 1 point on a day. The score
-is the average of these points, as a percentage with 1 decimal. You do not log it: the app calculates it from the
+is the average of these points, as a percentage with 1 decimal. You do not record it: the app calculates it from the
 values and the goals.
 
 Which metrics count on a day:
 
 - A `yesno` or `count` metric counts on each day from its first value to today, and on each later day with a row,
   for example a row of a day after today. A day without a value has the value 0: `no` for `yesno`, and 0 for
-  `count`. This is also true for a day without a row. So a day that you do not log gives the same points as a day
+  `count`. This is also true for a day without a row. So a day that you do not record gives the same points as a day
   with `no` or 0. Examples: the goal `yes` gives 0, the goal `no` gives 1, `at least 8` gives 0, `at most 2` gives 1.
 - A `number` metric counts only on the days with a value. It is a measurement, not a task for each day. For an amount
   for each day, for example minutes of reading, use `count`.
@@ -182,8 +183,7 @@ Rules:
   for the values.
 - A day without a row has a score in the app, for example 0, but no `Score` cell: the app does not add rows for it.
 - The app calculates all scores again each time it loads the sheet: when it opens the sheet, after the reload button,
-  and after the values that you log in the app (one time for each save or tap). It writes only the cells that
-  changed. So the scores follow:
+  and after each write of the app. It writes only the cells that changed. So the scores follow:
   - a new or changed value, also of a past day, in the app or by hand in the sheet,
   - a new goal, a new `kind` or a deleted metric in the `Metrics` tab. A new goal also changes the score of the past
     days.
@@ -194,45 +194,8 @@ Rules:
   shows a warning and continues. The next load tries again.
 - The app does not read the `Score` column. It shows the scores that it calculates, also for count taps that it did not
   write yet. Demo mode has no `Score` column.
-- In the app, a green bar chart of the score, one bar for each day, is at the top of the "Days"
-  view. A tap on "Score" opens the "Score" view of the bottom navigation bar: the score only, in green. Each part
-  shows different data, so that no part shows again the days or the weekdays of another part. It does not show a
-  total: the score of a day is a percentage. The Today tiles do not show the score.
-  - Key numbers: "per day" (the average of the days with a score), "change", "best day" and "best weekday".
-  - "change" compares the first half of the period with the second half. Example: in the 14 days from Oct 1 to Oct
-    14, the days from Oct 8 to Oct 14 compare with the days from Oct 1 to Oct 7. With an odd number of days, the
-    second half has one day more. The change does not use the days before the period: at "All", there are none.
-  - "Average per day": one bar for each week, month or quarter of the period, with the average score of its days
-    with a score. The scale is 0 to 100%.
-  - "Strength (%)": how strong the habits are, as in Loop Habit Tracker. Each day with a score moves the strength 5%
-    of the way to the score of that day. So it goes up slowly on days with a high score and down slowly on days with
-    a low score. One bad day changes it only a little. Example: 20 days at 100% give 64%. The strength uses the days
-    before the period too.
-  - "Score by group": a table with one row for each group. A switch selects its columns:
-    - Week: one column for each week, the 4 weeks before and this week (the last column). Each cell has the average
-      score of the group on the same weekdays as this week. Example: on a Wednesday, each week counts its Monday to
-      Wednesday.
-    - Month: one column for each month, the 3 months before and this month (the last column), up to the end of the
-      period. Each cell has the average score of the group in the days of that month. Example: on Nov 10, the columns
-      are Aug, Sep, Oct and Nov, and Nov counts Nov 1 to Nov 10.
-  - The color of a cell shows the change from the column before: the data orange for more, wine for less, stronger
-    for a larger change. A cell of the first column, or without change, is grey. A column without a score of the
-    group shows "–". The score of a group is the average of the points of its metrics on a day, as a percentage. A
-    group without a score in these weeks or months has no row. With a group selected, or with only one group, the
-    table is by metric: "Score by metric", with one row for each metric. The score of a metric is its points as a
-    percentage. "This week" and "this month" are the week and the month of the end of the period.
-  - "Weekday averages": the average score on each weekday. For the score of all metrics, with 2 or more groups,
-    each bar stacks the part of each group, in one tone of the data orange for each group. The part of a group on a
-    day is the sum of the points of its metrics, divided by the number of metrics that count on that day. So the parts
-    of a weekday add up to its average. The tones go from deep to light, in the order of the groups, and the legend
-    names them. A thin gap separates the parts.
-  - "Days": month calendars with the score of each day, read-only. A day has the fill of a day cell: more score, a
-    stronger orange; 100 is the full gradient. Today has no score until a metric has a value on today. The card shows
-    the month of the end of the period, and its arrows show the other months. A tap on a bar of "Average per day"
-    shows its month.
-- The group filter of the app (the `group` column) also applies to the score. With a group selected, the chart and
-  the "Score" view show the group score: the average of the points of the metrics of that group only. The title shows
-  the group, for example "Score · Habits". The `Score` column always has the score of all metrics.
+- The `Score` column always has the score of all metrics. The app can also show the score of one group: see "Score
+  screen" in `docs/product.md`.
 
 ## Consistency
 
@@ -247,7 +210,7 @@ Rules:
 
 ### Layer 1: app writes
 
-- Kotlin types allow only valid writes. Example: a `YesNoMetric` can only write `yes` or `no`.
+- The model makes only valid writes. Example: a `YesNoMetric` writes only `yes` or `no`.
 - The app reads the `Log` tab again before each write. This keeps row numbers correct after manual edits.
 
 ### Layer 2: sheet data validation

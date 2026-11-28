@@ -38,7 +38,7 @@ function filesIn(folder, root = folder) {
 /**
  * Writes the service worker `web/sw.js` to `dist/sw.js` after the build, with the build ID and the list of the app
  * files. The names of the code, style and font files change with each build. The build ID is a hash of all files, so a
- * new build gets a new cache. See "Install the app" in README.md.
+ * new build gets a new cache. See "Service worker" in docs/architecture.md.
  * @returns {import('vite').Plugin}
  */
 function serviceWorker() {

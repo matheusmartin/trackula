@@ -1,4 +1,4 @@
-// Service worker: the app opens also without a network connection. See "Install the app" in README.md.
+// Service worker: the app opens also without a network connection. See "Service worker" in docs/architecture.md.
 //
 // Network first: each request goes to the network, and the cache keeps the last good copy of the file. Without a
 // network, the cache gives that copy. So a new deploy shows at the next open, and an old copy shows only offline.

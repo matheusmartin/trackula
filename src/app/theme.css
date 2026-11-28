@@ -71,8 +71,9 @@
    * - --cell-image, --on-cell: the deep orange gradient of a full day cell and of the score bars, and its text. The
    *   same in both themes. --cell: the flat data color of the chart marks: lighter in the dark theme, so that it has
    *   3:1 on the dark cards.
-   * - --data-soft: the light tone of the data, for the second marks: the range of the 4 weeks before, a `no` in the
-   *   day strip. --data-contrast: the wine color for "less", "no" and this week, next to the data color.
+   * - --data-soft: the light tone of the data, for the second marks: a `no` in the day strip, and the start of the
+   *   color scale of the day bars. --data-contrast: the wine color for "less", "no" and a bar below 0, next to the
+   *   data color.
    * - --action-start, --action-end: a darker logo gradient for the main buttons, with --on-action text (5:1 or more).
    *   --action-image: the gradient on a square.
    * - --header-start, --header-end: the gradient of the app bar, in both themes. It starts darker than the logo

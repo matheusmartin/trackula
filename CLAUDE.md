@@ -1,12 +1,12 @@
 # Trackula: repository rules
 
-Read `README.md` first. It has the overview, the commands, the configuration and the project structure. This file
-adds the rules for the code.
+Read `README.md` first. It has the overview, the commands and the configuration. This file adds the rules for the
+code.
 
-`docs/product.md` gives the behavior of the app and its words. `docs/design.md` gives the look: the color roles, the
-tokens, the layout, the components and the number formats.
-
-`docs/js-port.md` has the decisions of the JavaScript app and its differences from the Kotlin app before it.
+- `docs/product.md` gives the behavior of the app and its words.
+- `docs/design.md` gives the look: the color roles, the tokens, the layout, the components and the number formats.
+- `docs/data-model.md` gives the sheet format and the score rules.
+- `docs/architecture.md` gives the technology, the layers, the project structure and the code conventions.
 
 ## Standards
 
@@ -33,7 +33,7 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 - `src/services/` can use `model` and `sheets`, and the browser APIs.
 - `src/app/` can use all the layers above and Preact. It gets the browser parts through `Platform`, so the UI tests
   can use a fake.
-- If you add a layer or a package, add it to this list and to "Project structure" in `README.md`.
+- If you add a layer or a package, add it to this list and to `docs/architecture.md`.
 - Give each package an exact version in `package.json`, and commit `package-lock.json`.
 
 ## UI
@@ -56,6 +56,12 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 
 - If you change the sheet format (tabs, columns, values), update `docs/data-model.md` in the same commit.
 - If you change a command, a requirement or the configuration, update `README.md` in the same commit.
+- If you change the behavior of a screen or a text for the user, update `docs/product.md` in the same commit. Use the
+  words of its list.
+- If you change a color, a token, a layout or a shared component, update `docs/design.md` in the same commit. If the
+  code does not follow a rule of it yet, add the rule to "Open items" there.
+- If you add a file to the project structure or change a convention, update `docs/architecture.md` in the same
+  commit.
 
 ## Commits
 
