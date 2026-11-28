@@ -102,7 +102,7 @@ period.
 | Sign-in | — | First open | The logo, the name, one line about the app ("Record your habits and numbers each day, and see your score.") and the Google sign-in button. A note below it: the data stays in the Google Sheet of the user. |
 | Setup | — | After the sign-in, without a sheet | "Choose a sheet": pick a sheet with the Google Picker. The app adds the tabs. |
 | Today | `#/today` | Navigation | One tile for each metric. A number tile has a ruler. A yes/no tile has a check mark. A count tile adds its step at each tap. See "Today tiles". |
-| Days | `#/days` | Navigation | The recent days in one of two layouts. Table: one card with the score bars on top, then one row for each metric and one column for each day, 5 to 14 days. Calendars: the score bars of the days, then a month grid for each metric for 31 days, and a chart of each number or count metric. The cell color shows the points of the day. |
+| Days | `#/days` | Navigation | The recent days in one of two layouts. Table: one card with the score bars on top, then one row for each metric and one column for each day, 5 to 14 days. Calendars: the score bars of the days, then a month grid for each metric for 31 days, and a chart of each number or count metric. A full cell is a `yes` or a number: what you recorded. |
 | Score | `#/score` | Navigation | The score of a period: the period panel (span chips, dates, a bar for each day), key numbers, 4 charts and tables, and the Days card with the score of each day. A tap on a bar over time shows its month in the Days card. |
 | Metric detail | `#/metric/<id>` | A tap on a metric name | The values of a period: the period panel (span chips, dates, a bar for each day), key numbers, 3 to 5 charts, and the Days card: a month calendar to see and edit the days. A tap on a bar over time shows its month in the calendar. |
 | Metrics | `#/metrics` | `tune` button in the app bar, or Show in the line of the sheet problems | The problems of the sheet first, then the list of metrics, in order. Add, move and delete metrics. Restore deleted metrics. Fix the rows with problems. |
@@ -114,7 +114,8 @@ sheet has problems, the navigation screens show one line with their number and a
 
 ### Today tiles
 
-- The fill of a yes/no or count tile shows the points of today, as a day cell.
+- The fill of a yes/no or count tile shows the value of today, as a day cell: full for a `yes` or a count, else a
+  thin outline.
 - A yes/no or count tile with a value has a mark: a check mark if the value reaches a target, a warning sign if the
   value is over a limit. A value within a limit has no mark: the day is not over. Examples: Water `at least 8` with 8
   gets a check mark. Coffee `no` with `yes`, and Coffee `at most 2` with 3, get a warning sign. Coffee `at most 2`

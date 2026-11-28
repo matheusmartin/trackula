@@ -58,7 +58,7 @@ export function MonthCalendar({ metric, log, today, busy, onRecord, pending, onC
   return (
     <MonthsCard
       title="Days"
-      description="Tap a day to change its value. The color shows the points."
+      description="Tap a day to change its value. A full cell is a yes or a number."
       today={today}
       month={month}
       onMonth={onMonth}

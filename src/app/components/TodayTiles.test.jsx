@@ -55,7 +55,7 @@ function showTiles(metrics, busy = false, pending = new Map(), points = new Map(
 }
 
 describe('TodayTiles', () => {
-  test('the fill of a tile shows the points of today, as a day cell, and a tile without a value has none', () => {
+  test('the fill of a tile shows the value of today, as a day cell, and a tile without a value has none', () => {
     const pending = new Map([
       [metricDayKey('water', today), [{ delta: 6 }]],
       [metricDayKey('coffee', today), [{ delta: 1 }]],
@@ -67,8 +67,8 @@ describe('TodayTiles', () => {
     showTiles([water, coffee, meditate], false, pending, points);
     const tile = (/** @type {string} */ name) =>
       screen.getByRole(name === 'Meditate' ? 'checkbox' : 'button', { name });
-    expect(tile('Water').className).toBe('tile tile-button tile-count tile-value');
-    expect(parseFloat(tile('Water').style.getPropertyValue('--cell-fill'))).toBeCloseTo(0.55);
+    // 6 of 8 glasses: full, as each count. The tooltip gives the points.
+    expect(tile('Water').className).toBe('tile tile-button tile-count tile-value tile-full');
     expect(tile('Water').title).toMatch(/^6, 0\.8 points\./);
     expect(tile('Coffee').className).toBe('tile tile-button tile-count tile-value tile-full');
     expect(tile('Meditate').className).toBe('tile tile-button');

@@ -1,5 +1,5 @@
 import { ScoreCell } from './DayCell.jsx';
-import { CellLegend } from './HabitTable.jsx';
+import { CellLegend, SCORE_LEGEND } from './HabitTable.jsx';
 import { MonthsCard } from './MonthCalendar.jsx';
 
 /** @import { JSX } from 'preact' */
@@ -27,7 +27,7 @@ export function ScoreCalendar({ scores, today, month, onMonth }) {
       onMonth={onMonth}
       cell={(d) => <ScoreCell day={d} today={today} score={scores.get(d) ?? null} showsDay />}
     >
-      <CellLegend labels={['No score', '0%', 'Some', '100%']} />
+      <CellLegend entries={SCORE_LEGEND} />
     </MonthsCard>
   );
 }

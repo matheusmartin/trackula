@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'preact/hooks';
-import { cellFill, isFullCell } from '../../model/CellFill.js';
+import { isFilled } from '../../model/CellFill.js';
 import { formatNumber, formatPoints, withUnit } from '../../model/Format.js';
 import { GoalMark, NumberMetric, YesNoMetric, goalMark } from '../../model/Metric.js';
 import { goalSummary } from '../../model/MetricDraft.js';
@@ -27,9 +27,9 @@ import './TodayTiles.css';
  * - Number: a full-width tile with the ruler of the {@link NumberEditor}. An empty day starts at the latest earlier
  *   value. The value goes to the sheet when the user releases the ruler, presses Enter or leaves the tile.
  *
- * The fill of a yes/no or count tile shows the points of today, as a day cell (see "Day cell" in docs/design.md): no
- * value is a thin outline, 0 points is grey, more points give a stronger brand gradient, and 1 point is the full
- * gradient with white text. A number tile is a measurement: it has no fill of points. A yes/no or count tile also shows
+ * The fill of a yes/no or count tile shows the value of today, as a day cell (see "Day cell" in docs/design.md): a
+ * `yes` or a count is the full brand gradient with white text, and a `no` or no value is a thin outline. The goal does
+ * not change the fill. A number tile is a measurement: it has no fill. A yes/no or count tile also shows
  * the mark of its goal: a check mark for a target that it reaches (`yes`, `at least`), a warning sign for a limit that
  * it goes over (`no`, `at most`). See `goalMark`. A yes/no tile that is not done shows an empty circle, so that it shows
  * as a toggle. A count tile shows the target below its counter.
@@ -151,18 +151,15 @@ export function TodayTiles({ metrics, log, today, busy, onRecord, onCount, pendi
 }
 
 /**
- * The classes and the style of a tile with `points` of today, as a day cell: a thin outline without a value, the grey
- * cell color with the brand gradient at the opacity of the points, and white text for 1 point.
- * @param {number | null} points Null: no value.
+ * The classes and the style of a tile, as a day cell: with `filled`, the full brand gradient and white text, else a
+ * thin outline. See `isFilled`.
+ * @param {boolean} filled
  * @param {string} kind
  * @returns {{ class: string, style: Record<string, number> | undefined }}
  */
-function tileFill(points, kind) {
-  if (points == null) return { class: `tile ${kind}`, style: undefined };
-  return {
-    class: ['tile', kind, 'tile-value', isFullCell(points) ? 'tile-full' : null].filter(Boolean).join(' '),
-    style: { '--cell-fill': cellFill(points) },
-  };
+function tileFill(filled, kind) {
+  if (!filled) return { class: `tile ${kind}`, style: undefined };
+  return { class: `tile ${kind} tile-value tile-full`, style: { '--cell-fill': 1 } };
 }
 
 /**
@@ -202,7 +199,7 @@ function TileName({ metric }) {
 
 /**
  * A yes/no tile: a checkbox. A tap marks it done. A done tile shows the mark of the goal, else an empty circle. Over
- * the limit of the goal `no`, the tooltip and screen readers say the limit. The fill shows the points of today.
+ * the limit of the goal `no`, the tooltip and screen readers say the limit. A done tile has the full fill.
  * @param {object} props
  * @param {YesNoMetric} props.metric
  * @param {number | null} props.value
@@ -214,7 +211,7 @@ function TileName({ metric }) {
 function YesNoTile({ metric, value, points, enabled, onClick }) {
   const done = value === 1;
   const mark = goalMark(metric, value);
-  const fill = tileFill(points, 'tile-button');
+  const fill = tileFill(isFilled(metric, value), 'tile-button');
   return (
     <button
       type="button"
@@ -251,7 +248,7 @@ function targetText(m) {
 
 /**
  * A tile with a counter: the value of today, 0 when empty, with the {@link Mark} and the target of the goal, in the top
- * right corner. Its tooltip has the value, the points and the inputs. The fill shows the points of today.
+ * right corner. Its tooltip has the value, the points and the inputs. A tile with a count has the full fill.
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {number | null} props.value
@@ -263,7 +260,7 @@ function CountTile({ metric, value, points, input }) {
   const step = formatStep(metric.step, metric.step);
   const counter = value == null ? '0' : formatStep(value, metric.step);
   const mark = goalMark(metric, value);
-  const fill = tileFill(points, 'tile-button tile-count');
+  const fill = tileFill(isFilled(metric, value), 'tile-button tile-count');
   const pointsText = points == null ? '' : `, ${formatPoints(points)}`;
   return (
     <button

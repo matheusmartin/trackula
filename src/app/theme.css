@@ -101,7 +101,7 @@
   --on-warning: #ffffff;
   --warning-container: #fde7cf;
   --on-warning-container: #3d1d00;
-  /* A day cell with a value and 0 points. More points put --cell-image on it, at a higher opacity. */
+  /* A score cell of 0%. A higher score puts --cell-image on it, at a higher opacity. */
   --cell-value: #e2e6eb;
   --group-1: #732500;
   --group-2: #b14c00;

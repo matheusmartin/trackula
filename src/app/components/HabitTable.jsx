@@ -158,7 +158,7 @@ export function HabitTable({
         <div class="habit-table-head">
           <h2 class="title-medium">{`Last ${formatNumber(days.length)} days`}</h2>
           <p class="habit-table-text body-small">
-            The bars show the score of each day. Tap a cell to change its value. More points give a stronger color.
+            The bars show the score of each day. Tap a cell to change its value. A full cell is a yes or a number.
           </p>
         </div>
         <div class="habit-table-scroll">
@@ -324,30 +324,45 @@ function DayHeader({ day }) {
 }
 
 /**
- * The colors of the day cells: no value, 0 points, some points, 1 point. `labels` names them, in this order.
+ * One color of a cell legend: its text, and the opacity of the brand gradient on the grey cell color. Null: no fill, a
+ * thin border.
+ * @typedef {object} LegendEntry
+ * @property {string} label
+ * @property {number | null} fill
+ */
+
+/** The colors of the day cells of a metric: the fill shows the value. See `isFilled`. */
+export const VALUE_LEGEND = /** @type {LegendEntry[]} */ ([
+  { label: 'No value, or no', fill: null },
+  { label: 'Yes, or a number', fill: 1 },
+]);
+
+/** The colors of the score cells: the fill shows the score. See `scoreFill`. */
+export const SCORE_LEGEND = /** @type {LegendEntry[]} */ ([
+  { label: 'No score', fill: null },
+  { label: '0%', fill: 0 },
+  { label: 'Some', fill: 0.4 },
+  { label: '100%', fill: 1 },
+]);
+
+/**
+ * The colors of the day cells and their names.
  * @param {object} props
- * @param {[string, string, string, string]} [props.labels] Default: "No value", "0 points", "Some points", "1 point".
+ * @param {LegendEntry[]} [props.entries] Default: {@link VALUE_LEGEND}.
  * @returns {JSX.Element}
  */
-export function CellLegend({ labels = ['No value', '0 points', 'Some points', '1 point'] }) {
+export function CellLegend({ entries = VALUE_LEGEND }) {
   return (
     <ul class="cell-legend" aria-label="Cell colors">
-      <li class="cell-legend-item">
-        <span class="cell-swatch day-cell-none" />
-        {labels[0]}
-      </li>
-      <li class="cell-legend-item">
-        <span class="cell-swatch day-cell-value" style={{ '--cell-fill': 0 }} />
-        {labels[1]}
-      </li>
-      <li class="cell-legend-item">
-        <span class="cell-swatch day-cell-value" style={{ '--cell-fill': 0.4 }} />
-        {labels[2]}
-      </li>
-      <li class="cell-legend-item">
-        <span class="cell-swatch day-cell-value" style={{ '--cell-fill': 1 }} />
-        {labels[3]}
-      </li>
+      {entries.map((e) => (
+        <li key={e.label} class="cell-legend-item">
+          <span
+            class={e.fill == null ? 'cell-swatch day-cell-none' : 'cell-swatch day-cell-value'}
+            style={e.fill == null ? undefined : { '--cell-fill': e.fill }}
+          />
+          {e.label}
+        </li>
+      ))}
     </ul>
   );
 }
