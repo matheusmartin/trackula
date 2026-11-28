@@ -53,6 +53,20 @@ describe('DayStrip', () => {
     expect(parseFloat(box.style.width)).toBeCloseTo((7 / 21) * 100);
   });
 
+  test('each bar of a metric has the data color, and a score strip colors its bars by their points', () => {
+    const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'yes'} />);
+    const fills = () =>
+      [...container.querySelectorAll('rect.day-strip-bar')].map((r) => /** @type {SVGRectElement} */ (r).style.fill);
+    // Sep 28 yes and Sep 29 no: the same color, only the heights differ.
+    expect(fills().slice(0, 2)).toEqual(['var(--cell)', 'var(--cell)']);
+    cleanup();
+    const scores = dayBars(StripKind.SCORE, new Map([[first, 40]]), new Map(), first, first);
+    const score = render(<DayStrip bars={scores} label="Score" valueText={() => ''} pointColors />);
+    const fill = /** @type {SVGRectElement} */ (score.container.querySelector('rect.day-strip-bar')).style.fill;
+    expect(fill).toContain('color-mix');
+    expect(fill).toContain('55%');
+  });
+
   test('a narrow strip shows one bar for each week', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 20, 40));
     const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'yes'} />);

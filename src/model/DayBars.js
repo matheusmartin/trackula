@@ -16,7 +16,8 @@ export const StripKind = Object.freeze({ YES_NO: 'YES_NO', COUNT: 'COUNT', NUMBE
  * @property {Day} start The first day of the bar.
  * @property {Day} end The last day of the bar.
  * @property {number | null} height From 0 to 1 of the strip. Null: no value.
- * @property {number | null} points From 0 to 1: the color of the bar. Null with a height: a `no` of a yes/no metric.
+ * @property {number | null} points From 0 to 1: the points of the day, for the tooltip, and the color of a score bar.
+ *   Null with a height: a `no` of a yes/no metric.
  * @property {boolean} weekend True for the bar of a Saturday or a Sunday.
  */
 
@@ -27,12 +28,14 @@ const NO_HEIGHT = 0.3;
 const MIN_HEIGHT = 0.06;
 
 /**
- * One bar for each day from `first` to `today`. The height and the color of a bar:
+ * One bar for each day from `first` to `today`. The height of a bar, and its points:
  *
  * - Yes/no (`values` 1 for yes, 0 for no): a yes is a full bar with 1 point. A no is a short bar without points.
- * - Count: the height is the count, from 0 to the highest count. The color is the points of the day.
- * - Number: the height is the value, from a little below the lowest value to the highest. The color is the points.
- * - Score (`values` from 0 to 100): the height and the color are the score.
+ * - Count: the height is the count, from 0 to the highest count. The points are the points of the day.
+ * - Number: the height is the value, from a little below the lowest value to the highest. The points: as a count.
+ * - Score (`values` from 0 to 100): the height and the points are the score.
+ *
+ * The strip of a metric shows the points only in the tooltips. The strip of the score also colors each bar by them.
  *
  * A day without a value has no height.
  * @param {StripKindName} kind
