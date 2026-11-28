@@ -1,20 +1,35 @@
 /*
- * SignInPage.jsx: the logo part in the middle, the button part at the bottom. Sizes use the smaller of the width and
- * the height of the window (dvmin).
+ * SignInPage.jsx: the logo part and the button part. Wide screens: one group in the middle. Phones: the logo part in
+ * the middle of the space above the button part, and the button part at the bottom. Sizes use the smaller of the width
+ * and the height of the window (dvmin).
  */
 .sign-in-page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--space-6);
   min-block-size: 100dvh;
   padding: var(--space-6) var(--space-5);
-  /* A circle of light behind the logo. */
+  /* A warm light behind the logo: the start color of the logo gradient, mixed with the surface. */
   background: radial-gradient(
     circle farthest-corner at 50% 38%,
-    var(--surface-container-highest) 0%,
+    color-mix(in oklab, var(--action-start) var(--sign-in-light), var(--surface)) 0%,
     var(--surface) 65%
   );
+  --sign-in-light: 12%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sign-in-page {
+    --sign-in-light: 22%;
+  }
+}
+
+@media (max-width: 599px) {
+  .sign-in-logo {
+    margin-block: auto;
+  }
 }
 
 .sign-in-logo {
@@ -22,13 +37,12 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  padding-block: var(--space-5);
   text-align: center;
 }
 
 .sign-in-logo img {
-  inline-size: min(40dvmin, 280px);
-  block-size: min(40dvmin, 280px);
+  inline-size: min(40dvmin, 240px);
+  block-size: min(40dvmin, 240px);
 }
 
 .sign-in-title {
@@ -38,6 +52,14 @@
   line-height: normal;
   font-weight: 500;
   letter-spacing: -0.02px;
+}
+
+/* Balanced lines: no short last line. */
+.sign-in-tagline {
+  max-inline-size: 320px;
+  margin: 0;
+  color: var(--on-surface-variant);
+  text-wrap: balance;
 }
 
 .sign-in-actions {
@@ -52,6 +74,7 @@
   margin: 0;
   color: var(--on-surface-variant);
   text-align: center;
+  text-wrap: balance;
 }
 
 /* Progress in SignInPage.jsx: a progress circle of 20 px and a text, in the middle. */

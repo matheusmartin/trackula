@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { errorText } from '../Errors.js';
-import { AppCard } from '../components/AppCard.jsx';
+import { EmptyState } from '../components/EmptyState.jsx';
 import { Notice, NoticeKind } from '../components/Notice.jsx';
 import { Button } from '../components/Button.jsx';
 import { Progress, useMounted } from './SignInPage.jsx';
@@ -10,9 +10,9 @@ import './SetupPage.css';
 /** @import { Session } from '../Platform.js' */
 
 /**
- * The page where the user picks a spreadsheet from their Drive with the Google Picker. Wide screens: the card is at
- * most `FORM_WIDTH` wide and centered. While the Picker is open or the app prepares the sheet, the button is disabled
- * and a progress circle shows.
+ * The page where the user picks a spreadsheet from their Drive with the Google Picker: an empty state in the middle,
+ * with the main button below it. While the Picker is open or the app prepares the sheet, the button is disabled and a
+ * progress circle shows.
  * @param {object} props
  * @param {Session} props.session
  * @param {(spreadsheetId: string) => void} props.onConnected
@@ -43,13 +43,15 @@ export function SetupPage({ session, onConnected }) {
   }
 
   return (
-    <div class="setup-page">
-      <AppCard class="setup-card">
-        <h2 class="headline-small">Choose a sheet</h2>
-        <p class="body-large">
-          Pick a Google Sheet from your Drive. If it has no "Metrics" and "Log" tabs, the app adds them, with example
-          metrics. Other tabs do not change.
-        </p>
+    <EmptyState
+      icon="folder_open"
+      title="Choose a sheet"
+      text={
+        'Pick a Google Sheet from your Drive. If it has no "Metrics" and "Log" tabs, the app adds them, with ' +
+        'example metrics. Other tabs do not change.'
+      }
+    >
+      <div class="setup-actions">
         {error != null && <Notice text={error} kind={NoticeKind.ERROR} />}
         {busy && <Progress text="Pick a sheet in the Google window. Then the app prepares it." />}
         <Button
@@ -60,7 +62,7 @@ export function SetupPage({ session, onConnected }) {
           icon="folder_open"
           class="fill-width"
         />
-      </AppCard>
-    </div>
+      </div>
+    </EmptyState>
   );
 }
