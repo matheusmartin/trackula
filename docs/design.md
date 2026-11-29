@@ -77,9 +77,10 @@ are to the goals.
 - The current day looks like the other days (see "Color roles").
 - A yes/no or count tile of the Today screen has the same fill: full for a `yes` or a count, else a thin outline. Its
   mark shows the goal: a check mark for a target reached, a warning sign over a limit.
-- Size, the same as before the redraw: in the Days table 28 to 36 px, as large as the width allows; in the small
-  calendars of the Days screen 26 px, with 11 px text; in the Days card of a metric or of the score 34 px. Corners:
-  `--radius-s`.
+- Size: in the Days table 28 to 36 px, as large as the width allows, and at most 32 px on a phone, so that the metric
+  names fit on one line (decision of the owner, 2026-11-29: on a Pixel 8a, 36 px cells broke 3 of their names into
+  two lines); in the small calendars of the Days screen 26 px, with 11 px text; in the Days card of a metric or of the
+  score 34 px. Corners: `--radius-s`.
 - The Days table fills its card exactly: the cells, a space of 4 px between the columns and at the edges, and the name
   column. On a phone the card has 4 px of side padding, so that the names have the space. The number of days keeps
   160 px for the names.

@@ -58,10 +58,12 @@ function showTable(layout) {
 }
 
 describe('tableLayout', () => {
-  test('the table fills its card exactly: cells from 28 to 36 px, and the name column takes the rest', () => {
-    // A phone card of 358 px: 4 px of padding at each side, 7 spaces of 4 px, 5 cells of 36 px, a name of 142 px.
-    expect(tableDays(358)).toBe(5);
-    expect(tableLayout(358, 5)).toEqual({ cell: 36, nameWidth: 142 });
+  test('the table fills its card exactly: cells from 28 to 36 px (32 on a phone), and the name column takes the rest', () => {
+    // A Pixel 8a (412 px): a card of 380 px, 4 px of padding at each side, 7 spaces of 4 px, 5 cells of 32 px, and a
+    // name of 184 px.
+    expect(tableDays(380)).toBe(5);
+    expect(tableLayout(380, 5)).toEqual({ cell: 32, nameWidth: 184 });
+    expect(tableLayout(358, 5)).toEqual({ cell: 32, nameWidth: 162 });
     // A small phone: smaller cells, so that the name keeps 136 px or more.
     expect(tableLayout(328, 5)).toEqual({ cell: 31, nameWidth: 137 });
     // A wide card: 12 px of padding, 14 cells of 36 px, and a wide name column.
