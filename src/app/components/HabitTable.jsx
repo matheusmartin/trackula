@@ -17,11 +17,13 @@ import './HabitTable.css';
 /** @import { Metric, NumberMetric } from '../../model/Metric.js' */
 
 /**
- * The smallest and the largest size of a day cell of the table, and the space between two cells and at the edges of the
- * table, in CSS pixels. The cells are as large as the width allows. See "Day cell" in docs/design.md.
+ * The smallest and the largest size of a day cell of the table, the largest size on a phone, and the space between two
+ * cells and at the edges of the table, in CSS pixels. The cells are as large as the width allows. On a phone they are
+ * smaller, so that the metric names have the space. See "Day cell" in docs/design.md.
  */
 const MIN_CELL = 28;
 const MAX_CELL = 36;
+const NARROW_MAX_CELL = 32;
 const CELL_GAP = 4;
 
 /**
@@ -52,7 +54,7 @@ const VALUE_COLUMN = 30;
  * @returns {number}
  */
 export function tableDays(width) {
-  return tableDayCount(width - 2 * tablePadding(width) - 2 * CELL_GAP, NAME_FOR_DAYS, MAX_CELL + CELL_GAP);
+  return tableDayCount(width - 2 * tablePadding(width) - 2 * CELL_GAP, NAME_FOR_DAYS, maxCell(width) + CELL_GAP);
 }
 
 /**
@@ -65,16 +67,25 @@ function tablePadding(width) {
 }
 
 /**
+ * The largest size of a day cell in a table card of `width` CSS pixels: smaller on a phone.
+ * @param {number} width
+ * @returns {number}
+ */
+function maxCell(width) {
+  return width <= NARROW ? NARROW_MAX_CELL : MAX_CELL;
+}
+
+/**
  * The size of the day cells and the width of the name column of a table card of `width` CSS pixels with `days` day
  * columns. The table has a space of `CELL_GAP` between the columns and at its two edges, so it fills the card exactly.
- * Example: a card of 358 px (a phone) with 5 days gives cells of 36 px and a name column of 142 px.
+ * Example: a card of 380 px (a phone of 412 px) with 5 days gives cells of 32 px and a name column of 184 px.
  * @param {number} width
  * @param {number} days
  * @returns {{ cell: number, nameWidth: number }}
  */
 export function tableLayout(width, days) {
   const inner = width - 2 * tablePadding(width) - (days + 2) * CELL_GAP;
-  const cell = Math.min(MAX_CELL, Math.max(MIN_CELL, Math.floor((inner - NAME_WIDTH) / days)));
+  const cell = Math.min(maxCell(width), Math.max(MIN_CELL, Math.floor((inner - NAME_WIDTH) / days)));
   return { cell, nameWidth: Math.max(NAME_MIN, inner - cell * days) };
 }
 
