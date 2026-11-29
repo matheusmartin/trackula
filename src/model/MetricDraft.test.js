@@ -12,7 +12,6 @@ import {
   detailSummary,
   draftOf,
   goalExamples,
-  goalSummary,
   metricSummary,
 } from './MetricDraft.js';
 import { metricsHeader, parseMetrics } from './Parse.js';
@@ -165,7 +164,7 @@ describe('MetricDraft', () => {
     expect(canChangeKind(MetricKind.YES_NO, MetricKind.COUNT, false)).toBe(true);
   });
 
-  test('the summaries show the kind, the unit, the group and the goal', () => {
+  test('the summaries show the kind, the unit and the group, but not the goal', () => {
     const goal = new NumberGoal({ target: 80, isMaximum: true, from: 83 });
     const weight = new NumberMetric({
       id: 'weight',
@@ -176,13 +175,9 @@ describe('MetricDraft', () => {
       group: 'Health',
     });
     expect(metricSummary(weight)).toBe('Number · kg · Health');
-    expect(goalSummary(weight)).toBe('at most 80 from 83');
-    expect(detailSummary(weight)).toBe('Number · kg · goal at most 80 from 83');
-    expect(detailSummary(new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Yes/no · goal yes');
+    expect(detailSummary(weight)).toBe('Number · kg');
+    expect(detailSummary(new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Yes/no');
     expect(metricSummary(new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Yes/no');
-    expect(goalSummary(new YesNoMetric({ id: 'smoke', name: 'Smoke', icon: 'smoking_rooms', goalIsYes: false }))).toBe(
-      'no',
-    );
   });
 
   test('the goal examples give the points of three values', () => {

@@ -16,8 +16,8 @@ import './MonthCalendar.css';
 /** The smallest side move of a swipe, in CSS pixels. A swipe also moves more to the side than up or down. */
 const SWIPE_DISTANCE = 50;
 
-/** The width of a month: 7 cells of 40 px and 6 spaces of 4 px between them, in CSS pixels. */
-const MONTH_WIDTH = 7 * 40 + 6 * 4;
+/** The width of a month: 7 cells of 34 px and 6 spaces of 4 px between them, in CSS pixels. */
+const MONTH_WIDTH = 7 * 34 + 6 * 4;
 
 /** The space between two months, and the padding of the card at each side, in CSS pixels. */
 const MONTH_GAP = 32;

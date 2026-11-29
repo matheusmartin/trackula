@@ -90,13 +90,6 @@
 }
 
 /* 19 px high: a text of 16 px with the line height of the font. */
-.metric-row-goal {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-block-size: 19px;
-}
-
 .metric-row-actions {
   position: absolute;
   inset-block: 0;

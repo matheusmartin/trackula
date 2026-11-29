@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { dragShift, dropIndex } from '../../model/Drag.js';
-import { goalSummary, metricSummary } from '../../model/MetricDraft.js';
+import { metricSummary } from '../../model/MetricDraft.js';
 import { AppCard } from '../components/AppCard.jsx';
 import { AppIconButton } from '../components/AppIconButton.jsx';
 import { MetricIcon } from '../components/MetricIcon.jsx';
@@ -249,10 +249,6 @@ function MetricRow({ metric, busy, isFirst, isLast, hasMouse, selected, onEdit, 
         <span class="metric-row-texts">
           <span class="metric-row-name body-large">{name}</span>
           <Help text={metricSummary(metric)} />
-          <span class="metric-row-goal">
-            <Symbol name="flag" size={16} color="var(--on-surface-variant)" />
-            <Help text={goalSummary(metric)} />
-          </span>
         </span>
       </button>
       <span class="metric-row-actions">

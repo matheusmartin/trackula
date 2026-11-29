@@ -156,13 +156,3 @@
   font-weight: 500;
   white-space: nowrap;
 }
-
-.tile-target {
-  max-inline-size: 100%;
-  overflow: hidden;
-  font-size: var(--small-text);
-  line-height: 16px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: color-mix(in srgb, currentColor 75%, transparent);
-}

@@ -74,10 +74,11 @@ describe('TodayTiles', () => {
     expect(tile('Meditate').className).toBe('tile tile-button');
   });
 
-  test('a count tile shows the target of its goal below the counter', () => {
+  test('a count tile shows its counter, but not the goal', () => {
     showTiles([water, coffee]);
-    expect(screen.getByText('of 8 glasses')).toBeTruthy();
-    expect(screen.getByText('max 2.5')).toBeTruthy();
+    expect(screen.queryByText('of 8 glasses')).toBeNull();
+    expect(screen.queryByText('max 2.5')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Water' }).textContent).toContain('0');
   });
 
   test('a tap on a yes/no tile records yes at once, and there is no Save button', () => {
