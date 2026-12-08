@@ -12,7 +12,10 @@
     <!-- The browser draws its own parts, for example the scroll bars and the first paint, in the device theme. -->
     <meta name="color-scheme" content="light dark" />
 
-    <!-- Fang T logo. favicon.ico is the same logo, for browsers without SVG icons. -->
+    <!-- Fang T logo. favicon.ico is the same logo, for browsers without SVG icons. It needs its own line: without it,
+         such a browser asks for favicon.ico at the root of the site, not in the folder of the app. "sizes" makes the
+         other browsers use the SVG. -->
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
 
     <!-- Install the app: the manifest, the iOS home screen icon and the color of the browser bar (the app bar color:
