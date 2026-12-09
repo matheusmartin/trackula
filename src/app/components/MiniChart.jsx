@@ -1,7 +1,7 @@
 import { chartBars, chartPoints } from '../../model/Chart.js';
 import { formatNumber, withUnit } from '../../model/Format.js';
 import { useDayText } from './DayText.js';
-import './TrendChart.css';
+import './MiniChart.css';
 
 /** @import { JSX } from 'preact' */
 /** @import { ChartBar, ChartPoint } from '../../model/Chart.js' */
@@ -50,7 +50,7 @@ function coordinate(value) {
  * @param {string | null} [props.color] A CSS color. Null: the data color (`--cell`).
  * @returns {JSX.Element | null}
  */
-export function TrendChart({
+export function MiniChart({
   days,
   values,
   unit = null,
@@ -70,7 +70,7 @@ export function TrendChart({
     `${dayText(days[0])} to ${dayText(days[days.length - 1])}`;
   // All values 0 on a scale from 0: the only label is at the bottom, with the line or the bars.
   const onlyBottom = high === 0 && (showsBars || fromZero);
-  const classes = ['trend-chart', showsValues && !showsBars ? 'trend-chart-side-padding' : null].filter(Boolean);
+  const classes = ['mini-chart', showsValues && !showsBars ? 'mini-chart-side-padding' : null].filter(Boolean);
 
   /**
    * The tooltip of a bar or a dot.
@@ -83,14 +83,14 @@ export function TrendChart({
   // A grid: the Y axis labels on the left of the plot, and the first and last day below it.
   return (
     <div class={classes.join(' ')} role="img" aria-label={label} style={color == null ? undefined : { color }}>
-      <div class={onlyBottom ? 'trend-chart-y trend-chart-y-bottom' : 'trend-chart-y'}>
-        <span class="trend-chart-label">{format(high)}</span>
-        {high !== low && <span class="trend-chart-label">{format(low)}</span>}
+      <div class={onlyBottom ? 'mini-chart-y mini-chart-y-bottom' : 'mini-chart-y'}>
+        <span class="mini-chart-label">{format(high)}</span>
+        {high !== low && <span class="mini-chart-label">{format(low)}</span>}
       </div>
-      <div class="trend-chart-plot">
-        <div class="trend-chart-canvas">
+      <div class="mini-chart-plot">
+        <div class="mini-chart-canvas">
           <svg
-            class="trend-chart-svg"
+            class="mini-chart-svg"
             viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
             preserveAspectRatio="none"
             aria-hidden="true"
@@ -101,7 +101,7 @@ export function TrendChart({
             (showsBars ? bars : points).map((p) => (
               <span
                 key={p.day.toString()}
-                class={showsBars ? 'trend-chart-value trend-chart-bar-value' : 'trend-chart-value'}
+                class={showsBars ? 'mini-chart-value mini-chart-bar-value' : 'mini-chart-value'}
                 style={{
                   left: `${(100 * (showsBars ? p.x + /** @type {ChartBar} */ (p).w / 2 : p.x)) / CHART_WIDTH}%`,
                   top: `${(100 * p.y) / CHART_HEIGHT}%`,
@@ -111,9 +111,9 @@ export function TrendChart({
               </span>
             ))}
         </div>
-        <div class="trend-chart-x">
-          <span class="trend-chart-label">{dayText(days[0])}</span>
-          <span class="trend-chart-label">{dayText(days[days.length - 1])}</span>
+        <div class="mini-chart-x">
+          <span class="mini-chart-label">{dayText(days[0])}</span>
+          <span class="mini-chart-label">{dayText(days[days.length - 1])}</span>
         </div>
       </div>
     </div>
@@ -121,7 +121,7 @@ export function TrendChart({
 }
 
 /**
- * The bars of a {@link TrendChart}, from the bottom.
+ * The bars of a {@link MiniChart}, from the bottom.
  * @param {object} props
  * @param {ChartBar[]} props.bars
  * @param {(day: Day, value: number) => JSX.Element} props.tooltip
@@ -133,7 +133,7 @@ function Bars({ bars, tooltip }) {
       {bars.map((b) => (
         <rect
           key={b.day.toString()}
-          class="trend-chart-bar"
+          class="mini-chart-bar"
           x={coordinate(b.x)}
           y={coordinate(b.y)}
           width={coordinate(b.w)}
@@ -147,7 +147,7 @@ function Bars({ bars, tooltip }) {
 }
 
 /**
- * The line and the dots of a {@link TrendChart}. The line and the dots keep their size when the chart stretches.
+ * The line and the dots of a {@link MiniChart}. The line and the dots keep their size when the chart stretches.
  * @param {object} props
  * @param {ChartPoint[]} props.points
  * @param {(day: Day, value: number) => JSX.Element} props.tooltip
@@ -157,10 +157,10 @@ function Line({ points, tooltip }) {
   const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${coordinate(p.x)} ${coordinate(p.y)}`).join(' ');
   return (
     <>
-      <path class="trend-chart-line" d={path} />
+      <path class="mini-chart-line" d={path} />
       {points.map((p) => (
         // A path of length 0 with a round cap is a round dot as large as the line width.
-        <path key={p.day.toString()} class="trend-chart-dot" d={`M${coordinate(p.x)} ${coordinate(p.y)} h0`}>
+        <path key={p.day.toString()} class="mini-chart-dot" d={`M${coordinate(p.x)} ${coordinate(p.y)} h0`}>
           {tooltip(p.day, p.value)}
         </path>
       ))}

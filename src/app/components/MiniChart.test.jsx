@@ -1,16 +1,16 @@
 import { cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Day, daysBetween } from '../../model/Day.js';
-import { TrendChart } from './TrendChart.jsx';
+import { MiniChart } from './MiniChart.jsx';
 
 afterEach(cleanup);
 
 const days = daysBetween(Day.of(2026, 9, 29), Day.of(2026, 10, 3));
 
-describe('TrendChart', () => {
-  test('a trend chart gives its range and its days to screen readers', () => {
+describe('MiniChart', () => {
+  test('a mini chart gives its range and its days to screen readers', () => {
     render(
-      <TrendChart
+      <MiniChart
         days={days}
         values={
           new Map([
@@ -27,17 +27,17 @@ describe('TrendChart', () => {
   });
 
   test('a bar chart with only zeros goes from zero to zero', () => {
-    render(<TrendChart days={days} values={new Map([[days[1], 0]])} showsBars />);
+    render(<MiniChart days={days} values={new Map([[days[1], 0]])} showsBars />);
     expect(screen.getByRole('img', { name: 'Values from 0 to 0, Sep 29 to Oct 3' })).toBeTruthy();
   });
 
-  test('a trend chart without values shows nothing', () => {
-    render(<TrendChart days={days} values={new Map()} />);
+  test('a mini chart without values shows nothing', () => {
+    render(<MiniChart days={days} values={new Map()} />);
     expect(screen.queryByRole('img', { name: /^Values from/ })).toBeNull();
   });
 
   test('each dot has a tooltip with its day and its value', () => {
-    const { container } = render(<TrendChart days={days} values={new Map([[days[0], 82.5]])} unit="kg" />);
+    const { container } = render(<MiniChart days={days} values={new Map([[days[0], 82.5]])} unit="kg" />);
     expect([...container.querySelectorAll('title')].map((t) => t.textContent)).toEqual(['Sep 29: 82.5 kg']);
   });
 });

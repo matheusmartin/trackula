@@ -17,7 +17,7 @@ import { Button } from '../components/Button.jsx';
 import { SegmentedButtons } from '../components/SegmentedButtons.jsx';
 import { Snackbar } from '../components/Snackbar.jsx';
 import { TodayTiles } from '../components/TodayTiles.jsx';
-import { TrendChart } from '../components/TrendChart.jsx';
+import { MiniChart } from '../components/MiniChart.jsx';
 import { MetricDetail } from './MetricDetail.jsx';
 import { MetricsPage } from './MetricsPage.jsx';
 import { ScorePage } from './ScorePage.jsx';
@@ -216,7 +216,7 @@ export function MainPage({
           // Number metrics also get a line chart of the same days.
           calendarExtra={(m, values) =>
             m instanceof NumberMetric ? (
-              <TrendChart days={days} values={values} unit={m.unit} showsBars={m.isCount} />
+              <MiniChart days={days} values={values} unit={m.unit} showsBars={m.isCount} />
             ) : null
           }
         />
