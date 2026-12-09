@@ -32,8 +32,7 @@ score from 0 to 100%. All data stays in one Google Sheet that you own. You can r
 5. **Each screen has an address.** A reload shows the same screen. You can keep a link to a metric.
 6. **The app explains itself.** Each chart has a title and one sentence that tells what it shows. Each value has a
    tooltip. The texts use the words of the list in "Words".
-7. **Fast and light.** The first open downloads less than 0.5 MB with gzip. The app opens without a network. Demo
-   mode works without a network.
+7. **Fast and light.** The first open downloads less than 0.5 MB with gzip. The app opens without a network.
 8. **Clear text.** All text for the user is in ASD-STE100 Simplified Technical English. Each kind of number has one
    format (see "Numbers").
 

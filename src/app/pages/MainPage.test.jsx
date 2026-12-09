@@ -6,7 +6,7 @@ import { MainView } from '../../model/MainView.js';
 import { NumberGoal } from '../../model/Metric.js';
 import { SetMetricCells, planEditMetric } from '../../model/MetricsWrite.js';
 import { Route } from '../../model/Route.js';
-import { DemoStore } from '../../sheets/DemoStore.js';
+import { SampleStore } from '../../sheets/testing/SampleStore.js';
 import { NavigatorContext, Navigator } from '../Navigation.js';
 import { CountingStore, Gate } from '../testing/CountingStore.js';
 import { FakeHistory } from '../testing/FakePlatform.js';
@@ -28,7 +28,7 @@ let navigator;
 let view = /** @type {MainView | null} */ (MainView.TODAY);
 
 beforeEach(() => {
-  store = new CountingStore(new DemoStore(today, 0));
+  store = new CountingStore(new SampleStore(today));
   prefs = new Map();
 });
 
@@ -383,7 +383,7 @@ describe('MainPage', () => {
     const all = scoreChartLabel();
     fireEvent.click(button('Hygiene'));
     await screen.findByText('Score · Hygiene');
-    // The demo data has other scores in all groups than in the 2 Hygiene habits.
+    // The sample data has other scores in all groups than in the 2 Hygiene habits.
     expect(scoreChartLabel()).not.toBe(all);
     fireEvent.click(button('All'));
     await screen.findByText('Score');

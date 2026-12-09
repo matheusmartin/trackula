@@ -193,7 +193,7 @@ Rules:
 - If the app cannot write the scores, for example in a view-only sheet or at the request limit of the Sheets API, it
   shows a warning and continues. The next load tries again.
 - The app does not read the `Score` column. It shows the scores that it calculates, also for count taps that it did not
-  write yet. Demo mode has no `Score` column.
+  write yet.
 - The `Score` column always has the score of all metrics. The app can also show the score of one group: see "Score
   screen" in `docs/product.md`.
 

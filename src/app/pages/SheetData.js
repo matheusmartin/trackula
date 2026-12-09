@@ -65,7 +65,7 @@ const UNDO_MILLIS = 6000;
  * and go to the sheet in one write for each cell. See `CountQueue`. After each write, a message shows the new value
  * with an Undo button for some seconds. Undo writes the values before the write.
  * @param {object} options
- * @param {Store} options.store The store of the sheet, or of demo mode. The hook keeps the first one.
+ * @param {Store} options.store The store of the sheet. The hook keeps the first one.
  * @param {Day} options.today
  * @param {() => boolean} options.expired True after the Google sign-in expired. Then `onExpired` runs instead of a
  *   store call.

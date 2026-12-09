@@ -59,9 +59,9 @@ async function networkFirst(request) {
         ? await fetch(request.url, { cache: 'no-cache' })
         : await fetch(request, { cache: 'no-cache' });
   } catch (error) {
-    // A page URL has a query, for example `?demo`. All pages are the same file: `./`. The script and the style of the
-    // page come with an `Origin` header (`crossorigin`), and a server can answer with `Vary: Origin`: so the match
-    // ignores `Vary`. Each file of a build has its own name.
+    // A page URL can have a query, for example `?source=link`. All pages are the same file: `./`. The script and the
+    // style of the page come with an `Origin` header (`crossorigin`), and a server can answer with `Vary: Origin`: so
+    // the match ignores `Vary`. Each file of a build has its own name.
     const copy =
       request.mode === 'navigate'
         ? await cache.match('./', { ignoreVary: true })

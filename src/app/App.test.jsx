@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/pr
 import { afterEach, describe, expect, test } from 'vitest';
 import { Config } from '../services/Config.js';
 import { App } from './App.jsx';
+import { Gate } from './testing/CountingStore.js';
 import { FakePlatform } from './testing/FakePlatform.js';
 
 /** The longest wait for the UI in a test. */
@@ -109,9 +110,8 @@ describe('App', () => {
   });
 
   test('a view of the navigation changes the address without a new history entry', async () => {
-    const platform = new FakePlatform({ isDemo: true });
-    render(<App platform={platform} />);
-    await waitForMainPage();
+    const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
+    await signInToMainPage(platform);
     click('Score');
     await waitFor(() => expect(platform.history.hash()).toBe('#/score'));
     expect(platform.history.depth).toBe(0);
@@ -167,15 +167,13 @@ describe('App', () => {
     await screen.findByRole('button', { name: 'Reload' });
   });
 
-  test('demo mode shows the data without sign-in, and the views', async () => {
-    render(<App platform={new FakePlatform({ isDemo: true })} />);
-    expect(screen.queryByText('Sign in with Google')).toBeNull();
-    await waitForMainPage();
+  test('the main page shows each view once in the navigation', async () => {
+    await signInToMainPage(new FakePlatform({ savedSpreadsheetId: 'sheet-1' }));
     for (const label of ['Today', 'Days', 'Score']) expect(screen.getAllByText(label)).toHaveLength(1);
   });
 
   test('a view of the navigation is the current page after a click', async () => {
-    render(<App platform={new FakePlatform({ isDemo: true })} />);
+    await signInToMainPage(new FakePlatform({ savedSpreadsheetId: 'sheet-1' }));
     const views = screen.getByRole('navigation', { name: 'Views' });
     expect(views.querySelector('[aria-current="page"]')?.textContent).toContain('Today');
 
@@ -185,9 +183,15 @@ describe('App', () => {
   });
 
   test('the app bar shows a progress circle in place of the reload button while the data loads', async () => {
-    render(<App platform={new FakePlatform({ isDemo: true })} />);
+    const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1' });
+    const gate = new Gate();
+    platform.session.countingStore.loadGate = gate;
+    render(<App platform={platform} />);
+    click('Sign in with Google');
+
     await screen.findByRole('progressbar', { name: 'Loading' });
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+    gate.open();
     await screen.findByRole('button', { name: 'Reload' }, { timeout: TIMEOUT });
   });
 });

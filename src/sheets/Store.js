@@ -41,13 +41,13 @@ export class Snapshot {
  */
 
 /**
- * The storage of the metrics and the log. `SheetsStore` uses Google Sheets. `DemoStore` keeps sample data in memory,
- * for demo mode. A subclass gives `refreshRules`, `load`, `apply` and `applyMetrics`.
+ * The storage of the metrics and the log. `SheetsStore` uses Google Sheets. The tests use `testing/SampleStore.js`, with
+ * sample data in memory. A subclass gives `refreshRules`, `load`, `apply` and `applyMetrics`.
  * @abstract
  */
 export class Store {
   /**
-   * Sets the data validation rules of the sheet again. Nothing in demo mode.
+   * Sets the data validation rules of the sheet again.
    * @abstract
    * @returns {Promise<void>}
    */

@@ -29,8 +29,8 @@ describe('Notice', () => {
   });
 
   test('a note has no live region and no button', () => {
-    const { container } = render(<Notice text="Demo mode." />);
-    expect(screen.getByText('Demo mode.')).toBeTruthy();
+    const { container } = render(<Notice text="Google access lasts 1 hour." />);
+    expect(screen.getByText('Google access lasts 1 hour.')).toBeTruthy();
     expect(container.querySelector('[aria-live]')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });

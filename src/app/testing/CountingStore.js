@@ -6,6 +6,7 @@ import { Store } from '../../sheets/Store.js';
 /**
  * A {@link Store} that counts the calls of `inner`, for the UI tests. With `failWrites`, each write fails at once, as
  * without a network. With a `gate`, each write waits until the test opens the gate, and then fails if `failWrites`.
+ * With a `loadGate`, each load waits until the test opens that gate.
  */
 export class CountingStore extends Store {
   /** @param {Store} inner */
@@ -27,6 +28,8 @@ export class CountingStore extends Store {
     this.failOnce = false;
     /** @type {Gate | null} */
     this.gate = null;
+    /** @type {Gate | null} */
+    this.loadGate = null;
   }
 
   /** @returns {Promise<void>} */
@@ -39,6 +42,7 @@ export class CountingStore extends Store {
    * @returns {Promise<Snapshot>}
    */
   async load(writesScores = true) {
+    if (this.loadGate != null) await this.loadGate.promise;
     this.loads++;
     this.last = await this.inner.load(writesScores);
     return this.last;

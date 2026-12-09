@@ -4,7 +4,7 @@ import { Day, monthOf } from '../../model/Day.js';
 import { monthTitle, shortDay } from '../../model/Format.js';
 import { MainView } from '../../model/MainView.js';
 import { Route } from '../../model/Route.js';
-import { DemoStore } from '../../sheets/DemoStore.js';
+import { SampleStore } from '../../sheets/testing/SampleStore.js';
 import { NavigatorContext, Navigator } from '../Navigation.js';
 import { CountingStore } from '../testing/CountingStore.js';
 import { FakeHistory } from '../testing/FakePlatform.js';
@@ -18,7 +18,7 @@ const today = Day.of(2026, 10, 3);
 let store;
 
 beforeEach(() => {
-  store = new CountingStore(new DemoStore(today, 0));
+  store = new CountingStore(new SampleStore(today));
 });
 
 afterEach(() => {
@@ -142,7 +142,7 @@ describe('ScorePage', () => {
     await showScore('Days');
     expect(screen.getByText(monthTitle(monthOf(today)))).toBeTruthy();
     expect(screen.getByRole('img', { name: /^Oct 1: score / })).toBeTruthy();
-    // Today has no value in the demo data: no score yet.
+    // Today has no value in the sample data: no score yet.
     expect(screen.getByRole('img', { name: `${shortDay(today)}: no score` })).toBeTruthy();
     expect(button('Next month').disabled).toBe(true);
     fireEvent.click(button('Previous month'));

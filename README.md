@@ -21,7 +21,7 @@ The app is for one person, on a phone and on a desktop. It has no server.
 - **Goals:** in words, for example `yes`, `at least 8` or `at most 80 from 83 trend`. A goal gives 0 to 1 point on a
   day, and the score is the average of the points.
 - **Groups:** a `group` column groups the metrics. The group chips filter the screens and the score.
-- **Install and offline:** you can install the app. It opens without a network, and demo mode works without one.
+- **Install and offline:** you can install the app. It opens without a network.
 
 `docs/product.md` gives the full behavior.
 
@@ -67,7 +67,6 @@ Run all commands in the root folder.
 
 - Install the packages: `npm ci`.
 - Run the development server: `npm run dev`. It serves the app on `http://localhost:8080/`.
-- Demo mode: add `?demo` to the URL. Example: `http://localhost:8080/?demo`. Sample data in memory, no Google sign-in, no writes to a sheet. A reload starts again from the sample data. Use it to test the UI.
 - Check the code as CI does: `npm run check`. It runs ESLint, Prettier, the type check (`npm run typecheck`), the
   tests (`npm test`) and the build. `.github/workflows/ci.yml` runs it on each pull request and on each push to
   `main`.

@@ -15,7 +15,7 @@ const ICONS = Object.freeze({ INFO: 'info', WARNING: 'warning', ERROR: 'error' }
 
 /**
  * A message for the user in a soft box with an icon: an error of a load or a save, a warning such as the problems of
- * the sheet, or a note such as demo mode. A screen reader says an error when it shows.
+ * the sheet, or a note. A screen reader says an error when it shows.
  * @param {object} props
  * @param {string} props.text
  * @param {NoticeKind} [props.kind] Default: {@link NoticeKind.INFO}.

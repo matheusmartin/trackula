@@ -28,13 +28,13 @@ from fontTools.varLib import instancer
 VERSION = "0.48.1"
 INTEGRITY = "sha512-rDJyd4SAEXNSZIX1sBTwRtbOrEzta4aN7hNQPKAhFqOY0yayXIJbXf0R1s8YR+ODbzDD9bdiPCabqrGn5NUikA=="
 
-# The icons of the app buttons, of the bottom navigation bar and of the demo metrics. The script stops if the font
-# does not have one.
+# The icons of the app buttons, of the bottom navigation bar and of the example metrics of a new sheet. The script
+# stops if the font does not have one.
 ICONS = """
     add arrow_back arrow_downward arrow_upward calendar_month check check_circle chevron_left chevron_right close
     delete done error flag folder_open history info login logout more_vert playlist_add radio_button_unchecked
     refresh search show_chart swap_horiz today tune view_week warning zoom_in zoom_out drag_indicator
-    dentistry directions_walk menu_book monitor_weight pill self_improvement shower straighten water_drop
+    monitor_weight self_improvement water_drop
 """.split()
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]

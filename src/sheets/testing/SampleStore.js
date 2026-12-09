@@ -1,63 +1,49 @@
-// Demo mode: sample data in memory, with the same parsers and write plans as SheetsStore. See README.md.
-import { deletedMetrics } from '../model/DeletedMetric.js';
-import { AppendRow, SetCell } from '../model/LogEntry.js';
-import { AddMetricsColumns, DeleteMetricRow, MoveMetricRow, SetMetricCells } from '../model/MetricsWrite.js';
-import { roundToStep } from '../model/NumberInput.js';
-import { roundHalfAwayFromZero } from '../model/Numbers.js';
-import { metricsHeader, parseLog, parseMetrics } from '../model/Parse.js';
+// A store with sample data in memory, for the tests. It uses the same parsers and write plans as SheetsStore.
+import { deletedMetrics } from '../../model/DeletedMetric.js';
+import { AppendRow, SetCell } from '../../model/LogEntry.js';
+import { AddMetricsColumns, DeleteMetricRow, MoveMetricRow, SetMetricCells } from '../../model/MetricsWrite.js';
+import { roundToStep } from '../../model/NumberInput.js';
+import { roundHalfAwayFromZero } from '../../model/Numbers.js';
+import { metricsHeader, parseLog, parseMetrics } from '../../model/Parse.js';
+import { Snapshot, Store } from '../Store.js';
 import { Random } from './Random.js';
-import { Snapshot, Store } from './Store.js';
 
-/** @import { Day } from '../model/Day.js' */
-/** @import { LogWrite } from '../model/LogEntry.js' */
-/** @import { MetricsWrite } from '../model/MetricsWrite.js' */
-/** @import { Cell } from '../model/Parse.js' */
-
-/** The time that each call of a {@link DemoStore} waits by default, in milliseconds, as a network call. */
-const DEFAULT_DELAY = 400;
+/** @import { Day } from '../../model/Day.js' */
+/** @import { LogWrite } from '../../model/LogEntry.js' */
+/** @import { MetricsWrite } from '../../model/MetricsWrite.js' */
+/** @import { Cell } from '../../model/Parse.js' */
 
 /**
- * Demo mode: sample metrics and 120 days of sample values in memory. Nothing goes to Google Sheets, and a reload
- * starts again from the sample data. Open the app with `?demo`. See README.md.
+ * Sample metrics and 120 days of sample values in memory, for the tests. Nothing goes to Google Sheets.
  *
  * It keeps the tabs as rows of cells, as the Sheets API returns them, and uses the same parsers and write plans as
- * `SheetsStore`. `today` has no values, so that all inputs can be tried. Each call waits `delay` milliseconds, as a
- * network call. It has no `Score` column: the app calculates the scores that it shows from the values.
+ * `SheetsStore`. `today` has no values, so that a test can try all inputs. It has no `Score` column: the app
+ * calculates the scores that it shows from the values.
  */
-export class DemoStore extends Store {
-  /** @type {number} */
-  #delay;
-
+export class SampleStore extends Store {
   /** @type {Cell[][]} */
   #metricRows;
 
   /** @type {Cell[][]} */
   #log;
 
-  /**
-   * @param {Day} today
-   * @param {number} [delay] The wait of each call, in milliseconds. 400 by default. 0 does not wait.
-   */
-  constructor(today, delay = DEFAULT_DELAY) {
+  /** @param {Day} today */
+  constructor(today) {
     super();
-    this.#delay = delay;
-    this.#metricRows = [metricsHeader, ...DemoStore.sampleMetrics].map((row) => [...row]);
-    this.#log = DemoStore.sampleLog(today);
+    this.#metricRows = [metricsHeader, ...SampleStore.sampleMetrics].map((row) => [...row]);
+    this.#log = SampleStore.sampleLog(today);
   }
 
   /** @returns {Promise<void>} */
-  refreshRules() {
-    return this.#wait();
-  }
+  async refreshRules() {}
 
   /**
-   * Reads the sample data. Demo mode has no `Score` column, so `writesScores` does nothing. As in `SheetsStore`, a
-   * metric without a `Log` column gets one at the end.
+   * Reads the sample data. The sample data has no `Score` column, so `writesScores` does nothing. As in
+   * `SheetsStore`, a metric without a `Log` column gets one at the end.
    * @param {boolean} [_writesScores]
    * @returns {Promise<Snapshot>}
    */
   async load(_writesScores = true) {
-    await this.#wait();
     const metrics = parseMetrics(this.#metricRows);
     const header = this.#log[0];
     header.push(...metrics.items.map((m) => m.id).filter((id) => !header.includes(id)));
@@ -77,7 +63,6 @@ export class DemoStore extends Store {
    * @returns {Promise<void>}
    */
   async apply(write) {
-    await this.#wait();
     if (write instanceof AppendRow) this.#log.push([...write.toCells()]);
     else if (write instanceof SetCell) set(this.#log[write.row - 1], write.column, write.value ?? '');
   }
@@ -87,7 +72,6 @@ export class DemoStore extends Store {
    * @returns {Promise<void>}
    */
   async applyMetrics(write) {
-    await this.#wait();
     const rows = this.#metricRows;
     if (write instanceof SetMetricCells) {
       while (rows.length < write.row) rows.push([]);
@@ -100,14 +84,6 @@ export class DemoStore extends Store {
       const [row] = rows.splice(write.row - 1, 1);
       rows.splice(write.before > write.row ? write.before - 2 : write.before - 1, 0, row);
     }
-  }
-
-  /**
-   * Waits `delay` milliseconds, as a network call. A delay of 0 or less does not wait.
-   * @returns {Promise<void>}
-   */
-  async #wait() {
-    if (this.#delay > 0) await new Promise((resolve) => setTimeout(resolve, this.#delay));
   }
 
   /**
@@ -127,7 +103,7 @@ export class DemoStore extends Store {
   ];
 
   /**
-   * The waist `daysAgo` days before today, for the 120 days of {@link DemoStore.sampleLog}: once a week, it goes down
+   * The waist `daysAgo` days before today, for the 120 days of {@link SampleStore.sampleLog}: once a week, it goes down
    * from 95 cm (119 days ago) to 92 cm (7 days ago), in steps of 0.5 cm. Null on the other days.
    * @param {number} daysAgo
    * @returns {number | null}
@@ -145,18 +121,18 @@ export class DemoStore extends Store {
     const random = new Random(7);
     let weight = 84;
     /** @type {Cell[][]} */
-    const rows = [['date', ...DemoStore.sampleMetrics.map((m) => m[0])]];
+    const rows = [['date', ...SampleStore.sampleMetrics.map((m) => m[0])]];
     for (let i = 120; i >= 1; i--) {
       /** @type {Cell[]} */
       const row = [today.addDays(-i).toString()];
-      for (const m of DemoStore.sampleMetrics) {
+      for (const m of SampleStore.sampleMetrics) {
         if (random.nextDouble() < 0.15) {
           row.push('');
         } else if (m[0] === 'weight') {
           weight += (random.nextDouble() - 0.55) * 0.4;
           row.push(roundToStep(weight, 0.1));
         } else if (m[0] === 'waist') {
-          row.push(DemoStore.sampleWaist(i) ?? '');
+          row.push(SampleStore.sampleWaist(i) ?? '');
         } else if (m[2] === 'yesno') {
           row.push(random.nextDouble() < 0.75 ? 'yes' : 'no');
         } else if (m[0] === 'water') {
