@@ -204,11 +204,11 @@ function checkGoal(cell) {
  * The goal of a number or count metric in the `goal` `cell`. See {@link NumberGoal} and docs/data-model.md.
  *
  * The cell has a direction and a number, or `between` and 2 numbers. Examples: `at least 8`, `at most 80`,
- * `between 7 and 9`. The signs `>=` and `<=` of older app versions are the same as `at least` and `at most`. Case does
- * not matter.
+ * `between 7 and 9`. Case does not matter.
  *
- * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, for example a number without
- * a direction, or if the first number of `between` is not below the second.
+ * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, or if the first number of
+ * `between` is not below the second. Examples of a different form: a number alone, such as `8`, and the signs `>=` and
+ * `<=` of older app versions.
  * @param {Cell} cell
  * @returns {NumberGoal}
  */
@@ -227,7 +227,7 @@ function numberGoal(cell) {
     }
     return new NumberGoal({ atLeast: Number(low), atMost: Number(high) });
   }
-  const isMaximum = direction === '<=' || direction.toLowerCase().endsWith('most');
+  const isMaximum = direction.toLowerCase().endsWith('most');
   return new NumberGoal(isMaximum ? { atMost: Number(value) } : { atLeast: Number(value) });
 }
 
@@ -242,10 +242,10 @@ const onlyNumberPattern = new RegExp(String.raw`^${NUMBER}$`);
 
 /**
  * A number goal as text: a direction and a number, or `between`, a number, `and` and a number. The groups: the
- * direction, its number, and the 2 numbers of `between`. Examples: `>= 8`, `at least 8`, `<=75.5`, `between 7 and 9`.
+ * direction, its number, and the 2 numbers of `between`. Examples: `at least 8`, `at most 75.5`, `between 7 and 9`.
  */
 const numberGoalPattern = new RegExp(
-  String.raw`^(?:(at\s+least|at\s+most|>=|<=)\s*(${NUMBER})|between\s+(${NUMBER})\s+and\s+(${NUMBER}))$`,
+  String.raw`^(?:(at\s+least|at\s+most)\s*(${NUMBER})|between\s+(${NUMBER})\s+and\s+(${NUMBER}))$`,
   'i',
 );
 

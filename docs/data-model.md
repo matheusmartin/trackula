@@ -62,7 +62,7 @@ to the tab:
   deleted metric. The `id` does not change after that.
 - Save writes only the columns of the table above. The other columns of the row do not change. The app writes text
   as it is, so a name such as `=1+1` stays text. The goal is in words: `at least 8`, `at most 80`,
-  `between 7 and 9`. So an older goal such as `>= 8` becomes `at least 8` after a save.
+  `between 7 and 9`.
 - A metric with values cannot change between `check` and the other kinds: its values would become invalid. `number`
   and `count` use the same values, so a change between them is always possible.
 - Delete removes the row of the metric. Its `Log` column and values stay. "Deleted metrics" lists the `Log` columns
@@ -110,7 +110,8 @@ Examples:
   `at least` or `at most` before the number, or fix the row in the metrics screen: "Fix" opens the row with
   "At least" and the number, so Save writes `at least 8`.
 - The first number of `between` must be below the second. Example: `between 9 and 7` is invalid.
-- Older app versions wrote `>=` and `<=`. They are the same as `at least` and `at most`. Example: `<= 80` is `at most 80`.
+- Older app versions wrote `>=` and `<=`, for example `<= 80`. The app does not accept them now: such a goal is
+  invalid. Write `at least` in place of `>=`, and `at most` in place of `<=`: `at most 80`.
 - Older app versions also had a start after `from`, for example `at most 80 from 83`, and a last part `trend`. The app
   does not accept them now: such a goal is invalid. Remove them from the cell, or fix the row in the metrics screen.
 - The goals `yes` and `at least` are targets. The goals `no` and `at most` are limits. The goal `between` is a target
@@ -233,7 +234,7 @@ The app adds these rules when it adds a missing tab or a missing `Log` column, a
 | `Log` `check` column  | Dropdown: `x`                                                                      | Enum                  |
 | `Metrics` column `kind`    | Dropdown: `check`, `number`, `count`                                          | Enum                  |
 | `Metrics` column `icon`    | Custom formula: `=OR(REGEXMATCH(I2, "^[a-z0-9_]+$"), LEN(I2) <= 16)`          | Check constraint      |
-| `Metrics` column `goal`    | Custom formula: `=REGEXMATCH(LOWER(TO_TEXT(J2)), "^ *(yes\|no\|(at +least\|at +most\|<=\|>=) *-?[0-9]+([.][0-9]+)?\|between +-?[0-9]+([.][0-9]+)? +and +-?[0-9]+([.][0-9]+)?) *$")` | Check constraint |
+| `Metrics` column `goal`    | Custom formula: `=REGEXMATCH(LOWER(TO_TEXT(J2)), "^ *(yes\|no\|(at +least\|at +most) *-?[0-9]+([.][0-9]+)?\|between +-?[0-9]+([.][0-9]+)? +and +-?[0-9]+([.][0-9]+)?) *$")` | Check constraint |
 
 The `Metrics` rules:
 

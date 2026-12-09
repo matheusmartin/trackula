@@ -36,7 +36,7 @@ const GOAL_RULE_NUMBER = '-?[0-9]+([.][0-9]+)?';
  * numbers of `between`.
  */
 export const goalRulePattern =
-  `^ *(yes|no|(at +least|at +most|<=|>=) *${GOAL_RULE_NUMBER}` +
+  `^ *(yes|no|(at +least|at +most) *${GOAL_RULE_NUMBER}` +
   `|between +${GOAL_RULE_NUMBER} +and +${GOAL_RULE_NUMBER}) *$`;
 
 /**

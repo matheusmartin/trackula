@@ -188,7 +188,7 @@ describe('SheetsStore', () => {
     expect(fake.scoreWrites).toEqual([['Log!E2', 'Log!E3', 'Log!E4']]);
 
     // A maximum of 85 for weight: 82 kg reaches it.
-    fake.metrics[1][7] = '<= 85';
+    fake.metrics[1][7] = 'at most 85';
     await fake.store.load();
     expect(fake.logColumn('Score')).toEqual([50, 66.7, 50]);
 
@@ -440,7 +440,7 @@ describe('SheetsRequests', () => {
       1,
       7,
       formula(
-        '=REGEXMATCH(LOWER(TO_TEXT(H2)), "^ *(yes|no|(at +least|at +most|<=|>=) *-?[0-9]+([.][0-9]+)?' +
+        '=REGEXMATCH(LOWER(TO_TEXT(H2)), "^ *(yes|no|(at +least|at +most) *-?[0-9]+([.][0-9]+)?' +
           '|between +-?[0-9]+([.][0-9]+)? +and +-?[0-9]+([.][0-9]+)?) *$")',
       ),
     ),
@@ -487,7 +487,7 @@ describe('SheetsRequests', () => {
     const fake = new FakeSheets({
       metrics: [
         [...metricsHeader],
-        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', '<= 80'],
+        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80'],
         ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
       ],
       log: [['date', 'meditate', 'weight', 'gone', 'Score']],

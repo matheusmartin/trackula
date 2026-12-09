@@ -123,9 +123,9 @@ describe('Parse', () => {
         ['smoke', 'Smoke', 'check', '', '', '', 'check', 'no'],
         ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000'],
         ['coffee', 'Coffee', 'count', '', '', '', 'coffee', 'At  most 2'],
-        ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', '>= 7'],
+        ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'AT LEAST 7'],
         ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', ' Between 75.5  and 80 '],
-        ['fat', 'Body fat', 'number', '%', '', '', 'percent', '<=20'],
+        ['fat', 'Body fat', 'number', '%', '', '', 'percent', 'at most20'],
         ['temp', 'Temperature', 'number', '°C', '', '', 'thermostat', 'between -1.5 and 0'],
       ),
     );
@@ -164,10 +164,12 @@ describe('Parse', () => {
         ['water', 'Water', 'count', '', '', '', 'water_drop', 8],
         ['walk', 'Walk', 'count', '', '', '', 'directions_walk', ' 2.5 '],
         ['fruit', 'Fruit', 'count', '', '', '', 'nutrition', 'between 2'],
+        ['tea', 'Tea', 'count', '', '', '', 'emoji_food_beverage', '>= 7'],
+        ['juice', 'Juice', 'count', '', '', '', 'local_bar', '<=2'],
       ),
     );
     expect(p.items).toEqual([]);
-    expect(p.warnings.length).toBe(9);
+    expect(p.warnings.length).toBe(11);
     expect(p.warnings[0]).toContain('use yes or no');
     expect(p.warnings[1]).toContain('at most 80, or between 7 and 9.');
     expect(p.warnings[2]).toContain('invalid goal "at most 90 from 95"');
@@ -177,6 +179,9 @@ describe('Parse', () => {
     expect(p.warnings[6]).toContain('invalid goal "8". Write at least or at most before the number.');
     expect(p.warnings[7]).toContain('invalid goal " 2.5 ". Write at least or at most before the number.');
     expect(p.warnings[8]).toContain('invalid goal "between 2"');
+    // The signs of older app versions.
+    expect(p.warnings[9]).toContain('invalid goal ">= 7". Use for example at least 8');
+    expect(p.warnings[10]).toContain('invalid goal "<=2". Use for example at least 8');
   });
 
   test('parseMetrics skips a row without goal with a warning', () => {
