@@ -1,5 +1,5 @@
 // The numbers and charts of a metric in a period, for the detail screen.
-import { Day, daysBetween, earliestDay } from './Day.js';
+import { Day } from './Day.js';
 import { roundHalfAwayFromZero } from './Numbers.js';
 
 /**
@@ -20,7 +20,11 @@ import { roundHalfAwayFromZero } from './Numbers.js';
  * @property {number[]} strength
  */
 
-/** The numbers and charts of a check metric in a period. */
+/**
+ * The numbers and charts of a check metric in a period. The streaks and the strength count the days that reach the
+ * goal: the days with `x` for the goal `yes`, and the days without `x` for the goal `no`. The other numbers count the
+ * days with `x`. See {@link checkStats}.
+ */
 export class CheckStats {
   /** @param {CheckStatsFields} fields */
   constructor({ days, checked, currentStreak, streaks, weekdayRates, strength }) {
@@ -28,15 +32,17 @@ export class CheckStats {
     this.days = days;
     /** The number of days with `x` in the period. */
     this.checked = checked;
-    /** Consecutive days with `x` up to today. If today has no `x` yet, up to yesterday. */
+    /**
+     * Consecutive days that reach the goal, up to the last day of the period. The days before the period also count.
+     */
     this.currentStreak = currentStreak;
-    /** The lengths of the runs of days with `x` in the period, oldest first. */
+    /** The lengths of the runs of days that reach the goal in the period, oldest first. */
     this.streaks = streaks;
     /** The share of days with `x` for each weekday, Monday first. Null if the period has no such weekday. */
     this.weekdayRates = weekdayRates;
     /**
-     * The habit strength of each day of the period, from 0 to 1: a day with `x` is 1, all other days from the first `x`
-     * are 0. See {@link strength}.
+     * The habit strength of each day of the period, from 0 to 1. It goes up on each day that reaches the goal, and
+     * down on the other days that count in the score. See {@link strength}.
      */
     this.strength = strength;
     Object.freeze(this);
@@ -47,7 +53,7 @@ export class CheckStats {
     return this.days === 0 ? 0 : this.checked / this.days;
   }
 
-  /** @returns {number} The longest run of days with `x` in the period. */
+  /** @returns {number} The longest run of days that reach the goal in the period. */
   get longestStreak() {
     return this.streaks.reduce((longest, streak) => Math.max(longest, streak), 0);
   }
@@ -73,35 +79,43 @@ export function withoutOpenToday(days, values, today) {
 }
 
 /**
- * The numbers of a check metric with `x` on the days of `checked`, for the period `days`. `today` is the last day of
- * the period.
+ * The numbers of a check metric for the period `days`.
+ *
+ * - `checked`: the days with `x`.
+ * - `points`: the points of the metric on each day that it counts in the score, also before the period. See
+ *   `pointsByMetric` in `Score.js`. A day with 1 point reaches the goal. The streaks and the strength use them.
+ * - `days`: the days of the period, oldest first, without today if today is not over (see {@link withoutOpenToday}).
+ *
+ * Example: Coffee with the goal `no` and `x` on Monday only. Tuesday to Sunday give a streak of 6 days, but the rate
+ * is 1/7.
  * @param {Set<Day>} checked
+ * @param {Map<Day, number>} points
  * @param {Day[]} days
- * @param {Day} today
  * @returns {CheckStats}
  */
-export function checkStats(checked, days, today) {
+export function checkStats(checked, points, days) {
+  const reached = new Set([...points].flatMap(([day, p]) => (p === 1 ? [day] : [])));
   return new CheckStats({
     days: days.length,
     checked: days.filter((d) => checked.has(d)).length,
-    currentStreak: currentStreak(checked, today),
-    streaks: streaks(checked, days),
+    currentStreak: currentStreak(reached, days.at(-1) ?? null),
+    streaks: streaks(reached, days),
     weekdayRates: [1, 2, 3, 4, 5, 6, 7].map((weekday) => weekdayRate(checked, days, weekday)),
-    strength: strength(checkedDays(checked, days.at(-1) ?? null), days),
+    strength: strength(points, days),
   });
 }
 
 /**
- * The lengths of the runs of days of `checked` in `days`, oldest first.
- * @param {Set<Day>} checked
+ * The lengths of the runs of days of `reached` in `days`, oldest first.
+ * @param {Set<Day>} reached
  * @param {Day[]} days
  * @returns {number[]}
  */
-function streaks(checked, days) {
+function streaks(reached, days) {
   const result = [];
   let run = 0;
   for (const d of days) {
-    if (checked.has(d)) {
+    if (reached.has(d)) {
       run++;
     } else if (run > 0) {
       result.push(run);
@@ -113,18 +127,14 @@ function streaks(checked, days) {
 }
 
 /**
- * Consecutive days of `checked` up to `today`. If `today` has no `x` yet, up to the day before.
- * @param {Set<Day>} checked
- * @param {Day} today
+ * Consecutive days of `reached` up to `last`. 0 if `last` is null.
+ * @param {Set<Day>} reached
+ * @param {Day | null} last
  * @returns {number}
  */
-function currentStreak(checked, today) {
+function currentStreak(reached, last) {
   let streak = 0;
-  let d = checked.has(today) ? today : today.addDays(-1);
-  while (checked.has(d)) {
-    streak++;
-    d = d.addDays(-1);
-  }
+  for (let d = last; d !== null && reached.has(d); d = d.addDays(-1)) streak++;
   return streak;
 }
 
@@ -139,18 +149,6 @@ function weekdayRate(checked, days, weekday) {
   const onWeekday = days.filter((d) => d.weekday === weekday);
   if (onWeekday.length === 0) return null;
   return onWeekday.filter((d) => checked.has(d)).length / onWeekday.length;
-}
-
-/**
- * 1 for each day of `checked` and 0 for each other day, from the first day of `checked` to `last`.
- * @param {Set<Day>} checked
- * @param {Day | null} last
- * @returns {Map<Day, number>}
- */
-function checkedDays(checked, last) {
-  const first = earliestDay(checked);
-  if (first === null || last === null) return new Map();
-  return new Map(daysBetween(first, last).map((d) => [d, checked.has(d) ? 1 : 0]));
 }
 
 /**

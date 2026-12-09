@@ -55,11 +55,15 @@ export function MetricDetail({ metric, log, today, busy, onRecord, pending, onCo
   const window = period.window;
   const month = period.month ?? monthOf(window.to);
   const first = window.first;
+  // The points of each day that the metric counts in the score: for the strip, and the streaks of a check metric.
+  const points = useMemo(
+    () => pointsByMetric([metric], log, today, pending).get(metric.id) ?? new Map(),
+    [metric, log, today, pending],
+  );
   const bars = useMemo(() => {
     const kind = metric instanceof CheckMetric ? StripKind.CHECK : metric.isCount ? StripKind.COUNT : StripKind.NUMBER;
-    const points = pointsByMetric([metric], log, today, pending).get(metric.id) ?? new Map();
     return dayBars(kind, values, points, first, today);
-  }, [metric, log, today, pending, values, first]);
+  }, [metric, values, points, first, today]);
 
   /**
    * The value of a bar of the day strip. Examples: "checked, 1 point", "6 glasses, 0.8 points", "0.6 points on average".
@@ -86,7 +90,7 @@ export function MetricDetail({ metric, log, today, busy, onRecord, pending, onCo
       </div>
       <PeriodBar period={period} bars={bars} valueText={barText} wide={width >= WIDE_CONTENT} />
       <ChartsArea period={period}>
-        <MetricCharts metric={metric} window={window} values={values} onBar={onBar} />
+        <MetricCharts metric={metric} window={window} values={values} points={points} onBar={onBar} />
       </ChartsArea>
       <div ref={calendar} class="metric-detail-days">
         <MonthCalendar

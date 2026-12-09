@@ -39,6 +39,8 @@ import './MetricCharts.css';
  * numbers and charts: see `ScoreCharts`.
  *
  * - `values`: the value of each day with a value. For check metrics: 1 for `x`, as the rate bars expect.
+ * - `points`: the points of the metric on each day that it counts in the score. See `pointsByMetric`. The streaks and
+ *   the strength of a check metric use them: they count the days that reach the goal.
  * - `onBar`: a click on a bar over time calls it with the bar. Example: the calendar shows the month of the bar.
  *
  * Today is not over: without a value on today, the key numbers and the charts do not count today. See
@@ -47,10 +49,11 @@ import './MetricCharts.css';
  * @param {Metric} props.metric
  * @param {ZoomWindow} props.window
  * @param {Map<Day, number>} props.values
+ * @param {Map<Day, number>} props.points
  * @param {((bar: ZoomBar) => void) | null} [props.onBar] Default: null, no clicks.
  * @returns {JSX.Element}
  */
-export function MetricCharts({ metric, window, values, onBar = null }) {
+export function MetricCharts({ metric, window, values, points, onBar = null }) {
   const days = withoutOpenToday(window.days, values, window.today);
   /** @type {JSX.Element} */
   let content;
@@ -60,10 +63,11 @@ export function MetricCharts({ metric, window, values, onBar = null }) {
   } else if (metric instanceof CheckMetric) {
     content = (
       <CheckCharts
+        metric={metric}
         window={window}
         days={days}
         values={values}
-        stats={checkStats(new Set(values.keys()), days, window.to)}
+        stats={checkStats(new Set(values.keys()), points, days)}
         onBar={onBar}
       />
     );
@@ -181,7 +185,10 @@ export function timeBarItem(
 }
 
 /**
+ * The charts of a check metric. The streaks and the strength follow the goal: with the goal `no`, a streak is a run of
+ * days without `x`. Examples: "current streak", "current streak without x".
  * @param {object} props
+ * @param {CheckMetric} props.metric
  * @param {ZoomWindow} props.window
  * @param {Day[]} props.days The days of the window, without today if today has no value.
  * @param {Map<Day, number>} props.values
@@ -189,7 +196,10 @@ export function timeBarItem(
  * @param {((bar: ZoomBar) => void) | null} props.onBar
  * @returns {JSX.Element}
  */
-function CheckCharts({ window, days, values, stats, onBar }) {
+function CheckCharts({ metric, window, days, values, stats, onBar }) {
+  // The days of a streak: the days that reach the goal.
+  const without = metric.goalIsYes ? '' : ' without x';
+  const streakDays = metric.goalIsYes ? 'checked days' : 'days without x';
   return (
     <>
       <KeyNumbers
@@ -197,10 +207,10 @@ function CheckCharts({ window, days, values, stats, onBar }) {
           ['checked days', formatNumber(stats.checked)],
           ['rate', formatPercent(stats.rate)],
           [
-            window.atEnd ? 'current streak' : `streak on ${dayText(window.to, window.today)}`,
+            window.atEnd ? `current streak${without}` : `streak${without} on ${dayText(window.to, window.today)}`,
             formatDays(stats.currentStreak),
           ],
-          ['longest streak', formatDays(stats.longestStreak)],
+          [`longest streak${without}`, formatDays(stats.longestStreak)],
         ]}
       />
       <ChartGrid
@@ -219,7 +229,7 @@ function CheckCharts({ window, days, values, stats, onBar }) {
             content: () => (
               <LineChart
                 title="Strength (%)"
-                description="It goes up on checked days and down on all other days."
+                description={`It goes up on ${streakDays} and down on the other days.`}
                 days={days}
                 values={stats.strength.map((s) => s * 100)}
                 dots={false}
@@ -250,7 +260,7 @@ function CheckCharts({ window, days, values, stats, onBar }) {
             content: () => (
               <BarChart
                 title="Streak lengths"
-                description="The number of runs of checked days in a row, for each length in days."
+                description={`The number of runs of ${streakDays} in a row, for each length in days.`}
                 bars={streakLengths(stats.streaks).map((count, i) => {
                   const { from, to } = streakRanges[i];
                   const label =
