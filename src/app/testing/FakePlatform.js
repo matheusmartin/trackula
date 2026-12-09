@@ -1,7 +1,7 @@
 // The platform of the UI tests: no browser storage, no browser history and no Google sign-in.
 import { Day } from '../../model/Day.js';
 import { Config } from '../../services/Config.js';
-import { DemoStore } from '../../sheets/DemoStore.js';
+import { SampleStore } from '../../sheets/testing/SampleStore.js';
 import { CountingStore } from './CountingStore.js';
 
 /** @import { BrowserHistory, Platform, Session } from '../Platform.js' */
@@ -71,7 +71,7 @@ export class FakeHistory {
 }
 
 /**
- * A {@link Session} that picks the spreadsheet `sheet-1` and stores demo data in memory.
+ * A {@link Session} that picks the spreadsheet `sheet-1` and keeps sample data in memory. See {@link SampleStore}.
  * @implements {Session}
  */
 export class FakeSession {
@@ -80,7 +80,7 @@ export class FakeSession {
     this.expired = false;
     /** @type {string[]} */
     this.prepared = [];
-    this.countingStore = new CountingStore(new DemoStore(today, 0));
+    this.countingStore = new CountingStore(new SampleStore(today));
   }
 
   /** @returns {Promise<string | null>} */
@@ -106,27 +106,24 @@ export class FakeSession {
 }
 
 /**
- * A {@link Platform} for the UI tests. `signIn` gives a {@link FakeSession} with demo data.
+ * A {@link Platform} for the UI tests. `signIn` gives a {@link FakeSession} with sample data.
  * @implements {Platform}
  */
 export class FakePlatform {
   /**
    * @param {object} [options]
    * @param {Config} [options.config]
-   * @param {boolean} [options.isDemo]
    * @param {boolean} [options.hasMouse]
    * @param {string | null} [options.savedSpreadsheetId]
    * @param {string} [options.hash] The address of the first page, for example `#/metric/weight`.
    */
   constructor({
     config = new Config('123-abc.apps.googleusercontent.com', 'key'),
-    isDemo = false,
     hasMouse = false,
     savedSpreadsheetId = null,
     hash = '',
   } = {}) {
     this.config = config;
-    this.isDemo = isDemo;
     this.hasMouse = hasMouse;
     /**
      * The local storage.

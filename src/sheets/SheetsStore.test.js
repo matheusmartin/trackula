@@ -446,13 +446,13 @@ describe('SheetsRequests', () => {
     expect(fake.requests).toEqual(
       [addSheet(METRICS_TITLE), addSheet(LOG_TITLE), ...metricsRules, ...dateRules].map(json),
     );
-    expect(fake.metrics[0]).toEqual(metricsHeader);
-    expect(fake.metrics.length).toBe(4);
+    expect(fake.metrics).toEqual([metricsHeader]);
     expect(fake.log).toEqual([['date']]);
 
-    // The new tabs load without warnings, and the load adds the metric columns and the Score column.
-    expect((await fake.store.load()).warnings).toEqual([]);
-    expect(fake.log[0]).toEqual(['date', 'weight', 'meditate', 'water', 'Score']);
+    // The new tabs load without warnings and without metrics.
+    const loaded = await fake.store.load();
+    expect(loaded.warnings).toEqual([]);
+    expect(loaded.metrics).toEqual([]);
   });
 
   test('ensureTabs changes nothing if both tabs are there', async () => {

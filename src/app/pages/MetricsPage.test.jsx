@@ -6,7 +6,7 @@ import { NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { SetCell } from '../../model/LogEntry.js';
 import { SetMetricCells } from '../../model/MetricsWrite.js';
 import { Route } from '../../model/Route.js';
-import { DemoStore } from '../../sheets/DemoStore.js';
+import { SampleStore } from '../../sheets/testing/SampleStore.js';
 import { errorText } from '../Errors.js';
 import { NavigatorContext, Navigator, useNavigator, useRoute } from '../Navigation.js';
 import { CountingStore } from '../testing/CountingStore.js';
@@ -38,7 +38,7 @@ const today = Day.of(2026, 10, 3);
 let store;
 
 beforeEach(() => {
-  store = new CountingStore(new DemoStore(today, 0));
+  store = new CountingStore(new SampleStore(today));
 });
 
 afterEach(() => {

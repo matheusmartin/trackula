@@ -4,7 +4,7 @@ import { Day, monthOf } from '../../model/Day.js';
 import { formatDateRange, monthTitle, shortDay } from '../../model/Format.js';
 import { MainView } from '../../model/MainView.js';
 import { Route, Screen } from '../../model/Route.js';
-import { DemoStore } from '../../sheets/DemoStore.js';
+import { SampleStore } from '../../sheets/testing/SampleStore.js';
 import { NavigatorContext, Navigator } from '../Navigation.js';
 import { CountingStore } from '../testing/CountingStore.js';
 import { FakeHistory } from '../testing/FakePlatform.js';
@@ -20,7 +20,7 @@ let store;
 let detail = false;
 
 beforeEach(() => {
-  store = new CountingStore(new DemoStore(today, 0));
+  store = new CountingStore(new SampleStore(today));
   detail = false;
 });
 
@@ -132,7 +132,7 @@ describe('MetricDetail', () => {
   test('the span chips change the window', async () => {
     await showPage();
     await openDetail('Water');
-    // The demo data has 120 days: the window of a count opens at 3 months, and the last chip is all data.
+    // The sample data has 120 days: the window of a count opens at 3 months, and the last chip is all data.
     expect(selected('3 months')).toBe(true);
     expect(screen.getAllByRole('button', { name: /^(1 week|2 weeks|1 month|3 months|All data)$/ })).toHaveLength(5);
     fireEvent.click(button('All data'));
@@ -145,7 +145,7 @@ describe('MetricDetail', () => {
   test('the window of a number opens at All', async () => {
     await showPage();
     await openDetail('Weight');
-    // All: the 120 days of the demo data, from the first value to today.
+    // All: the 120 days of the sample data, from the first value to today.
     expect(selected('All data')).toBe(true);
     expect(button('Later').disabled).toBe(true);
     expect(button('Earlier').disabled).toBe(true);

@@ -36,7 +36,6 @@
  * the Google Picker.
  * @typedef {object} Platform
  * @property {Config} config
- * @property {boolean} isDemo True if the URL has `?demo`. Then the app uses sample data in memory. See `DemoStore`.
  * @property {boolean} hasMouse True if the main pointer of the device is a mouse or a touchpad, as on a desktop
  *   computer. False on a phone or a tablet. Example: the metrics screen moves a metric with a drag of the mouse, or
  *   else with arrow buttons.

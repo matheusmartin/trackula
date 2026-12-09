@@ -1,4 +1,4 @@
-// A random number generator with a seed, for the sample data of demo mode.
+// A random number generator with a seed, for the sample data of the tests. See SampleStore.js.
 
 /**
  * Random numbers with a fixed seed: the same seed gives the same numbers each time. It uses the mulberry32 algorithm

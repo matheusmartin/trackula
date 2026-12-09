@@ -4,7 +4,7 @@ import { currentHash, currentIndex, historyBack, onHistoryChange, pushHash, repl
 
 describe('History', () => {
   test('pushHash adds an entry with the address and the index, and keeps the rest of the URL', () => {
-    window.history.replaceState(null, '', '/app/?demo');
+    window.history.replaceState(null, '', '/app/?source=link');
     const length = window.history.length;
     expect(currentIndex()).toBe(0);
 
@@ -12,7 +12,7 @@ describe('History', () => {
 
     expect(window.history.length).toBe(length + 1);
     expect(window.location.pathname).toBe('/app/');
-    expect(window.location.search).toBe('?demo');
+    expect(window.location.search).toBe('?source=link');
     expect(currentHash()).toBe('#/metric/weight');
     expect(currentIndex()).toBe(1);
   });

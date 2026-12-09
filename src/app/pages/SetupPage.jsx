@@ -47,8 +47,8 @@ export function SetupPage({ session, onConnected }) {
       icon="folder_open"
       title="Choose a sheet"
       text={
-        'Pick a Google Sheet from your Drive. If it has no "Metrics" and "Log" tabs, the app adds them, with ' +
-        'example metrics. Other tabs do not change.'
+        'Pick a Google Sheet from your Drive. If it has no "Metrics" and "Log" tabs, the app adds them. Other ' +
+        'tabs do not change.'
       }
     >
       <div class="setup-actions">

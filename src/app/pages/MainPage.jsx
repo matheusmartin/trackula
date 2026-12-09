@@ -35,7 +35,7 @@ import './MainPage.css';
  * metrics screen and its forms. The page needs the `Navigator` of the App in `NavigatorContext`. `useSheetData` loads
  * the sheet and writes the inputs.
  * @param {object} props
- * @param {Store} props.store The store of the sheet, or of demo mode. The page keeps the first one.
+ * @param {Store} props.store The store of the sheet. The page keeps the first one.
  * @param {Day} props.today
  * @param {() => boolean} props.expired True after the Google sign-in expired. Then `onExpired` runs instead of a store
  *   call.

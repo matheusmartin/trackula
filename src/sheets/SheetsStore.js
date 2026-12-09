@@ -26,16 +26,6 @@ import { Snapshot, Store } from './Store.js';
 /** @import { ScoreCell } from '../model/Score.js' */
 /** @import { JsonObject, SheetsClient } from './SheetsClient.js' */
 
-/**
- * Rows for a new `Metrics` tab. Edit or delete them in the sheet.
- * @type {Cell[][]}
- */
-const exampleMetrics = [
-  ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80 from 85 trend'],
-  ['meditate', 'Meditate', 'yesno', '', '', 'habits', 'self_improvement', 'yes'],
-  ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 'at least 8'],
-];
-
 /** A number in {@link goalRulePattern}: an optional minus sign, digits, and optional decimals after a period. */
 const GOAL_RULE_NUMBER = '-?[0-9]+([.][0-9]+)?';
 
@@ -81,8 +71,8 @@ export class SheetsStore extends Store {
   /**
    * Adds the `Metrics` and `Log` tabs to the spreadsheet if they are missing.
    *
-   * A new `Metrics` tab gets its header, the example metrics and data validation. A new `Log` tab gets the `date`
-   * column. {@link SheetsStore#load} adds the metric columns. Existing tabs and other tabs do not change.
+   * A new `Metrics` tab gets its header and data validation, and no metrics. A new `Log` tab gets the `date` column.
+   * {@link SheetsStore#load} adds the metric columns. Existing tabs and other tabs do not change.
    * @returns {Promise<void>}
    */
   async ensureTabs() {
@@ -117,16 +107,13 @@ export class SheetsStore extends Store {
   }
 
   /**
-   * Writes the first rows of the new tabs `titles`: the header and the example metrics of `Metrics`, and the `date`
-   * header of `Log`.
+   * Writes the header row of the new tabs `titles`: the column names of `Metrics`, and the `date` header of `Log`.
    * @param {Set<string>} titles
    * @returns {Promise<void>}
    */
   #writeHeaders(titles) {
     return this.#api.batchUpdateValues('RAW', [
-      ...(titles.has(METRICS_TITLE)
-        ? [{ range: `${METRICS_TITLE}!A1`, values: [metricsHeader, ...exampleMetrics] }]
-        : []),
+      ...(titles.has(METRICS_TITLE) ? [{ range: `${METRICS_TITLE}!A1`, values: [metricsHeader] }] : []),
       ...(titles.has(LOG_TITLE) ? [{ range: `${LOG_TITLE}!A1`, values: [['date']] }] : []),
     ]);
   }

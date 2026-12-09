@@ -32,8 +32,7 @@ score from 0 to 100%. All data stays in one Google Sheet that you own. You can r
 5. **Each screen has an address.** A reload shows the same screen. You can keep a link to a metric.
 6. **The app explains itself.** Each chart has a title and one sentence that tells what it shows. Each value has a
    tooltip. The texts use the words of the list in "Words".
-7. **Fast and light.** The first open downloads less than 0.5 MB with gzip. The app opens without a network. Demo
-   mode works without a network.
+7. **Fast and light.** The first open downloads less than 0.5 MB with gzip. The app opens without a network.
 8. **Clear text.** All text for the user is in ASD-STE100 Simplified Technical English. Each kind of number has one
    format (see "Numbers").
 
@@ -100,7 +99,7 @@ period.
 | Screen | Address | How you open it | What it does |
 |---|---|---|---|
 | Sign-in | — | First open | The logo, the name, one line about the app ("Record your habits and numbers each day, and see your score.") and the Google sign-in button. A note below it: the data stays in the Google Sheet of the user. |
-| Setup | — | After the sign-in, without a sheet | "Choose a sheet": pick a sheet with the Google Picker. The app adds the tabs. |
+| Setup | — | After the sign-in, without a sheet | "Choose a sheet": pick a sheet with the Google Picker. The app adds the tabs that are missing, without metrics. |
 | Today | `#/today` | Navigation | One tile for each metric. A number tile has a ruler. A yes/no tile has a check mark. A count tile adds its step at each tap. See "Today tiles". |
 | Days | `#/days` | Navigation | The recent days in one of two layouts. Table: one card with the score bars on top, then one row for each metric and one column for each day, 5 to 14 days. Calendars: the score bars of the days, then a month grid for each metric for 31 days, and a chart of each number or count metric. A full cell is a `yes` or a number: what you recorded. |
 | Score | `#/score` | Navigation | The score of a period: the period panel (span chips, dates, a bar for each day), key numbers, 4 charts and tables, and the Days card with the score of each day. A tap on a bar over time shows its month in the Days card. |

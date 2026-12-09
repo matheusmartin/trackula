@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { MainView } from '../model/MainView.js';
 import { Route } from '../model/Route.js';
-import { DemoStore } from '../sheets/DemoStore.js';
 import { ActionBarHost, ActionBarContext } from './components/ActionBar.jsx';
 import { Header } from './components/Header.jsx';
 import { Notice } from './components/Notice.jsx';
@@ -20,8 +19,8 @@ import './App.css';
 /** @import { Platform, Session } from './Platform.js' */
 
 /**
- * The root of the UI. Shows sign-in, then sheet setup, then the main page. In demo mode, only the main page. The
- * address of the browser tab gives the screen: see {@link Navigator} and `Route`.
+ * The root of the UI. Shows sign-in, then sheet setup, then the main page. The address of the browser tab gives the
+ * screen: see {@link Navigator} and `Route`.
  * @param {object} props
  * @param {Platform} props.platform
  * @returns {JSX.Element}
@@ -58,7 +57,6 @@ function AppContent({ platform, navigator }) {
   // True while the main page loads or writes: the app bar shows a progress circle instead of the reload button.
   const [busy, setBusy] = useState(false);
 
-  const demo = useMemo(() => (platform.isDemo ? new DemoStore(platform.today(), DEMO_DELAY) : null), [platform]);
   const config = platform.config;
 
   // The screen in the page area. Each screen has its own scroll position: see Layout.
@@ -91,26 +89,6 @@ function AppContent({ platform, navigator }) {
       </TodayContext.Provider>
     );
   };
-
-  if (demo != null) {
-    return (
-      <Layout
-        header={<Header onReload={reload} busy={busy} onMetrics={openMetrics} />}
-        showsNavigation={view != null}
-        view={view ?? MainView.TODAY}
-        onView={showView}
-        screen={screen}
-      >
-        {/* Only on the main views: a detail screen and a form have their own title at the top. */}
-        {view != null && <Notice text="Demo mode: sample data. Nothing goes to Google Sheets." />}
-        {mainPage(
-          demo,
-          () => false,
-          () => {},
-        )}
-      </Layout>
-    );
-  }
 
   // Signed out: only the full-screen sign-in page, without the top bar.
   if (session == null && config.hasClientId && config.hasApiKey) {
@@ -199,11 +177,6 @@ function AppContent({ platform, navigator }) {
     </Layout>
   );
 }
-
-/**
- * The time of each call of the demo store, in milliseconds, as a network call: the app bar shows its progress circle.
- */
-const DEMO_DELAY = 400;
 
 /**
  * Keeps the store of one spreadsheet while the page shows. The App gives it a new key for each spreadsheet.

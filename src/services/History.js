@@ -22,7 +22,7 @@ export function currentIndex() {
 
 /**
  * Adds an entry with the address `hash` after the current entry. The path and the parameters of the URL stay, for
- * example `?demo`.
+ * example `?source=link`.
  * @param {string} hash Example: `#/metric/weight`.
  * @param {number} index The position of the new entry. See {@link currentIndex}.
  */

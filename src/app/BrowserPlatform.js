@@ -50,12 +50,11 @@ class BrowserSession {
 }
 
 /**
- * The {@link Platform} of the browser. It reads the URL and the pointer of the device when the module loads.
+ * The {@link Platform} of the browser. It reads the pointer of the device when the module loads.
  * @type {Platform}
  */
 export const browserPlatform = {
   config: Config.build,
-  isDemo: hasDemoParameter(),
   hasMouse: hasFinePointer(),
   today,
   readPref,
@@ -79,12 +78,4 @@ export const browserPlatform = {
  */
 function hasFinePointer() {
   return window.matchMedia('(pointer: fine)').matches;
-}
-
-/**
- * True if the URL of the page has the parameter `demo`, for example `?demo`.
- * @returns {boolean}
- */
-function hasDemoParameter() {
-  return new URLSearchParams(window.location.search).has('demo');
 }

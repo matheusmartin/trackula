@@ -14,14 +14,6 @@ describe('browserPlatform', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  test('isDemo is true if the URL has the parameter demo', async () => {
-    expect(browserPlatform.isDemo).toBe(false);
-    window.history.replaceState(null, '', '/?demo');
-    vi.resetModules();
-    const { browserPlatform: demoPlatform } = await import('./BrowserPlatform.js');
-    expect(demoPlatform.isDemo).toBe(true);
-  });
-
   test('hasMouse is the media query pointer: fine', async () => {
     const coarse = /** @type {MediaQueryList} */ ({ matches: false });
     const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue(coarse);

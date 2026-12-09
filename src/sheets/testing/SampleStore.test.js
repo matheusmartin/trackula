@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'vitest';
-import { Day } from '../model/Day.js';
-import { planClear, planNumber, planYesNo } from '../model/LogEntry.js';
-import { NumberGoal, NumberMetric } from '../model/Metric.js';
-import { planDeleteMetric, planMoveMetric, planSaveMetric } from '../model/MetricsWrite.js';
-import { DemoStore } from './DemoStore.js';
+import { Day } from '../../model/Day.js';
+import { planClear, planNumber, planYesNo } from '../../model/LogEntry.js';
+import { NumberGoal, NumberMetric } from '../../model/Metric.js';
+import { planDeleteMetric, planMoveMetric, planSaveMetric } from '../../model/MetricsWrite.js';
+import { SampleStore } from './SampleStore.js';
 
-/** @import { Metric, YesNoMetric } from '../model/Metric.js' */
+/** @import { Metric, YesNoMetric } from '../../model/Metric.js' */
 
-describe('DemoStore', () => {
+describe('SampleStore', () => {
   const today = Day.of(2026, 10, 3);
 
-  const store = () => new DemoStore(today, 0);
+  const store = () => new SampleStore(today);
 
   /**
    * @param {Metric[]} metrics
@@ -30,10 +30,10 @@ describe('DemoStore', () => {
 
   test('the sample waist is once a week in steps of a half centimeter', () => {
     // 187.5 half centimeters rounds away from zero.
-    expect(DemoStore.sampleWaist(70)).toBe(94);
-    expect(DemoStore.sampleWaist(7)).toBe(92);
-    expect(DemoStore.sampleWaist(112)).toBe(95);
-    expect(DemoStore.sampleWaist(8)).toBeNull();
+    expect(SampleStore.sampleWaist(70)).toBe(94);
+    expect(SampleStore.sampleWaist(7)).toBe(92);
+    expect(SampleStore.sampleWaist(112)).toBe(95);
+    expect(SampleStore.sampleWaist(8)).toBeNull();
   });
 
   test('changeAll adds one row for today also for two values', async () => {
