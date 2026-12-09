@@ -67,8 +67,8 @@ export class ZoomStep {
 /**
  * How the days of a bar become its value.
  *
- * - `RATE`: the share of yes days among all days of the bar, from 0 to 1. A value of 1 is `yes`. Days without entry
- *   count as not yes, as in the rate of the period.
+ * - `RATE`: the share of the days with `x` among all days of the bar, from 0 to 1. A value of 1 is `x`. Days without
+ *   a value count as days without `x`, as in the rate of the period.
  * - `SUM`: the sum of the values.
  * - `AVERAGE`: the average of the values. Days without value are left out.
  */

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from '../model/Day.js';
-import { planCount, planYesNo } from '../model/LogEntry.js';
-import { NumberGoal, YesNoMetric } from '../model/Metric.js';
+import { planCount, planValue } from '../model/LogEntry.js';
+import { CheckMetric, NumberGoal } from '../model/Metric.js';
 import { planDeleteMetric, planMoveMetric, planSaveMetric } from '../model/MetricsWrite.js';
 import { LOG_TITLE, METRICS_TITLE, metricsHeader, parseMetrics } from '../model/Parse.js';
 import { goalRulePattern } from './SheetsStore.js';
@@ -24,15 +24,15 @@ describe('SheetsStore', () => {
       metrics: [
         [...metricsHeader],
         ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80'],
-        ['meditate', 'Meditate', 'yesno', '', '', 'habits', 'self_improvement', 'yes'],
+        ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
         ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 4],
       ],
       log: [
         ['date', 'weight', 'meditate', 'water'],
-        // Weight 1 (at most 80), meditate 1 (yes), water 0.5 (2 of 4): 2.5 / 3 = 83.3.
-        [d1.serial, 79.5, 'yes', 2],
-        // Weight 0, meditate 0, water 0 (no value after the first value): 0.
-        [d2.serial, 82, 'no'],
+        // Weight 1 (at most 80), meditate 1 (x), water 0.5 (2 of 4): 2.5 / 3 = 83.3.
+        [d1.serial, 79.5, 'x', 2],
+        // Weight 0, meditate 0 (no x), water 0 (no value after the first value): 0.
+        [d2.serial, 82, ''],
         // Only a date: meditate 0 and water 0. Weight has no value, so it does not count: 0.
         [d3.serial],
       ],
@@ -56,9 +56,9 @@ describe('SheetsStore', () => {
   /**
    * @param {FakeSheets} fake
    * @param {string} id
-   * @returns {Promise<YesNoMetric>}
+   * @returns {Promise<CheckMetric>}
    */
-  const yesNoMetric = async (fake, id) => /** @type {YesNoMetric} */ (await metric(fake, id));
+  const checkMetric = async (fake, id) => /** @type {CheckMetric} */ (await metric(fake, id));
 
   /**
    * The write of `write` in a list, or an empty list if it is null.
@@ -96,9 +96,9 @@ describe('SheetsStore', () => {
     expect(snapshot.deleted.length).toBe(1);
     const meditate = snapshot.deleted[0];
     expect(meditate.id).toBe('meditate');
-    expect(meditate.values).toBe(2);
-    expect(meditate.lastDay).toBe(d2);
-    expect(meditate.isYesNo).toBe(true);
+    expect(meditate.values).toBe(1);
+    expect(meditate.lastDay).toBe(d1);
+    expect(meditate.isCheck).toBe(true);
   });
 
   test('the goal rule accepts the same goals as the parser', () => {
@@ -123,11 +123,25 @@ describe('SheetsStore', () => {
       'at least 8 trends',
     ];
     for (const goal of goals) {
-      const parsed = ['yesno', 'number'].some(
+      const parsed = ['check', 'number'].some(
         (kind) => parseMetrics([metricsHeader, ['x', 'X', kind, '', '', '', 'check', goal]]).items.length > 0,
       );
       expect(rule.test(goal.toLowerCase()), goal).toBe(parsed);
     }
+  });
+
+  test('the load changes the old yes and no values of a check metric to x and an empty cell', async () => {
+    const fake = sheetWithoutScore();
+    fake.log[1][2] = 'yes';
+    fake.log[2][2] = 'no';
+    fake.log[3].push(null, true);
+    const snapshot = await fake.store.load();
+
+    expect(fake.logColumn('meditate')).toEqual(['x', null, 'x']);
+    expect(snapshot.log.valueAt('meditate', d3)).toBe(1);
+    expect(snapshot.warnings).toEqual([]);
+    // Meditate 1 on d3, and water 0: 50.
+    expect(fake.logColumn('Score')).toEqual([83.3, 0, 50]);
   });
 
   test('a second load writes nothing', async () => {
@@ -160,7 +174,7 @@ describe('SheetsStore', () => {
     await fake.store.load();
     fake.scoreWrites.length = 0;
 
-    // Goal `no` for meditate: row 2 loses 1 point, rows 3 and 4 get 1 point. Row 4 has no value: a no day.
+    // Goal `no` for meditate: row 2 loses 1 point, rows 3 and 4 get 1 point: they have no x.
     fake.metrics[2][7] = 'no';
     await fake.store.load();
     expect(fake.logColumn('Score')).toEqual([50, 33.3, 50]);
@@ -239,7 +253,7 @@ describe('SheetsStore', () => {
     fake.columnCounts.set(LOG_TITLE, 26);
     await fake.store.load();
     expect(fake.log[0]).toEqual(['date', 'weight', 'meditate', 'water', 'Score']);
-    // Weight (B), water (D) and Score (E). Meditate (C) gets the yes / no dropdown.
+    // Weight (B), water (D) and Score (E). Meditate (C) gets the x dropdown.
     expect(fake.numberRuleColumns).toEqual(['B', 'D', 'E']);
     expect(fake.calls.filter((c) => c === 'PUT Log!B1').length).toBe(1);
     expect(fake.scoreWrites).toEqual([]);
@@ -257,12 +271,12 @@ describe('SheetsStore', () => {
   test('changeAll writes the scores once after the last write', async () => {
     const fake = sheetWithoutScore();
     const water = await numberMetric(fake, 'water');
-    const meditate = await yesNoMetric(fake, 'meditate');
+    const meditate = await checkMetric(fake, 'meditate');
     fake.scoreWrites.length = 0;
 
     await fake.store.changeAll([
       (log) => planCount(water, d3, [{ delta: 2 }], log),
-      (log) => planYesNo(meditate, d3, log, true),
+      (log) => planValue(meditate, d3, 1, log),
     ]);
     expect(fake.scoreWrites).toEqual([['Log!E4']]);
     // Meditate 1 and water 0.5: 75.
@@ -272,12 +286,12 @@ describe('SheetsStore', () => {
   test('changeAll writes the scores also if its last plan writes nothing', async () => {
     const fake = sheetWithoutScore();
     const water = await numberMetric(fake, 'water');
-    const meditate = await yesNoMetric(fake, 'meditate');
+    const meditate = await checkMetric(fake, 'meditate');
 
     await fake.store.changeAll([
       (log) => planCount(water, d2, [{ delta: 4 }], log),
-      // Row 3 has `no` already: no write.
-      (log) => planYesNo(meditate, d2, log, false),
+      // Row 3 has no x already: no write.
+      (log) => planValue(meditate, d2, null, log),
     ]);
     expect(fake.logColumn('Score')).toEqual([83.3, 33.3, 0]);
   });
@@ -318,10 +332,10 @@ describe('SheetsStore', () => {
     const fake = sheetWithoutScore();
     await fake.store.load();
     fake.numberRuleColumns.length = 0;
-    const read = new YesNoMetric({ id: 'read', name: '=Read', icon: 'menu_book', group: 'habits' });
+    const read = new CheckMetric({ id: 'read', name: '=Read', icon: 'menu_book', group: 'habits' });
 
     const snapshot = await fake.store.changeMetrics((table) => planSaveMetric(table, read));
-    expect(fake.metrics[4]).toEqual(['read', '=Read', 'yesno', '', '', 'habits', 'menu_book', 'yes']);
+    expect(fake.metrics[4]).toEqual(['read', '=Read', 'check', '', '', 'habits', 'menu_book', 'yes']);
     expect(snapshot.metrics.at(-1)).toEqual(read);
     expect(fake.log[0][5]).toBe('read');
     expect(snapshot.log.columns.get('read')).toBe(5);
@@ -368,7 +382,7 @@ describe('SheetsStore', () => {
     fake.columnCounts.set(METRICS_TITLE, 7);
     await fake.store.load();
 
-    const read = new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book', goalIsYes: false });
+    const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book', goalIsYes: false });
     const snapshot = await fake.store.changeMetrics((table) => planSaveMetric(table, read));
     expect(fake.rowCounts.get(METRICS_TITLE)).toBe(5);
     expect(fake.columnCounts.get(METRICS_TITLE)).toBe(8);
@@ -411,7 +425,7 @@ describe('SheetsRequests', () => {
     rule(
       1,
       2,
-      `{"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "yesno"}, {"userEnteredValue": "number"},
+      `{"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "check"}, {"userEnteredValue": "number"},
         {"userEnteredValue": "count"}]}`,
     ),
     rule(1, 6, formula('=OR(REGEXMATCH(G2, "^[a-z0-9_]+$"), LEN(G2) <= 16)')),
@@ -467,7 +481,7 @@ describe('SheetsRequests', () => {
       metrics: [
         [...metricsHeader],
         ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', '<= 80'],
-        ['meditate', 'Meditate', 'yesno', '', '', 'habits', 'self_improvement', 'yes'],
+        ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
       ],
       log: [['date', 'meditate', 'weight', 'gone', 'Score']],
       logColumns: 5,
@@ -475,13 +489,13 @@ describe('SheetsRequests', () => {
     await fake.store.refreshRules();
 
     const clearRules = '{"setDataValidation": {"range": {"sheetId": 1, "startRowIndex": 1}}}';
-    const yesNo = '{"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "yes"}, {"userEnteredValue": "no"}]}';
+    const check = '{"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "x"}]}';
     expect(fake.requests).toEqual(
       [
         clearRules,
         ...metricsRules,
         ...dateRules,
-        rule(2, 1, yesNo),
+        rule(2, 1, check),
         rule(2, 2, formula('=ISNUMBER(C2)')),
         // Column D has no metric: no rule.
         rule(2, 4, formula('=ISNUMBER(E2)')),

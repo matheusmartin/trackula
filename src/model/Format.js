@@ -110,6 +110,12 @@ export function formatFixed(value, decimals) {
 }
 
 /**
+ * The text of the value `x` of a check metric. Examples: "Meditate: checked on Oct 3.", "checked, 1 point". The sheet
+ * has `x`.
+ */
+export const CHECKED = 'checked';
+
+/**
  * A value of a metric with the decimals of its `step` and its `unit`. Examples: (82, 0.1, "kg") → "82.0 kg",
  * (12500, 1, "steps") → "12,500 steps".
  * @param {number} value

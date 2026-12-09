@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { dayText } from '../../model/Format.js';
 import { metricDayKey, parseMetricDay } from '../../model/LogEntry.js';
-import { NumberMetric, YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric, NumberMetric } from '../../model/Metric.js';
 import { pointsByMetric } from '../../model/Score.js';
 import { metricValues, nearestDay } from '../../model/Summary.js';
 import { useCountInput } from './CountInputModifier.js';
@@ -16,8 +16,8 @@ import { NumberEditor } from './NumberEditor.jsx';
 /**
  * The day cells of some metrics, with their inputs and their editor. See {@link useDayCells}.
  * @typedef {object} DayCells
- * @property {(metric: Metric) => Map<Day, number>} valuesOf The value of each day of `metric`. For a yes/no metric: 1
- *   for `yes` and 0 for `no`.
+ * @property {(metric: Metric) => Map<Day, number>} valuesOf The value of each day of `metric`. For a check metric: 1
+ *   for `x`.
  * @property {(metric: Metric, day: Day, showsDay?: boolean) => JSX.Element} cell The cell of `metric` on `day`. With
  *   `showsDay`, the cell also shows the day number.
  * @property {(metric: Metric) => JSX.Element | null} editorOf The open editor of `metric`. Null if it has none.
@@ -27,7 +27,7 @@ import { NumberEditor } from './NumberEditor.jsx';
 /**
  * The day cells of `metrics` and their inputs. The Days screen and the calendar of the detail screen use them.
  *
- * - Yes/no: a click writes `yes`, or `no` if the day is `yes`.
+ * - Check: a click writes `x`, or clears the day if it has `x`.
  * - Count: see `CountInput`. A count has no reset: it goes to empty with subtractions.
  * - Number: a click opens the {@link NumberEditor} for that metric and day. A second click closes it. One editor is
  *   open at a time.
@@ -39,8 +39,8 @@ import { NumberEditor } from './NumberEditor.jsx';
  * @param {LogTable} props.log
  * @param {Day} props.today
  * @param {boolean} props.busy
- * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of a day: 1 or 0 for
- *   a yes/no metric. Null clears the day. See `planValue`.
+ * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of a day: 1 for `x`
+ *   of a check metric. Null clears the day. See `planValue`.
  * @param {Map<MetricDay, CountStep[]>} props.pending Count taps that are not written yet.
  * @param {(metric: NumberMetric, day: Day, step: CountStep) => void} props.onCount
  * @returns {DayCells}
@@ -52,7 +52,6 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
   // The latest count function: a touch tap runs after a wait.
   const latestOnCount = useRef(onCount);
   latestOnCount.current = onCount;
-  // The values of yes/no metrics hold 0 for `no`: a `no` day is a value with 0 points, not an empty day.
   const valuesById = useMemo(
     () => new Map(metrics.map((m) => [m.id, metricValues(m, log, pending)])),
     [metrics, log, pending],
@@ -71,8 +70,8 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
    * @param {Day} d
    */
   function click(m, d) {
-    if (m instanceof YesNoMetric) {
-      onRecord(m, d, valuesOf(m).get(d) === 1 ? 0 : 1);
+    if (m instanceof CheckMetric) {
+      onRecord(m, d, valuesOf(m).has(d) ? null : 1);
     } else if (!m.isCount) {
       const key = metricDayKey(m.id, d);
       setEditing(editing === key ? null : key);
@@ -94,7 +93,7 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
       value={valuesOf(m).get(d) ?? null}
       points={points.get(m.id)?.get(d) ?? null}
       selected={editing === metricDayKey(m.id, d)}
-      enabled={!(busy && m instanceof YesNoMetric)}
+      enabled={!(busy && m instanceof CheckMetric)}
       countInput={m instanceof NumberMetric && m.isCount ? countInput : null}
       showsDay={showsDay}
       onAdd={(sign) => {

@@ -257,53 +257,6 @@
   fill: var(--cell);
 }
 
-/* DonutChart: the ring with the center text, and the legend on its right. */
-.donut-chart {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.donut-chart-ring {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 104px;
-  block-size: 104px;
-}
-
-.donut-chart-svg {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-/* An arc of the ring: 16 % of the size wide, from the top, clockwise. */
-.donut-chart-arc {
-  fill: none;
-  stroke-width: 16.64;
-  transform: rotate(-90deg);
-  transform-origin: 52px 52px;
-}
-
-/* A number of the data: the text color, as the key numbers. */
-.donut-chart-center {
-  position: relative;
-  font-weight: 500;
-  pointer-events: none;
-}
-
-.donut-chart-legend {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* RangeBars: a bar with round ends from the lowest to the highest value, and the average as a dot. */
 .range-bar {
   stroke: var(--cell);

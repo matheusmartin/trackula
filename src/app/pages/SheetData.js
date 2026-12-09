@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CountQueue } from '../../model/CountQueue.js';
-import { dayText, withUnit } from '../../model/Format.js';
+import { CHECKED, dayText, withUnit } from '../../model/Format.js';
 import { metricDayKey, planValue } from '../../model/LogEntry.js';
-import { NumberMetric, YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric, NumberMetric } from '../../model/Metric.js';
 import { formatStep } from '../../model/NumberInput.js';
-import { dayValues } from '../../model/Summary.js';
+import { metricValues } from '../../model/Summary.js';
 import { errorText } from '../Errors.js';
 
 /** @import { Day } from '../../model/Day.js' */
@@ -15,7 +15,7 @@ import { errorText } from '../Errors.js';
 /** @import { Snapshot, Store } from '../../sheets/Store.js' */
 
 /**
- * A value of one metric on one day: 1 or 0 for a yes/no metric, null for no value.
+ * A value of one metric on one day: 1 for `x` of a check metric, null for no value.
  * @typedef {object} CellValue
  * @property {Metric} metric
  * @property {Day} day
@@ -37,8 +37,8 @@ import { errorText } from '../Errors.js';
  * @property {string | null} error The error of the last load or write. Null: no error.
  * @property {Map<MetricDay, CountStep[]>} pending The count taps that are not in the sheet yet.
  * @property {UndoState | null} undo The message of the last write. Null: no message.
- * @property {(metric: Metric, day: Day, value: number | null) => void} record Sets the value of a day. 1 or 0 for a
- *   yes/no metric. Null clears the day.
+ * @property {(metric: Metric, day: Day, value: number | null) => void} record Sets the value of a day. 1 for `x` of a
+ *   check metric. Null clears the day.
  * @property {(metric: NumberMetric, day: Day, step: CountStep) => void} count Adds a count tap.
  * @property {() => void} undoLast Writes the values before the last write.
  * @property {(plan: (table: MetricsTable) => MetricsWrite[], onDone: () => void) => void} writeMetrics Writes a change
@@ -192,7 +192,7 @@ export function useSheetData({ store: firstStore, today, expired, onExpired, onB
         before.clear();
         const last = cells.at(-1);
         if (last == null || undoCells.length === 0) return;
-        const value = dayValues(last.metric, written.log, new Map()).get(last.day) ?? null;
+        const value = metricValues(last.metric, written.log, new Map()).get(last.day) ?? null;
         setUndo({ text: writeText(last.metric, last.day, value, today), cells: undoCells });
       },
     );
@@ -208,7 +208,7 @@ export function useSheetData({ store: firstStore, today, expired, onExpired, onB
     const key = metricDayKey(metric.id, day);
     if (before.has(key)) return;
     const log = live.data?.log;
-    const value = log == null ? null : (dayValues(metric, log, queue.pending).get(day) ?? null);
+    const value = log == null ? null : (metricValues(metric, log, queue.pending).get(day) ?? null);
     before.set(key, { metric, day, value });
   }
 
@@ -216,7 +216,7 @@ export function useSheetData({ store: firstStore, today, expired, onExpired, onB
    * Sets the value of `metric` on `day`. It goes to the sheet at once, or after the write that runs.
    * @param {Metric} metric
    * @param {Day} day
-   * @param {number | null} value 1 or 0 for a yes/no metric. Null clears the day.
+   * @param {number | null} value 1 for `x` of a check metric. Null clears the day.
    */
   function record(metric, day, value) {
     setUndo(null);
@@ -308,8 +308,8 @@ export function useSheetData({ store: firstStore, today, expired, onExpired, onB
 }
 
 /**
- * The message of a write: the metric, the new value and the day. Examples: "Water: 3 glasses on Oct 3.", "Meditate: yes
- * on Oct 3.", "Weight: no value on Oct 3."
+ * The message of a write: the metric, the new value and the day. Examples: "Water: 3 glasses on Oct 3.", "Meditate:
+ * checked on Oct 3.", "Weight: no value on Oct 3."
  * @param {Metric} metric
  * @param {Day} day
  * @param {number | null} value
@@ -318,7 +318,7 @@ export function useSheetData({ store: firstStore, today, expired, onExpired, onB
  */
 function writeText(metric, day, value, today) {
   let text = 'no value';
-  if (value != null && metric instanceof YesNoMetric) text = value === 1 ? 'yes' : 'no';
+  if (value != null && metric instanceof CheckMetric) text = CHECKED;
   else if (value != null && metric instanceof NumberMetric)
     text = withUnit(formatStep(value, metric.step), metric.unit);
   return `${metric.name}: ${text} on ${dayText(day, today)}.`;

@@ -1,7 +1,7 @@
 // The score: the points of each metric on each day, and the score of each day. See docs/data-model.md.
 import { daysBetween, earliestDay } from './Day.js';
-import { withoutFloatNoise } from './LogEntry.js';
-import { NumberMetric, YesNoMetric, metricsOf } from './Metric.js';
+import { applyCountSteps, metricDayKey, parseMetricDay, withoutFloatNoise } from './LogEntry.js';
+import { CheckMetric, NumberMetric, metricsOf } from './Metric.js';
 import { roundHalfAwayFromZero } from './Numbers.js';
 import { cellText, logDate, parseLog } from './Parse.js';
 import { trend } from './Stats.js';
@@ -16,9 +16,9 @@ import { metricValues } from './Summary.js';
 export const SCORE_HEADER = 'Score';
 
 /**
- * True if `metric` counts on each day from its first value: a yes/no or a count metric. A day without a value has the
- * value 0: `no`, or a count of 0. A number metric is a measurement, not a task for each day: it counts only on the days
- * with a value.
+ * True if `metric` counts on each day from the first value of the `Log` tab: a check or a count metric. A day without a
+ * value has the value 0: no `x`, or a count of 0. A number metric is a measurement, not a task for each day: it counts
+ * only on the days with a value.
  * @param {Metric} metric
  * @returns {boolean}
  */
@@ -29,7 +29,7 @@ function countsEachDay(metric) {
 /**
  * The points of `metric` for `value`, from 0 to 1. See docs/data-model.md.
  *
- * - Yes/no: 1 if `value` is the goal: `yes` (1), or `no` (0) for the goal `no`. Else 0.
+ * - Check: 1 for `x` (1) and the goal `yes`, or for no value (0) and the goal `no`. Else 0.
  * - Number and count: the points of the goal. See {@link NumberGoal#points}. For a goal with a trend, `value` is the
  *   trend of the day. Example: `at least 8` and 6 give 0.75.
  * @param {Metric} metric
@@ -37,23 +37,24 @@ function countsEachDay(metric) {
  * @returns {number}
  */
 export function metricPoints(metric, value) {
-  if (metric instanceof YesNoMetric) return (value === 1) === metric.goalIsYes ? 1 : 0;
+  if (metric instanceof CheckMetric) return (value === 1) === metric.goalIsYes ? 1 : 0;
   return metric.goal.points(value);
 }
 
 /**
  * The points of each metric of `metrics` on each day that it counts, from 0 to 1, by metric id. Each metric has a goal,
  * so each metric gives points. The values come from {@link metricValues}, with the count taps in `pending`. A metric
- * without points, for example without values, is not in the result.
+ * without points, for example a number metric without values, is not in the result.
  *
- * - A yes/no or count metric counts on each day from its first value to `today`, and on each later day with a row. A
- *   day without a value, also a day without a row, has the value 0: `no` for yes/no, and 0 for a count. Without
- *   `today`, it counts only on the days with a row, as in the `Score` column.
+ * - A check or count metric counts on each day from the first value of the `Log` tab (see {@link firstValueDay}) to
+ *   `today`, and on each later day with a row. This is also true before the first value of the metric, and for a
+ *   metric without values. A day without a value, also a day without a row, has the value 0: no `x`, or a count of 0.
+ *   Without `today`, it counts only on the days with a row, as in the `Score` column.
  * - A number metric counts only on the days with a value. With a trend goal, its points come from the
  *   {@link trend}.
  *
- * Examples: water `at least 8`, 6 glasses on Oct 1, and today Oct 2 without a value give `water` → (Oct 1 → 0.75,
- * Oct 2 → 0). Coffee `at most 2` gives 1 on a day without a value: 0 coffees.
+ * Examples: a weight on Oct 1, water `at least 8` with 6 glasses on Oct 2, and today Oct 3 without a value give
+ * `water` → (Oct 1 → 0, Oct 2 → 0.75, Oct 3 → 0). Coffee `no` gives 1 on each day without `x`.
  * @param {Metric[]} metrics
  * @param {LogTable} log
  * @param {Day | null} [today] Null by default.
@@ -61,6 +62,7 @@ export function metricPoints(metric, value) {
  * @returns {Map<string, Map<Day, number>>}
  */
 export function pointsByMetric(metrics, log, today = null, pending = new Map()) {
+  const first = firstValueDay(log, pending);
   /** @type {Map<string, Map<Day, number>>} */
   const byMetric = new Map();
   for (const metric of metrics) {
@@ -71,28 +73,49 @@ export function pointsByMetric(metrics, log, today = null, pending = new Map()) 
     for (const [day, value] of usesTrend ? trend(values) : values) points.set(day, metricPoints(metric, value));
     byMetric.set(
       metric.id,
-      countsEachDay(metric) ? withEmptyDays(points, metricPoints(metric, 0), log, today) : points,
+      countsEachDay(metric) ? withEmptyDays(points, metricPoints(metric, 0), log, first, today) : points,
     );
   }
   return new Map([...byMetric].filter(([, points]) => points.size > 0));
 }
 
 /**
- * `points` with `empty` on each day without points, after the first day of `points`: each day with a row of `log`,
- * and each day up to `today`.
+ * The first day of `log` with a value of any metric, with the count taps of `pending`. Null if no day has a value. If a
+ * day has more than one row, its last row counts. Example: a weight on Jul 10 and the first `x` of a check metric on
+ * Sep 11 give Jul 10.
+ * @param {LogTable} log
+ * @param {Map<MetricDay, CountStep[]>} pending
+ * @returns {Day | null}
+ */
+function firstValueDay(log, pending) {
+  /** @type {Map<MetricDay, number | null>} */
+  const values = new Map();
+  for (const entry of log.entries) {
+    if (log.rows.get(entry.date) === entry.row) values.set(metricDayKey(entry.metricId, entry.date), entry.value);
+  }
+  for (const [key, steps] of pending) {
+    const { metricId, day } = parseMetricDay(key);
+    values.set(key, applyCountSteps(log.valueAt(metricId, day), steps));
+  }
+  return earliestDay([...values].flatMap(([key, value]) => (value === null ? [] : [parseMetricDay(key).day])));
+}
+
+/**
+ * `points` with `empty` on each day without points from `first` on: each day with a row of `log`, and each day up to
+ * `today`. Null `first`: no day.
  * @param {Map<Day, number>} points
  * @param {number} empty
  * @param {LogTable} log
+ * @param {Day | null} first
  * @param {Day | null} today
  * @returns {Map<Day, number>}
  */
-function withEmptyDays(points, empty, log, today) {
-  const first = earliestDay(points.keys());
+function withEmptyDays(points, empty, log, first, today) {
   if (first === null) return points;
   const untilToday = today === null ? [] : daysBetween(first, today);
-  const days = [...[...log.rows.keys()].filter((d) => d.isAfter(first)), ...untilToday].filter((d) => !points.has(d));
+  const rows = [...log.rows.keys()].filter((d) => !d.isBefore(first));
   const result = new Map(points);
-  for (const day of days) result.set(day, empty);
+  for (const day of [...rows, ...untilToday]) if (!points.has(day)) result.set(day, empty);
   return result;
 }
 
@@ -201,8 +224,8 @@ export function scoreColumn(header) {
  * Each row has the score of its day: see {@link dayScores}. If a day has more than one row, each of these rows has the
  * score of the day, from its last row. A row without a valid date, or of a day without a score, has no score.
  *
- * A changed value can also change the score of other days. Examples: the later days of a trend, and the empty days
- * after a new first value of a yes/no or count metric.
+ * A changed value can also change the score of other days. Examples: the later days of a trend, and all days after
+ * a new first value of the `Log` tab.
  * @param {Cell[][]} rows
  * @param {Metric[]} metrics
  * @param {number} column

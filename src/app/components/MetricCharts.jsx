@@ -1,5 +1,5 @@
 // The key numbers and the charts of one metric in the time window of the detail screen.
-import { YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric } from '../../model/Metric.js';
 import {
   dayText,
   formatDays,
@@ -19,18 +19,18 @@ import {
   streakLengths,
   streakRanges,
   withoutOpenToday,
-  yesNoStats,
+  checkStats,
 } from '../../model/Stats.js';
 import { Aggregate, zoomBars } from '../../model/Zoom.js';
 import { ChartGrid, KeyNumbers } from './ChartParts.jsx';
-import { BarChart, DonutChart, LineChart, TimeBars } from './Charts.jsx';
+import { BarChart, LineChart, TimeBars } from './Charts.jsx';
 import { Symbol } from './Symbol.jsx';
 import './MetricCharts.css';
 
 /** @import { JSX } from 'preact' */
 /** @import { Day } from '../../model/Day.js' */
 /** @import { Metric, NumberMetric } from '../../model/Metric.js' */
-/** @import { CountStats, DayValue, NumberStats, YesNoStats } from '../../model/Stats.js' */
+/** @import { CountStats, DayValue, NumberStats, CheckStats } from '../../model/Stats.js' */
 /** @import { ZoomBar, ZoomWindow } from '../../model/Zoom.js' */
 /** @import { ChartItem } from './ChartParts.jsx' */
 
@@ -38,8 +38,7 @@ import './MetricCharts.css';
  * The key numbers and the charts of one metric in the time `window` of the detail screen. The score has its own
  * numbers and charts: see `ScoreCharts`.
  *
- * - `values`: the value of each day with a value. For yes/no metrics: 1 for yes and 0 for no, as the rate bars expect.
- * - `states`: the yes/no states of a yes/no metric: true for `yes`, false for `no`. Empty for other metrics.
+ * - `values`: the value of each day with a value. For check metrics: 1 for `x`, as the rate bars expect.
  * - `onBar`: a click on a bar over time calls it with the bar. Example: the calendar shows the month of the bar.
  *
  * Today is not over: without a value on today, the key numbers and the charts do not count today. See
@@ -48,24 +47,23 @@ import './MetricCharts.css';
  * @param {Metric} props.metric
  * @param {ZoomWindow} props.window
  * @param {Map<Day, number>} props.values
- * @param {Map<Day, boolean>} props.states
  * @param {((bar: ZoomBar) => void) | null} [props.onBar] Default: null, no clicks.
  * @returns {JSX.Element}
  */
-export function MetricCharts({ metric, window, values, states, onBar = null }) {
+export function MetricCharts({ metric, window, values, onBar = null }) {
   const days = withoutOpenToday(window.days, values, window.today);
   /** @type {JSX.Element} */
   let content;
   if (values.size === 0) {
     // No value on any day: one card that tells what to do, not many empty charts.
     content = <NoData score={false} />;
-  } else if (metric instanceof YesNoMetric) {
+  } else if (metric instanceof CheckMetric) {
     content = (
-      <YesNoCharts
+      <CheckCharts
         window={window}
         days={days}
         values={values}
-        stats={yesNoStats(states, days, window.to)}
+        stats={checkStats(new Set(values.keys()), days, window.to)}
         onBar={onBar}
       />
     );
@@ -187,19 +185,17 @@ export function timeBarItem(
  * @param {ZoomWindow} props.window
  * @param {Day[]} props.days The days of the window, without today if today has no value.
  * @param {Map<Day, number>} props.values
- * @param {YesNoStats} props.stats
+ * @param {CheckStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
  * @returns {JSX.Element}
  */
-function YesNoCharts({ window, days, values, stats, onBar }) {
+function CheckCharts({ window, days, values, stats, onBar }) {
   return (
     <>
       <KeyNumbers
         items={[
-          ['done days', formatNumber(stats.yes)],
+          ['checked days', formatNumber(stats.checked)],
           ['rate', formatPercent(stats.rate)],
-          ['missed (no)', formatNumber(stats.no)],
-          ['no value', formatNumber(stats.none)],
           [
             window.atEnd ? 'current streak' : `streak on ${dayText(window.to, window.today)}`,
             formatDays(stats.currentStreak),
@@ -210,8 +206,8 @@ function YesNoCharts({ window, days, values, stats, onBar }) {
       <ChartGrid
         items={[
           timeBarItem(
-            'Done rate',
-            `The percentage of done days in each ${unitName(window)}.`,
+            'Check rate',
+            `The percentage of checked days in each ${unitName(window)}.`,
             window,
             values,
             Aggregate.RATE,
@@ -223,7 +219,7 @@ function YesNoCharts({ window, days, values, stats, onBar }) {
             content: () => (
               <LineChart
                 title="Strength (%)"
-                description="It goes up on done days and down on all other days."
+                description="It goes up on checked days and down on all other days."
                 days={days}
                 values={stats.strength.map((s) => s * 100)}
                 dots={false}
@@ -233,28 +229,12 @@ function YesNoCharts({ window, days, values, stats, onBar }) {
             ),
           },
           {
-            key: 'donut',
-            wide: false,
-            content: () => (
-              <DonutChart
-                title="Yes, no and no value"
-                description="The share of days with yes, with no and with no value."
-                center={formatPercent(stats.rate)}
-                parts={[
-                  { label: 'Yes', value: stats.yes, color: 'var(--cell)' },
-                  { label: 'No', value: stats.no, color: 'var(--data-contrast)' },
-                  { label: 'No value', value: stats.none, color: 'var(--cell-value)' },
-                ]}
-              />
-            ),
-          },
-          {
             key: 'weekdays',
             wide: false,
             content: () => (
               <BarChart
                 title="Weekday pattern"
-                description="The percentage of done days on each weekday."
+                description="The percentage of checked days on each weekday."
                 bars={stats.weekdayRates.map((rate, i) => ({
                   label: weekdayNames[i].substring(0, 1),
                   value: rate == null ? null : rate * 100,
@@ -270,7 +250,7 @@ function YesNoCharts({ window, days, values, stats, onBar }) {
             content: () => (
               <BarChart
                 title="Streak lengths"
-                description="The number of runs of done days in a row, for each length in days."
+                description="The number of runs of checked days in a row, for each length in days."
                 bars={streakLengths(stats.streaks).map((count, i) => {
                   const { from, to } = streakRanges[i];
                   const label =

@@ -1,6 +1,6 @@
 // The `Log` tab, its cells and the plans of the changes to it. See docs/data-model.md.
 import { Day } from './Day.js';
-import { YesNoMetric } from './Metric.js';
+import { CHECK_VALUE, CheckMetric } from './Metric.js';
 import { toFixed } from './Numbers.js';
 
 /** @import { Metric, NumberMetric } from './Metric.js' */
@@ -11,7 +11,7 @@ import { toFixed } from './Numbers.js';
  * @property {number} row The 1-based row number in the `Log` tab. Row 1 is the header.
  * @property {Day} date
  * @property {string} metricId
- * @property {number} value The value. For yesno metrics: 1 is `yes`, 0 is `no`.
+ * @property {number} value The value. For check metrics: 1 is `x`.
  */
 
 /** The `Log` tab: one row per day, one column per metric. See docs/data-model.md. */
@@ -102,7 +102,7 @@ export class AppendRow {
   /**
    * @param {Day} date
    * @param {number} column
-   * @param {string | number} value A number, or `yes` or `no`. See {@link cellValue}.
+   * @param {string | number} value A number, or `x`. See {@link cellValue}.
    */
   constructor(date, column, value) {
     this.date = date;
@@ -122,8 +122,7 @@ export class SetCell {
   /**
    * @param {number} row
    * @param {number} column
-   * @param {string | number | null} value Null clears the cell. Else a number, or `yes` or `no`. See
-   *   {@link cellValue}.
+   * @param {string | number | null} value Null clears the cell. Else a number, or `x`. See {@link cellValue}.
    */
   constructor(row, column, value) {
     this.row = row;
@@ -134,35 +133,23 @@ export class SetCell {
 }
 
 /**
- * The `Log` cell for a `value`: `yes` (1) or `no` (0) for yesno metrics, the number for number metrics. Null is an
- * empty cell.
+ * The `Log` cell for a `value`: `x` (1) for check metrics, the number for number metrics. Null is an empty cell. A
+ * check metric has no other value: 0 is also an empty cell.
  * @param {Metric} metric
  * @param {number | null} value
  * @returns {string | number | null}
  */
 export function cellValue(metric, value) {
   if (value == null) return null;
-  if (metric instanceof YesNoMetric) return value === 1 ? 'yes' : 'no';
+  if (metric instanceof CheckMetric) return value === 1 ? CHECK_VALUE : null;
   return value;
 }
 
 /**
- * Returns the change that sets `metric` to `yes` (`done`) or `no` on `date`.
+ * Returns the change that sets the value of `metric` on `date`. For amounts, it is the day total.
  *
  * This function and the other `plan` functions throw a {@link MissingColumnException} if `log` has no column for
  * `metric`.
- * @param {YesNoMetric} metric
- * @param {Day} date
- * @param {LogTable} log
- * @param {boolean} done
- * @returns {LogWrite | null}
- */
-export function planYesNo(metric, date, log, done) {
-  return plan(metric, date, done ? 1 : 0, log);
-}
-
-/**
- * Returns the change that sets the value of `metric` on `date`. For amounts, it is the day total.
  * @param {NumberMetric} metric
  * @param {Day} date
  * @param {number} value
@@ -185,8 +172,8 @@ export function planClear(metric, date, log) {
 }
 
 /**
- * Returns the change that sets the value of `metric` on `date` to `value`, for each kind: 1 is `yes` and 0 is `no` for
- * a yes/no metric. Null clears the day. The app writes each input and its undo with it.
+ * Returns the change that sets the value of `metric` on `date` to `value`, for each kind: 1 is `x` for a check metric.
+ * Null clears the day. The app writes each input and its undo with it.
  * @param {Metric} metric
  * @param {Day} date
  * @param {number | null} value
@@ -243,7 +230,7 @@ export function planCount(metric, date, steps, log) {
 
 /**
  * Returns the change that sets `metric` to `value` on `date`. Null if the cell already has `value`: the app compares
- * the value, not the text, so `yes` and 1 are equal.
+ * the value, not the text, so `x` and 1 are equal.
  * @param {Metric} metric
  * @param {Day} date
  * @param {number | null} value

@@ -1,7 +1,8 @@
 import { isFilled, isFullScore, scoreFill } from '../../model/CellFill.js';
-import { dayText, formatCompact, formatNumber, formatPoints, formatValue } from '../../model/Format.js';
+import { CHECKED, dayText, formatCompact, formatNumber, formatPoints, formatValue } from '../../model/Format.js';
 import { metricDayKey } from '../../model/LogEntry.js';
-import { GoalMark, NumberMetric, YesNoMetric, goalMark } from '../../model/Metric.js';
+import { CheckMetric, GoalMark, NumberMetric, goalMark } from '../../model/Metric.js';
+import { metricPoints } from '../../model/Score.js';
 import { countInputProps } from './CountInputModifier.js';
 import './DayCell.css';
 
@@ -14,11 +15,11 @@ import './DayCell.css';
 /**
  * The day cell of a metric: its fill shows the value of the day, not the points. See "Day cell" in docs/design.md.
  *
- * - A `yes` or a number: the full brand gradient, whatever the goal. See `isFilled`.
- * - A `no` or no value: no fill, a thin border.
+ * - An `x` or a number: the full brand gradient, whatever the goal. See `isFilled`.
+ * - No value: no fill, a thin border.
  * - A day after today: no cell.
  *
- * A number or count cell shows its value. A yes/no cell has no text. The tooltip and the name for screen readers give
+ * A number or count cell shows its value. A check cell has no text. The tooltip and the name for screen readers give
  * the metric, the day, the value and the points. With `countInput`, the cell is a count cell: it is not disabled during
  * a write, because taps queue and show at once. The cell of the open editor has a ring around it. With `showsDay`, the
  * day number is above the value, for a month calendar.
@@ -26,7 +27,7 @@ import './DayCell.css';
  * @param {Metric} props.metric
  * @param {Day} props.day
  * @param {Day} props.today
- * @param {number | null} props.value For a yes/no metric: 1 for `yes` and 0 for `no`. Null: no value.
+ * @param {number | null} props.value For a check metric: 1 for `x`. Null: no value.
  * @param {number | null} props.points The points of the day, from 0 to 1. Null: the points of `value`.
  * @param {boolean} props.selected
  * @param {boolean} props.enabled
@@ -50,9 +51,9 @@ export function DayCell({
   showsDay = false,
 }) {
   if (day.isAfter(today)) return <span class="day-cell day-cell-after" aria-hidden="true" />;
-  const shown = value == null ? null : (points ?? pointsOfValue(metric, value));
+  const shown = value == null ? null : (points ?? metricPoints(metric, value));
   const description = `${metric.name}, ${dayText(day, today)}: ${valueText(metric, value, shown)}${hint(metric)}`;
-  const filled = isFilled(metric, value);
+  const filled = isFilled(value);
   const classes = [
     'day-cell',
     ...(filled ? ['day-cell-value', 'day-cell-full'] : ['day-cell-none']),
@@ -126,20 +127,8 @@ function scoreClasses(score) {
 }
 
 /**
- * The points of `value` without the score: 1 if the value reaches the goal, else the part of the way to the target.
- * A value over a limit gives 0.
- * @param {Metric} metric
- * @param {number} value
- * @returns {number}
- */
-function pointsOfValue(metric, value) {
-  if (metric instanceof YesNoMetric) return (value === 1) === metric.goalIsYes ? 1 : 0;
-  return metric.goal.points(value);
-}
-
-/**
  * The value and the points in the cell description. Examples: "5 glasses, 0.6 points", "3 cups, over the limit",
- * "no value".
+ * "checked, 1 point", "no value".
  * @param {Metric} metric
  * @param {number | null} value
  * @param {number | null} points
@@ -147,8 +136,7 @@ function pointsOfValue(metric, value) {
  */
 function valueText(metric, value, points) {
   if (value == null || points == null) return 'no value';
-  const text =
-    metric instanceof YesNoMetric ? (value === 1 ? 'yes' : 'no') : formatValue(value, metric.step, metric.unit);
+  const text = metric instanceof CheckMetric ? CHECKED : formatValue(value, metric.step, metric.unit);
   return goalMark(metric, value) === GoalMark.OVER_LIMIT
     ? `${text}, over the limit`
     : `${text}, ${formatPoints(points)}`;

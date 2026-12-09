@@ -11,15 +11,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// 2026-09-28 is a Monday. 3 weeks of yes, no and no value.
+// 2026-09-28 is a Monday. 3 weeks of a check metric with x on 2 days. The x of Sep 28 gives 1 point, and the x of
+// Oct 3 gives 0 points.
 const first = Day.of(2026, 9, 28);
 const last = first.addDays(20);
 const values = new Map([
   [first, 1],
-  [first.addDays(1), 0],
   [first.addDays(5), 1],
 ]);
-const bars = dayBars(StripKind.YES_NO, values, new Map(), first, last);
+const points = new Map([
+  [first, 1],
+  [first.addDays(5), 0],
+]);
+const bars = dayBars(StripKind.CHECK, values, points, first, last);
 
 /**
  * The tooltips of the bars.
@@ -36,15 +40,15 @@ describe('DayStrip', () => {
       <DayStrip
         bars={bars}
         label="All data"
-        valueText={(b) => (b.points === 1 ? 'yes' : 'no')}
+        valueText={(b) => `checked, ${b.points}`}
         from={first}
         to={first.addDays(6)}
       />,
     );
     const rects = /** @type {SVGRectElement[]} */ ([...container.querySelectorAll('rect')]);
     expect(rects).toHaveLength(21);
-    expect(tooltips(container).slice(0, 3)).toEqual(['Sep 28: yes', 'Sep 29: no', 'Sep 30: no value']);
-    // Saturday Oct 3 with a yes: half the opacity. A day after the box: dim.
+    expect(tooltips(container).slice(0, 2)).toEqual(['Sep 28: checked, 1', 'Sep 29: no value']);
+    // Saturday Oct 3 with x: half the opacity. A day after the box: dim.
     expect(rects[5].style.opacity).toBe('0.5');
     expect(rects[0].style.opacity).toBe('1');
     expect(screen.getByRole('img', { name: 'All data' })).toBeTruthy();
@@ -54,11 +58,11 @@ describe('DayStrip', () => {
   });
 
   test('each bar of a metric has the data color, and a score strip colors its bars by their points', () => {
-    const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'yes'} />);
+    const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'checked'} />);
     const fills = () =>
       [...container.querySelectorAll('rect.day-strip-bar')].map((r) => /** @type {SVGRectElement} */ (r).style.fill);
-    // Sep 28 yes and Sep 29 no: the same color, only the heights differ.
-    expect(fills().slice(0, 2)).toEqual(['var(--cell)', 'var(--cell)']);
+    // Sep 28 with 1 point and Oct 3 with 0 points: the same color.
+    expect(fills()).toEqual(['var(--cell)', 'var(--cell)']);
     cleanup();
     const scores = dayBars(StripKind.SCORE, new Map([[first, 40]]), new Map(), first, first);
     const score = render(<DayStrip bars={scores} label="Score" valueText={() => ''} pointColors />);
@@ -69,9 +73,10 @@ describe('DayStrip', () => {
 
   test('a narrow strip shows one bar for each week', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 20, 40));
-    const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'yes'} />);
+    const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => '0.5 points on average'} />);
     expect(container.querySelectorAll('rect')).toHaveLength(3);
-    expect(tooltips(container)[0]).toBe('Week of Sep 28: yes');
+    expect(tooltips(container)[0]).toBe('Week of Sep 28: 0.5 points on average');
+    // The second week has no x: no value.
   });
 
   test('a tap calls onPoint with the day under the pointer', () => {

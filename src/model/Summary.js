@@ -1,6 +1,6 @@
 // The day values of a metric, for the table, the tiles, the charts and the score.
 import { applyCountSteps, parseMetricDay } from './LogEntry.js';
-import { NumberMetric, YesNoMetric } from './Metric.js';
+import { NumberMetric } from './Metric.js';
 
 /** @import { Day } from './Day.js' */
 /** @import { CountStep, LogTable, MetricDay } from './LogEntry.js' */
@@ -8,8 +8,8 @@ import { NumberMetric, YesNoMetric } from './Metric.js';
 
 /**
  * The value of `metric` on each day of `log` with a value, with the count taps in `pending` that are not written yet.
- * If a day has more than one row, the value of its last row, as in {@link LogTable#valueAt}. For a yes/no metric: 1
- * for `yes` and 0 for `no`.
+ * If a day has more than one row, the value of its last row, as in {@link LogTable#valueAt}. For a check metric: 1 for
+ * `x`.
  *
  * The table, the tiles, the charts and the score all use these values, so they show the same day values.
  * @param {Metric} metric
@@ -33,20 +33,6 @@ export function metricValues(metric, log, pending = new Map()) {
     }
   }
   return values;
-}
-
-/**
- * The {@link metricValues} of `metric` that the table and the tiles show. A yes/no metric has only its `yes` days,
- * with 1: a `no` day shows as not done, like a day without a value.
- * @param {Metric} metric
- * @param {LogTable} log
- * @param {Map<MetricDay, CountStep[]>} [pending] Empty by default.
- * @returns {Map<Day, number>}
- */
-export function dayValues(metric, log, pending = new Map()) {
-  const values = metricValues(metric, log, pending);
-  if (!(metric instanceof YesNoMetric)) return values;
-  return new Map([...values].filter(([, value]) => value === 1));
 }
 
 /**

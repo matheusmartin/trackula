@@ -108,7 +108,7 @@ describe('MetricDetail', () => {
     await showPage();
     await openDetail('Meditate');
     expect(detail).toBe(true);
-    expect(screen.getByText('Done rate')).toBeTruthy();
+    expect(screen.getByText('Check rate')).toBeTruthy();
     expect(screen.getByText('Strength (%)')).toBeTruthy();
     expect(screen.getByText('Weekday pattern')).toBeTruthy();
 

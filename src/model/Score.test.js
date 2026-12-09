@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
 import { metricDayKey, withoutFloatNoise } from './LogEntry.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import { metricsHeader, parseLog, parseMetrics } from './Parse.js';
 import {
   SCORE_HEADER,
@@ -46,7 +46,7 @@ describe('Score', () => {
     isCount: true,
     goal: new NumberGoal({ target: 8 }),
   });
-  const smoke = new YesNoMetric({ id: 'smoke', name: 'Smoke', icon: 'smoking_rooms', goalIsYes: false });
+  const smoke = new CheckMetric({ id: 'smoke', name: 'Smoke', icon: 'smoking_rooms', goalIsYes: false });
   const meditateNo = meditate.copy({ goalIsYes: false });
   const d28 = Day.of(2026, 9, 28);
   const d29 = Day.of(2026, 9, 29);
@@ -54,7 +54,7 @@ describe('Score', () => {
   const oct1 = Day.of(2026, 10, 1);
   const oct2 = Day.of(2026, 10, 2);
 
-  test('metricPoints of a yes/no metric gives 1 if the value is the goal', () => {
+  test('metricPoints of a check metric gives 1 for x and the goal yes, or for no value and the goal no', () => {
     expect(metricPoints(meditate, 1)).toBe(1);
     expect(metricPoints(meditate, 0)).toBe(0);
     expect(metricPoints(smoke, 0)).toBe(1);
@@ -66,18 +66,18 @@ describe('Score', () => {
     expect([82.1, 79.5].map((v) => withoutFloatNoise(metricPoints(weight, v)))).toEqual([0.3, 1]);
   });
 
-  /** Sep 29: weight 82.1, water 6, meditate yes, smoke no. Sep 30: weight 81, meditate no. */
+  /** Sep 29: weight 82.1, water 6, meditate x. Sep 30: weight 81. Smoke has no values. */
   const dayMetrics = [weight, water, meditate, smoke];
   const dayLog = parseLog(
     rows(
       ['date', 'weight', 'water', 'meditate', 'smoke'],
-      ['2026-09-29', 82.1, 6, 'yes', 'no'],
-      ['2026-09-30', 81, '', 'no'],
+      ['2026-09-29', 82.1, 6, 'x', ''],
+      ['2026-09-30', 81, '', ''],
     ),
     byId(...dayMetrics),
   ).table;
 
-  test('pointsByMetric gives the points of the yes/no and count metrics from their first value to today', () => {
+  test('pointsByMetric gives the points of the check and count metrics from the first value to today', () => {
     const points = pointsByMetric(dayMetrics, dayLog, oct2);
     expect(points.get('water')).toEqual(
       new Map([
@@ -95,7 +95,7 @@ describe('Score', () => {
         [oct2, 0],
       ]),
     );
-    // Without today, only the days with a row. Smoke has the goal no: the day without a value is a no day.
+    // Without today, only the days with a row. Smoke has the goal no and no values: each day without x gives 1.
     expect(pointsByMetric(dayMetrics, dayLog).get('smoke')).toEqual(
       new Map([
         [d29, 1],
@@ -104,7 +104,38 @@ describe('Score', () => {
     );
   });
 
-  test('a day without a value has the value 0: no for yes/no, and 0 for a count', () => {
+  test('a check or count metric counts from the first value of the log, also before its own first value', () => {
+    const log = parseLog(
+      rows(['date', 'weight', 'meditate'], ['2026-09-28', 82], ['2026-09-30', '', 'x']),
+      byId(weight, meditate, water, smoke),
+    ).table;
+    const points = pointsByMetric([weight, meditate, water, smoke], log, d30);
+    expect(points.get('meditate')).toEqual(
+      new Map([
+        [d28, 0],
+        [d29, 0],
+        [d30, 1],
+      ]),
+    );
+    expect(points.get('water')).toEqual(
+      new Map([
+        [d28, 0],
+        [d29, 0],
+        [d30, 0],
+      ]),
+    );
+    expect(points.get('smoke')).toEqual(
+      new Map([
+        [d28, 1],
+        [d29, 1],
+        [d30, 1],
+      ]),
+    );
+    // The first value of the log, not of the metrics: the same days for one metric alone.
+    expect(pointsByMetric([meditate], log, d30)).toEqual(new Map([['meditate', points.get('meditate')]]));
+  });
+
+  test('a day without a value has the value 0: no x for a check metric, and 0 for a count', () => {
     const coffee = new NumberMetric({
       id: 'coffee',
       name: 'Coffee',
@@ -113,7 +144,7 @@ describe('Score', () => {
       goal: new NumberGoal({ target: 2, isMaximum: true }),
     });
     const log = parseLog(
-      rows(['date', 'coffee', 'smoke'], ['2026-09-28', 1, 'no'], ['2026-09-29'], ['2026-09-30', 3, 'yes']),
+      rows(['date', 'coffee', 'smoke'], ['2026-09-28', 1, ''], ['2026-09-29'], ['2026-09-30', 3, 'x']),
       byId(coffee, smoke),
     ).table;
     // 0 coffees on Sep 29 reach the goal at most 2. 3 coffees do not.
@@ -136,7 +167,7 @@ describe('Score', () => {
   });
 
   test('a row after today counts, but the days before it do not', () => {
-    const log = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'yes'], ['2026-10-10']), byId(meditate)).table;
+    const log = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'x'], ['2026-10-10']), byId(meditate)).table;
     expect(pointsByMetric([meditate], log, oct1).get('meditate')).toEqual(
       new Map([
         [d29, 1],
@@ -147,9 +178,11 @@ describe('Score', () => {
     );
   });
 
-  test('pointsByMetric leaves out a metric with a goal but without values', () => {
-    const log = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'yes']), byId(meditate, water)).table;
-    expect([...pointsByMetric([water, meditate], log, oct1).keys()]).toEqual(['meditate']);
+  test('pointsByMetric leaves out a number metric without values, and a log without values gives no points', () => {
+    const log = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'x']), byId(meditate, water, weight)).table;
+    expect([...pointsByMetric([weight, water, meditate], log, oct1).keys()]).toEqual(['water', 'meditate']);
+    const empty = parseLog(rows(['date', 'meditate'], ['2026-09-29']), byId(meditate, water)).table;
+    expect(pointsByMetric([water, meditate], empty, oct1)).toEqual(new Map());
   });
 
   test('pointsByMetric counts a number metric only on the days with a value', () => {
@@ -205,8 +238,7 @@ describe('Score', () => {
         [d30, 0],
       ]),
     );
-    // Weight 0.3, water 0.75, meditate 1 and smoke 1. Then weight 0.67, smoke 1 (no value is no) and 0 for the
-    // others.
+    // Weight 0.3, water 0.75, meditate 1 and smoke 1. Then weight 0.67, smoke 1 (no x) and 0 for the others.
     expect(dayScores(pointsByMetric(dayMetrics, dayLog))).toEqual(
       new Map([
         [d29, 76.3],
@@ -216,7 +248,7 @@ describe('Score', () => {
   });
 
   test('a day without a row has the score 0 after the first value', () => {
-    const log = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'yes']), byId(meditate)).table;
+    const log = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'x']), byId(meditate)).table;
     const scores = dayScores(pointsByMetric([meditate], log, oct1));
     expect(scores).toEqual(
       new Map([
@@ -242,7 +274,7 @@ describe('Score', () => {
     );
   });
 
-  test('dayScores ignores taps on a yes/no metric and removes a day that the taps empty', () => {
+  test('dayScores ignores taps on a check metric and removes a day that the taps empty', () => {
     const pending = new Map([
       [metricDayKey('meditate', d30), [{ delta: 1 }]],
       [metricDayKey('water', d29), [{ delta: -3 }]],
@@ -262,10 +294,10 @@ describe('Score', () => {
 
   test('a day with more than one row counts only the last row', () => {
     const duplicate = parseLog(
-      rows(['date', 'weight', 'meditate'], ['2026-09-29', 79, 'yes'], ['2026-09-29', '', 'yes']),
-      byId(...dayMetrics),
+      rows(['date', 'weight', 'meditate'], ['2026-09-29', 79, 'x'], ['2026-09-29', '', 'x']),
+      byId(weight, meditate),
     ).table;
-    expect(dayScores(pointsByMetric(dayMetrics, duplicate))).toEqual(new Map([[d29, 100]]));
+    expect(dayScores(pointsByMetric([weight, meditate], duplicate))).toEqual(new Map([[d29, 100]]));
   });
 
   const grouped = [
@@ -319,13 +351,13 @@ describe('Score', () => {
       rows(
         ['date', 'water', 'meditate', 'Score'],
         ['2026-09-26', '', '', ''],
-        ['2026-09-27', 4, 'yes', 75],
-        ['2026-09-28', 8, 'yes', 3],
-        ['2026-09-29', 2, 'no'],
+        ['2026-09-27', 4, 'x', 75],
+        ['2026-09-28', 8, 'x', 3],
+        ['2026-09-29', 2, ''],
         ['2026-09-30', '', '', 5],
-        ['2026-10-01', '', 'no', ''],
+        ['2026-10-01', '', '', ''],
         ['2026-10-02', 4, '', 'x'],
-        ['bad date', 1, 'yes', 2],
+        ['bad date', 1, 'x', 2],
         ['2026-10-03'],
       ),
       [water, meditate],
@@ -346,10 +378,10 @@ describe('Score', () => {
   test('a past value or a goal change in the sheet makes the score stale', () => {
     const metrics = [water, meditate];
     const header = ['date', 'water', 'meditate', 'Score'];
-    const sheet = rows(header, ['2026-09-29', 4, 'yes', 75]);
+    const sheet = rows(header, ['2026-09-29', 4, 'x', 75]);
     expect(staleScoreCells(sheet, metrics, 3)).toEqual([]);
 
-    const edited = rows(header, ['2026-09-29', 8, 'yes', 75]);
+    const edited = rows(header, ['2026-09-29', 8, 'x', 75]);
     expect(staleScoreCells(edited, metrics, 3)).toEqual([{ row: 2, score: 100 }]);
 
     expect(staleScoreCells(sheet, [water, meditateNo], 3)).toEqual([{ row: 2, score: 25 }]);
@@ -378,11 +410,7 @@ describe('Score', () => {
 
   test('staleScoreCells replaces a score stored as text with the number', () => {
     expect(
-      staleScoreCells(
-        rows(['date', 'water', 'Score'], ['2026-09-29', 4, '50'], ['2026-09-30', '', ' ']),
-        [water, meditate],
-        2,
-      ),
+      staleScoreCells(rows(['date', 'water', 'Score'], ['2026-09-29', 4, '50'], ['2026-09-30', '', ' ']), [water], 2),
     ).toEqual([
       { row: 2, score: 50 },
       { row: 3, score: 0 },

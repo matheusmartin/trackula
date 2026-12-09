@@ -1,10 +1,6 @@
 // The numbers and charts of a metric in a period, for the detail screen.
 import { Day, daysBetween, earliestDay } from './Day.js';
 import { roundHalfAwayFromZero } from './Numbers.js';
-import { metricValues } from './Summary.js';
-
-/** @import { LogTable } from './LogEntry.js' */
-/** @import { YesNoMetric } from './Metric.js' */
 
 /**
  * A value on a day, for example the best day of a count.
@@ -14,63 +10,44 @@ import { metricValues } from './Summary.js';
  */
 
 /**
- * The yes/no states of `metric` in `log`: true for `yes`, false for `no`. Days without entry are left out. See
- * {@link metricValues}.
- * @param {YesNoMetric} metric
- * @param {LogTable} log
- * @returns {Map<Day, boolean>}
- */
-export function yesNoStates(metric, log) {
-  return new Map([...metricValues(metric, log)].map(([day, value]) => [day, value === 1]));
-}
-
-/**
- * The fields of a {@link YesNoStats}.
- * @typedef {object} YesNoStatsFields
+ * The fields of a {@link CheckStats}.
+ * @typedef {object} CheckStatsFields
  * @property {number} days
- * @property {number} yes
- * @property {number} no
+ * @property {number} checked
  * @property {number} currentStreak
  * @property {number[]} streaks
  * @property {(number | null)[]} weekdayRates
  * @property {number[]} strength
  */
 
-/** The numbers and charts of a yes/no metric in a period. */
-export class YesNoStats {
-  /** @param {YesNoStatsFields} fields */
-  constructor({ days, yes, no, currentStreak, streaks, weekdayRates, strength }) {
+/** The numbers and charts of a check metric in a period. */
+export class CheckStats {
+  /** @param {CheckStatsFields} fields */
+  constructor({ days, checked, currentStreak, streaks, weekdayRates, strength }) {
     /** The number of days in the period. */
     this.days = days;
-    /** The number of `yes` days in the period. */
-    this.yes = yes;
-    /** Missed days: `no`. */
-    this.no = no;
-    /** Consecutive `yes` days up to today. If today has no `yes` yet, up to yesterday. */
+    /** The number of days with `x` in the period. */
+    this.checked = checked;
+    /** Consecutive days with `x` up to today. If today has no `x` yet, up to yesterday. */
     this.currentStreak = currentStreak;
-    /** The lengths of the runs of `yes` days in the period, oldest first. */
+    /** The lengths of the runs of days with `x` in the period, oldest first. */
     this.streaks = streaks;
-    /** The share of `yes` days for each weekday, Monday first. Null if the period has no such weekday. */
+    /** The share of days with `x` for each weekday, Monday first. Null if the period has no such weekday. */
     this.weekdayRates = weekdayRates;
     /**
-     * The habit strength of each day of the period, from 0 to 1: a `yes` day is 1, all other days from the first entry
+     * The habit strength of each day of the period, from 0 to 1: a day with `x` is 1, all other days from the first `x`
      * are 0. See {@link strength}.
      */
     this.strength = strength;
     Object.freeze(this);
   }
 
-  /** @returns {number} Days without entry. */
-  get none() {
-    return this.days - this.yes - this.no;
-  }
-
-  /** @returns {number} The share of `yes` days in the period, from 0 to 1. */
+  /** @returns {number} The share of days with `x` in the period, from 0 to 1. */
   get rate() {
-    return this.days === 0 ? 0 : this.yes / this.days;
+    return this.days === 0 ? 0 : this.checked / this.days;
   }
 
-  /** @returns {number} The longest run of `yes` days in the period. */
+  /** @returns {number} The longest run of days with `x` in the period. */
   get longestStreak() {
     return this.streaks.reduce((longest, streak) => Math.max(longest, streak), 0);
   }
@@ -84,7 +61,7 @@ export const STRENGTH_WEIGHT = 0.05;
 
 /**
  * `days` without today if `values` has no value on today. Today is not over: a day without a value yet is not a missed
- * day. Example: before the first value of the day, the done rate of a yes/no metric does not go down.
+ * day. Example: before the first value of the day, the rate of a check metric does not go down.
  * @template T
  * @param {Day[]} days The days of a period, oldest first.
  * @param {Map<Day, T>} values
@@ -96,35 +73,35 @@ export function withoutOpenToday(days, values, today) {
 }
 
 /**
- * The yes/no numbers of `states` for the period `days`. `today` is the last day of the period.
- * @param {Map<Day, boolean>} states
+ * The numbers of a check metric with `x` on the days of `checked`, for the period `days`. `today` is the last day of
+ * the period.
+ * @param {Set<Day>} checked
  * @param {Day[]} days
  * @param {Day} today
- * @returns {YesNoStats}
+ * @returns {CheckStats}
  */
-export function yesNoStats(states, days, today) {
-  return new YesNoStats({
+export function checkStats(checked, days, today) {
+  return new CheckStats({
     days: days.length,
-    yes: days.filter((d) => states.get(d) === true).length,
-    no: days.filter((d) => states.get(d) === false).length,
-    currentStreak: currentStreak(states, today),
-    streaks: streaks(states, days),
-    weekdayRates: [1, 2, 3, 4, 5, 6, 7].map((weekday) => weekdayRate(states, days, weekday)),
-    strength: strength(yesDays(states, days.at(-1) ?? null), days),
+    checked: days.filter((d) => checked.has(d)).length,
+    currentStreak: currentStreak(checked, today),
+    streaks: streaks(checked, days),
+    weekdayRates: [1, 2, 3, 4, 5, 6, 7].map((weekday) => weekdayRate(checked, days, weekday)),
+    strength: strength(checkedDays(checked, days.at(-1) ?? null), days),
   });
 }
 
 /**
- * The lengths of the runs of `yes` days in `days`, oldest first.
- * @param {Map<Day, boolean>} states
+ * The lengths of the runs of days of `checked` in `days`, oldest first.
+ * @param {Set<Day>} checked
  * @param {Day[]} days
  * @returns {number[]}
  */
-function streaks(states, days) {
+function streaks(checked, days) {
   const result = [];
   let run = 0;
   for (const d of days) {
-    if (states.get(d) === true) {
+    if (checked.has(d)) {
       run++;
     } else if (run > 0) {
       result.push(run);
@@ -136,15 +113,15 @@ function streaks(states, days) {
 }
 
 /**
- * Consecutive `yes` days up to `today`. If `today` has no `yes` yet, up to the day before.
- * @param {Map<Day, boolean>} states
+ * Consecutive days of `checked` up to `today`. If `today` has no `x` yet, up to the day before.
+ * @param {Set<Day>} checked
  * @param {Day} today
  * @returns {number}
  */
-function currentStreak(states, today) {
+function currentStreak(checked, today) {
   let streak = 0;
-  let d = states.get(today) === true ? today : today.addDays(-1);
-  while (states.get(d) === true) {
+  let d = checked.has(today) ? today : today.addDays(-1);
+  while (checked.has(d)) {
     streak++;
     d = d.addDays(-1);
   }
@@ -152,28 +129,28 @@ function currentStreak(states, today) {
 }
 
 /**
- * The share of `yes` days among the days of `days` on `weekday`. Null if `days` has no such weekday.
- * @param {Map<Day, boolean>} states
+ * The share of the days of `checked` among the days of `days` on `weekday`. Null if `days` has no such weekday.
+ * @param {Set<Day>} checked
  * @param {Day[]} days
  * @param {number} weekday
  * @returns {number | null}
  */
-function weekdayRate(states, days, weekday) {
+function weekdayRate(checked, days, weekday) {
   const onWeekday = days.filter((d) => d.weekday === weekday);
   if (onWeekday.length === 0) return null;
-  return onWeekday.filter((d) => states.get(d) === true).length / onWeekday.length;
+  return onWeekday.filter((d) => checked.has(d)).length / onWeekday.length;
 }
 
 /**
- * 1 for each `yes` day of `states` and 0 for each other day, from the first entry to `last`.
- * @param {Map<Day, boolean>} states
+ * 1 for each day of `checked` and 0 for each other day, from the first day of `checked` to `last`.
+ * @param {Set<Day>} checked
  * @param {Day | null} last
  * @returns {Map<Day, number>}
  */
-function yesDays(states, last) {
-  const first = earliestDay(states.keys());
+function checkedDays(checked, last) {
+  const first = earliestDay(checked);
   if (first === null || last === null) return new Map();
-  return new Map(daysBetween(first, last).map((d) => [d, states.get(d) === true ? 1 : 0]));
+  return new Map(daysBetween(first, last).map((d) => [d, checked.has(d) ? 1 : 0]));
 }
 
 /**

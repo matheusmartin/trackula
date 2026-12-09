@@ -20,7 +20,7 @@ Each color has one role, the same on all screens. The table gives the light and 
 | Data | `--cell-image`, `--cell`, `--on-cell` | `#c3540a` → `#b5470a`, `#bd4e0a`, white | the same gradient, `#ec7a3b` | The day cells (`--cell-image`), the bars, lines and dots of the charts (`--cell`), the fill of a Today tile, the score, a change for the better. | Text. |
 | Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: the start of the color scale of the score bars in the day strip. | The main data. |
 | Score ground | `--cell-value` | `#e2e6eb` | `#323c49` | A score cell: the color of 0%, below the gradient of a higher score. | The day cells of a metric. |
-| Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, the `no` days of a yes/no metric, a bar below 0. | The main data. |
+| Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, a bar below 0. | The main data. |
 | Warning | `--warning`, `--warning-container` | `#b45309`, `#fde7cf` | `#f0a35a`, `#4d2c0a` | Sheet warnings, the warning sign of a tile over a limit. | Day cells, charts. |
 | Error | `--error`, `--error-container` | `#ba1a1a`, `#ffdad6` | `#ffb4ab`, `#93000a` | A failed write or load, an invalid field. | Data. |
 | Neutral | `--surface…`, `--on-surface…`, `--outline…` | slate grey | slate blue | Pages, cards, text, borders. | — |
@@ -37,6 +37,9 @@ Rules:
   full, a `no` or no value has only a border. With the points, a day over a limit was grey. Example: Coffee `yes` with
   the goal `no` looked like a day without a value. Option "Before" of the day cell canvas
   (https://claude.ai/artifact/57TE8HCghpyWJZMsEim2WE). The score bars and the score cells still show the points.
+- **Decision (owner, 2026-12-09):** the yes/no kind is now `check`, and it stores only `x`. The words `yes` and `no`
+  of the decisions above are now `x` and no value. A check metric has no `no` days, so the detail screen has no chart
+  of yes, no and no value, and the wine color has no `no` days to show.
 - **Decision (owner, 2026-11-28):** the goal of a metric shows only in the metric form. The Days table, the
   calendars, the title of the detail screen, the metric list and the Today tiles do not show it. The marks of a Today
   tile (a check mark, a warning sign) stay.
@@ -67,15 +70,14 @@ are to the goals.
 | State | Look | Example |
 |---|---|---|
 | No value | No fill. A 1 px border in `--outline`. | You did not record Water on that day. |
-| No | The same as no value. | Vitamins `no`. |
-| Yes | `--cell-image` fill. | Meditate `yes`. Coffee `yes` with the goal `no`. |
+| Checked | `--cell-image` fill. No text. | Meditate `x`. Coffee `x` with the goal `no`. |
 | A number | `--cell-image` fill. The value in `--on-cell`. | Water 5 for `at least 8`. Weight 84.1. |
 | After today | No cell. | — |
 
-- A cell shows the value of a number or count metric, and no text for a yes/no metric.
-- A `no` and no value look the same. The tooltip tells them apart.
+- A cell shows the value of a number or count metric, and no text for a check metric. A check metric has no `no`: a
+  day without `x` is a day without a value.
 - The current day looks like the other days (see "Color roles").
-- A yes/no or count tile of the Today screen has the same fill: full for a `yes` or a count, else a thin outline. Its
+- A check or count tile of the Today screen has the same fill: full for an `x` or a count, else a thin outline. Its
   mark shows the goal: a check mark for a target reached, a warning sign over a limit.
 - Size: in the Days table 28 to 36 px, as large as the width allows, and at most 32 px on a phone, so that the metric
   names fit on one line (decision of the owner, 2026-11-29: on a Pixel 8a, 36 px cells broke 3 of their names into
@@ -153,15 +155,15 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
   one bar for each day of all data, a lighter bar on a Saturday or a Sunday, a box on the period. A strip too narrow
   for days (less than 1.5 px a day) shows weeks. When the page scrolls past the panel, a thin row with the span, the
   dates and the bars of the period stays below the app bar. A tap on it opens the panel.
-- The day bars of a metric: a yes is a full bar, a no a short bar; a count and a number have the height of their
-  value, scaled to the data of the metric (from 0 to the highest count, or from a little below the lowest number to
-  the highest). Each bar has the data color: the color does not show the goal. No value: a thin line. The day bars of
+- The day bars of a metric: an `x` is a full bar, and a day without `x` has no bar; a count and a number have the
+  height of their value, scaled to the data of the metric (from 0 to the highest count, or from a little below the
+  lowest number to the highest). A week bar of a check metric has the share of its days with `x` as its height. Each bar has the data color: the color does not show the goal. No value: a thin line. The day bars of
   the score have the height of the score, and their color goes from the soft data color (0%) to the data color
   (100%).
 
 | Screen | Narrow | Wide |
 |---|---|---|
-| Today | Number tiles in 1 column. Yes/no and count tiles in 2 columns. The tiles keep the order of the metrics: each run of the same kind is one grid. | Number tiles in 2 columns. Yes/no and count tiles in 4 to 6 columns (`--tile-min-width` 160 px). A ruler is not wider than its tile. |
+| Today | Number tiles in 1 column. Check and count tiles in 2 columns. The tiles keep the order of the metrics: each run of the same kind is one grid. | Number tiles in 2 columns. Check and count tiles in 4 to 6 columns (`--tile-min-width` 160 px). A ruler is not wider than its tile. |
 | Days, table | One card. Its first row has the score bars, each bar in the column of its day, so that a bar is exactly above the cells of its day. Then the day headers and one row for each metric. 5 days. | The same card, with as many days as the width holds, up to 14. |
 | Days, calendars | The score bars first, in one card, as in the table. Then 1 calendar card for each metric. | The same, with the card grid: 2 or 3 calendars in each row, all of the same size. |
 | Score, metric detail | The period panel (chips, then the dates, then the strip), the key numbers in 2 columns, then the cards in 1 column. | The period panel (chips and dates in one row), the key numbers in one row, then the card grid. The last small card of a row that is not full fills the row. |

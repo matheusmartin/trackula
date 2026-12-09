@@ -65,7 +65,7 @@
   outline-offset: 1px;
 }
 
-/* During a write, a yes/no cell does nothing, and it looks the same. */
+/* During a write, a check cell does nothing, and it looks the same. */
 .day-cell:disabled {
   opacity: 1;
   cursor: default;

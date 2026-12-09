@@ -108,8 +108,8 @@ export function tableLayout(width, days) {
  * @param {Day[]} props.days The days of the table or of the calendars, oldest first.
  * @param {Layout} props.layout
  * @param {boolean} props.busy
- * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of a day: 1 or 0 for
- *   a yes/no metric. Null clears the day. See `planValue`.
+ * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of a day: 1 for `x`
+ *   of a check metric. Null clears the day. See `planValue`.
  * @param {Map<MetricDay, CountStep[]>} props.pending Count taps that are not written yet. The table shows them at once.
  * @param {(metric: NumberMetric, day: Day, step: CountStep) => void} props.onCount
  * @param {((metric: Metric) => void) | null} [props.onOpen] Opens the detail screen of a metric. Null: the metric names
@@ -377,8 +377,8 @@ function DayHeader({ day }) {
 
 /** The colors of the day cells of a metric: the fill shows the value. See `isFilled`. */
 export const VALUE_LEGEND = /** @type {LegendEntry[]} */ ([
-  { label: 'No value, or no', fill: null },
-  { label: 'Yes, or a number', fill: 1 },
+  { label: 'No value', fill: null },
+  { label: 'x, or a number', fill: 1 },
 ]);
 
 /** The colors of the score cells: the fill shows the score. See `scoreFill`. */

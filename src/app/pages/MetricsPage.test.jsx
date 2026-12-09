@@ -200,7 +200,7 @@ describe('MetricsPage', () => {
     await showPage();
     fireEvent.click(screen.getByText('Water'));
     expect(screen.getByRole('heading', { name: 'Edit metric' })).toBeTruthy();
-    expect(button('Yes/no').disabled).toBe(true);
+    expect(button('Check').disabled).toBe(true);
 
     type('Name', 'Drinks');
     click('Save');
@@ -338,7 +338,7 @@ describe('MetricsPage', () => {
         new Map([
           [0, 'stretch'],
           [1, 'Stretch'],
-          [2, 'yesno'],
+          [2, 'check'],
         ]),
       ),
     });

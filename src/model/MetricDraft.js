@@ -1,6 +1,6 @@
 // The values of the metrics form, their checks, and the summaries of the metrics list.
 import { formatNumber, formatTrimmed, withUnit } from './Format.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import { goalText } from './MetricCells.js';
 import { InvalidMetricRow } from './MetricsTable.js';
 import { parseDecimal } from './NumberInput.js';
@@ -14,7 +14,7 @@ import { InvalidMetricException, cellText, parseMetricRow } from './Parse.js';
 /** The kind of a metric in the metrics form. */
 export class MetricKind {
   /**
-   * @param {string} name The name in capital letters. Example: `YES_NO`.
+   * @param {string} name The name in capital letters. Example: `CHECK`.
    * @param {string} label
    * @param {string} cell The text of the `kind` cell.
    */
@@ -25,12 +25,12 @@ export class MetricKind {
     Object.freeze(this);
   }
 
-  static YES_NO = new MetricKind('YES_NO', 'Yes/no', 'yesno');
+  static CHECK = new MetricKind('CHECK', 'Check', 'check');
   static NUMBER = new MetricKind('NUMBER', 'Number', 'number');
   static COUNT = new MetricKind('COUNT', 'Count', 'count');
 
   /** All kinds, in the order of the metrics form. */
-  static entries = [MetricKind.YES_NO, MetricKind.NUMBER, MetricKind.COUNT];
+  static entries = [MetricKind.CHECK, MetricKind.NUMBER, MetricKind.COUNT];
 }
 
 /**
@@ -39,20 +39,20 @@ export class MetricKind {
  * @returns {MetricKind}
  */
 export function kindOf(metric) {
-  if (metric instanceof YesNoMetric) return MetricKind.YES_NO;
+  if (metric instanceof CheckMetric) return MetricKind.CHECK;
   return metric.isCount ? MetricKind.COUNT : MetricKind.NUMBER;
 }
 
 /**
  * True if a metric of kind `from` can change to the kind `to`. A metric with values (`hasValues`) cannot change
- * between `yesno` and the other kinds: its values would become invalid. `number` and `count` use the same values.
+ * between `check` and the other kinds: its values would become invalid. `number` and `count` use the same values.
  * @param {MetricKind} from
  * @param {MetricKind} to
  * @param {boolean} hasValues
  * @returns {boolean}
  */
 export function canChangeKind(from, to, hasValues) {
-  return !hasValues || (from === MetricKind.YES_NO) === (to === MetricKind.YES_NO);
+  return !hasValues || (from === MetricKind.CHECK) === (to === MetricKind.CHECK);
 }
 
 /** The goal direction of a `number` or `count` metric in the metrics form. */
@@ -99,7 +99,7 @@ const goalNumber = /^-?\d+([.,]\d+)?$/;
  * @typedef {object} MetricDraftFields
  * @property {string} [name] Empty by default.
  * @property {string} [icon] Empty by default.
- * @property {MetricKind} [kind] `YES_NO` by default.
+ * @property {MetricKind} [kind] `CHECK` by default.
  * @property {string} [unit] Empty by default.
  * @property {string} [step] "1" by default.
  * @property {string} [group] Empty by default.
@@ -123,7 +123,7 @@ export class MetricDraft {
   constructor({
     name = '',
     icon = '',
-    kind = MetricKind.YES_NO,
+    kind = MetricKind.CHECK,
     unit = '',
     step = '1',
     group = '',
@@ -139,7 +139,7 @@ export class MetricDraft {
     this.unit = unit;
     this.step = step;
     this.group = group;
-    /** True if the goal of a `yesno` metric is `yes`. False for a habit to stop, for example smoking. */
+    /** True if the goal of a `check` metric is `yes`. False for a habit to stop, for example smoking. */
     this.goalIsYes = goalIsYes;
     this.direction = direction;
     this.target = target;
@@ -189,7 +189,7 @@ export class MetricDraft {
     } else if (!symbolName.test(iconText) && iconText.length > 16) {
       errors.set(DraftField.ICON, 'The icon in the sheet is too long. Pick an icon.');
     }
-    const isNumber = this.kind !== MetricKind.YES_NO;
+    const isNumber = this.kind !== MetricKind.CHECK;
     const parsedStep = isNumber ? parseDecimal(this.step) : 1;
     const stepValue = parsedStep !== null && parsedStep > 0 ? parsedStep : null;
     if (stepValue === null) errors.set(DraftField.STEP, 'Enter a number above 0.');
@@ -217,12 +217,12 @@ export class MetricDraft {
   }
 
   /**
-   * The number goal of the form, for the preview of its points. Null for a `yesno` metric, or if the target or the
+   * The number goal of the form, for the preview of its points. Null for a `check` metric, or if the target or the
    * start is not valid.
    * @returns {NumberGoal | null}
    */
   previewGoal() {
-    if (this.kind === MetricKind.YES_NO) return null;
+    if (this.kind === MetricKind.CHECK) return null;
     const targetValue = goalNumberOf(this.target);
     if (targetValue === null) return null;
     let from = null;
@@ -283,14 +283,16 @@ function goalNumberOf(text) {
  * - A {@link Metric}: its values, to change it.
  * - An {@link InvalidMetricRow}: the values that the app can read go in their fields. A goal that the app cannot read
  *   goes in the target field, so that the form shows the error. A `number` or `count` row without a goal gets an empty
- *   target, so that Save asks for one. A `yesno` row without a goal gets `yes`.
- * - A {@link DeletedMetric}: the name comes from the id: `morning_teeth` gives "Morning teeth". The kind is `yesno` if
- *   all values are `yes` or `no`, else `number`. The target is empty: the user must enter the goal.
+ *   target, so that Save asks for one. A `check` row without a goal gets `yes`. A row of the old kind `yesno` gets
+ *   the kind `check`.
+ * - A {@link DeletedMetric}: the name comes from the id: `morning_teeth` gives "Morning teeth". The kind is `check` if
+ *   all values are `x`, or the `yes` and `no` of old app versions. Else `number`. The target is empty: the user must
+ *   enter the goal.
  * @param {Metric | InvalidMetricRow | DeletedMetric} source
  * @returns {MetricDraft}
  */
 export function draftOf(source) {
-  if (source instanceof YesNoMetric || source instanceof NumberMetric) return draftOfMetric(source);
+  if (source instanceof CheckMetric || source instanceof NumberMetric) return draftOfMetric(source);
   if (source instanceof InvalidMetricRow) return draftOfRow(source);
   return draftOfDeleted(source);
 }
@@ -307,7 +309,7 @@ function draftOfMetric(metric) {
     kind: kindOf(metric),
     group: metric.group ?? '',
   });
-  if (metric instanceof YesNoMetric) return base.copy({ goalIsYes: metric.goalIsYes });
+  if (metric instanceof CheckMetric) return base.copy({ goalIsYes: metric.goalIsYes });
   const goal = metric.goal;
   return base.copy({
     unit: metric.unit ?? '',
@@ -330,7 +332,7 @@ function draftOfRow(row) {
    * @returns {string} The trimmed text of the cell in column `name`.
    */
   const text = (name) => cellText(row.cells.get(name) ?? null).trim();
-  const kind = MetricKind.entries.find((k) => k.cell === text('kind').toLowerCase()) ?? MetricKind.YES_NO;
+  const kind = MetricKind.entries.find((k) => k.cell === text('kind').toLowerCase()) ?? MetricKind.CHECK;
   const goalCell = row.cells.get('goal') ?? null;
   // The goal alone, in a row that is valid apart from the goal.
   let goal = null;
@@ -365,13 +367,13 @@ function draftOfDeleted(deleted) {
   const name = deleted.id.replaceAll('_', ' ').replaceAll('-', ' ');
   return new MetricDraft({
     name: name.charAt(0).toUpperCase() + name.slice(1),
-    kind: deleted.isYesNo ? MetricKind.YES_NO : MetricKind.NUMBER,
+    kind: deleted.isCheck ? MetricKind.CHECK : MetricKind.NUMBER,
   });
 }
 
 /**
  * The kind, the unit and the group of `metric` for the metrics list, with " · " between them. Examples:
- * "Number · kg · Health", "Yes/no".
+ * "Number · kg · Health", "Check".
  * @param {Metric} metric
  * @returns {string}
  */
@@ -382,7 +384,7 @@ export function metricSummary(metric) {
 
 /**
  * The kind and the unit of `metric`, for the title of its detail screen. The goal shows only in the metric form.
- * Examples: "Number · kg", "Yes/no".
+ * Examples: "Number · kg", "Check".
  * @param {Metric} metric
  * @returns {string}
  */

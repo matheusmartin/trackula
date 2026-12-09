@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Day } from '../../model/Day.js';
 import { LogTable } from '../../model/LogEntry.js';
-import { YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric } from '../../model/Metric.js';
 import { MonthCalendar, monthCount } from './MonthCalendar.jsx';
 
 /** @import { MonthKey } from '../../model/Day.js' */
@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 const today = Day.of(2026, 10, 3);
-const read = new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
+const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
 
 /**
  * Shows the calendar of `month`. Returns the months that the arrows and the swipes ask for.

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { NumberGoal, NumberMetric, YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { GoalDirection, MetricDraft, MetricKind } from '../../model/MetricDraft.js';
 import { pickEmoji } from '../testing/PickEmoji.js';
 import { FormSetup, MetricForm } from './MetricForm.jsx';
@@ -84,7 +84,7 @@ describe('MetricForm', () => {
     await pickEmoji('books');
     expect(screen.queryByText(/read_2/)).toBeNull();
     click('Save');
-    expect(saved).toEqual([new YesNoMetric({ id: 'read_2', name: 'Read', icon: '📚' })]);
+    expect(saved).toEqual([new CheckMetric({ id: 'read_2', name: 'Read', icon: '📚' })]);
   });
 
   test('an emoji of the picker becomes the icon, and the form has no icon field', async () => {
@@ -175,17 +175,17 @@ describe('MetricForm', () => {
     ]);
   });
 
-  test('a metric with yes/no values can only stay yes/no', () => {
+  test('a check metric with values can only stay check', () => {
     showForm(
       new FormSetup({
         title: 'Edit metric',
         initial: new MetricDraft({ name: 'Read', icon: 'menu_book' }),
         id: 'read',
-        valueKind: MetricKind.YES_NO,
+        valueKind: MetricKind.CHECK,
       }),
     );
     const kinds = within(screen.getByRole('group', { name: 'Kind' }));
-    expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Yes/no' })).disabled).toBe(false);
+    expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Check' })).disabled).toBe(false);
     expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Number' })).disabled).toBe(true);
     expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Count' })).disabled).toBe(true);
   });

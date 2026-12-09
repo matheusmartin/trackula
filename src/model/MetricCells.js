@@ -1,16 +1,16 @@
 // The cells of the `Metrics` row of a metric, as the app writes them. See docs/data-model.md.
 import { formatTrimmed } from './Format.js';
-import { YesNoMetric } from './Metric.js';
+import { CheckMetric } from './Metric.js';
 
 /** @import { Metric, NumberGoal } from './Metric.js' */
 
 /**
- * The `kind` cell of `metric`: `yesno`, `number` or `count`.
+ * The `kind` cell of `metric`: `check`, `number` or `count`.
  * @param {Metric} metric
  * @returns {string}
  */
 export function kindText(metric) {
-  if (metric instanceof YesNoMetric) return 'yesno';
+  if (metric instanceof CheckMetric) return 'check';
   return metric.isCount ? 'count' : 'number';
 }
 
@@ -45,7 +45,7 @@ export function metricCells(metric) {
     ['group', metric.group ?? ''],
     ['icon', metric.icon],
   ]);
-  if (metric instanceof YesNoMetric) {
+  if (metric instanceof CheckMetric) {
     cells.set('unit', '');
     cells.set('step', '');
     cells.set('goal', metric.goalIsYes ? 'yes' : 'no');
