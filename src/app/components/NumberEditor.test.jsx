@@ -9,7 +9,7 @@ const weight = new NumberMetric({
   id: 'weight',
   name: 'Weight',
   icon: 'monitor_weight',
-  goal: new NumberGoal({ target: 80, isMaximum: true }),
+  goal: new NumberGoal({ atMost: 80 }),
   unit: 'kg',
   step: 0.1,
 });

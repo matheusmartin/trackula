@@ -60,7 +60,7 @@ describe('SampleStore', () => {
       id: 'pages',
       name: 'Pages',
       icon: 'menu_book',
-      goal: new NumberGoal({ target: 20 }),
+      goal: new NumberGoal({ atLeast: 20 }),
       isCount: true,
     });
     const added = await st.changeMetrics((table) => planSaveMetric(table, read));

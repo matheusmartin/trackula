@@ -93,64 +93,60 @@ export class NumberMetric {
 }
 
 /**
- * The fields of a {@link NumberGoal}.
+ * The fields of a {@link NumberGoal}. At least one of them is not null.
  * @typedef {object} NumberGoalFields
- * @property {number} target
- * @property {boolean} [isMaximum] False by default.
- * @property {number | null} [from] Null by default.
+ * @property {number | null} [atLeast] Null by default.
+ * @property {number | null} [atMost] Null by default.
  */
 
 /**
- * The goal of a {@link NumberMetric}: at least `target`, or at most `target` if `isMaximum`. It gives the points of a
- * day, from 0 to 1. See {@link NumberGoal#points} and docs/data-model.md. Example: the goal cell
- * `at most 80 from 83` gives the target 80, a maximum and the start 83.
+ * The goal of a {@link NumberMetric}: at least `atLeast`, at most `atMost`, or both, as in the goal cell
+ * `between 7 and 9`. It gives the points of a day, from 0 to 1. See {@link NumberGoal#points} and docs/data-model.md.
+ *
+ * Examples: `at least 8` gives `atLeast` 8. `at most 80` gives `atMost` 80. `between 7 and 9` gives `atLeast` 7 and
+ * `atMost` 9.
  */
 export class NumberGoal {
   /** @param {NumberGoalFields} fields */
-  constructor({ target, isMaximum = false, from = null }) {
-    this.target = target;
-    /** True if the goal is a maximum, for example a weight of at most 80 kg. Else it is a minimum. */
-    this.isMaximum = isMaximum;
-    /**
-     * The value of 0 points, after `from` in the goal cell. It is below `target` for a minimum and above it for a
-     * maximum. Null if the cell has no `from`: see {@link NumberGoal#start}.
-     */
-    this.from = from;
+  constructor({ atLeast = null, atMost = null }) {
+    /** The lowest value that reaches the goal. Null if the goal has no lowest value. */
+    this.atLeast = atLeast;
+    /** The highest value that reaches the goal: a limit. Null if the goal has no highest value. */
+    this.atMost = atMost;
     Object.freeze(this);
   }
 
   /**
-   * @returns {number | null} The value of 0 points: `from`, or 0 for a minimum above 0. Null for the other goals
-   *   without `from`: they give 1 or 0 points.
-   */
-  get start() {
-    return this.from ?? (!this.isMaximum && this.target > 0 ? 0 : null);
-  }
-
-  /**
-   * True if `value` reaches the goal. The target itself reaches it.
+   * True if `value` reaches the goal. The goal values themselves reach it. Example: `between 7 and 9`: 7, 8 and 9 reach
+   * it, 6 and 10 do not.
    * @param {number} value
    * @returns {boolean}
    */
   isReachedBy(value) {
-    return this.isMaximum ? value <= this.target : value >= this.target;
+    return (this.atLeast === null || value >= this.atLeast) && !this.isOverLimitBy(value);
   }
 
   /**
-   * The points of `value`, from 0 to 1. A value that reaches the goal gives 1. Else the points are the part of the way
-   * from {@link NumberGoal#start} to the target, or 0 if there is no start.
+   * True if `value` is above the highest value of the goal. Example: `at most 2`: 3 is over the limit.
+   * @param {number} value
+   * @returns {boolean}
+   */
+  isOverLimitBy(value) {
+    return this.atMost !== null && value > this.atMost;
+  }
+
+  /**
+   * The points of `value`, from 0 to 1. A value that reaches the goal gives 1. A value above `atMost` gives 0. A value
+   * below `atLeast` gives the part of the way from 0 to `atLeast`. If `atLeast` is 0 or less, it gives 0.
    *
-   * Examples: `at least 8` (from 0): 6 gives 0.75. `at most 80 from 83`: 82.1 gives 0.3, 84 gives 0. `at most 80`:
-   * 82.1 gives 0.
+   * Examples: `at least 8`: 6 gives 0.75. `at most 80`: 82.1 gives 0. `between 7 and 9`: 6 gives 0.857, 10 gives 0.
    * @param {number} value
    * @returns {number}
    */
   points(value) {
     if (this.isReachedBy(value)) return 1;
-    const start = this.start;
-    if (start === null) return 0;
-    // At the start of a maximum, the part is -0. Math.max gives 0.
-    return Math.max(0, Math.min(1, (value - start) / (this.target - start)));
+    if (this.isOverLimitBy(value) || this.atLeast === null || this.atLeast <= 0) return 0;
+    return Math.max(0, value / this.atLeast);
   }
 
   /**
@@ -169,18 +165,20 @@ export class NumberGoal {
  */
 
 /**
- * The marks of a day value on a Today tile. `NONE`: no mark. `REACHED`: the value reaches a target, the goal `yes` or
- * `at least`, and the tile shows a check mark. `OVER_LIMIT`: the value is over a limit, the goal `no` or `at most`,
- * and the tile shows a warning sign.
+ * The marks of a day value on a Today tile. `NONE`: no mark. `REACHED`: the value reaches a target, the goal `yes`,
+ * `at least` or `between`, and the tile shows a check mark. `OVER_LIMIT`: the value is over a limit, the goal `no`,
+ * `at most` or `between`, and the tile shows a warning sign.
  */
 export const GoalMark = Object.freeze({ NONE: 'NONE', REACHED: 'REACHED', OVER_LIMIT: 'OVER_LIMIT' });
 
 /**
  * The {@link GoalMark} of `value`, the value of a day of `metric`. Null is no value. The goal `yes` or `at least` is a
- * target, and the goal `no` or `at most` is a limit. A value within a limit gets no mark: the day is not over.
+ * target, and the goal `no` or `at most` is a limit. The goal `between` is a target and a limit. A value within a limit
+ * gets no mark: the day is not over.
  *
  * Examples: Water `at least 8`: 8 gives `REACHED`, 5 gives `NONE`. Coffee `no`: `x` (1) gives `OVER_LIMIT`. Coffee
- * `at most 2`: 1 gives `NONE`, 3 gives `OVER_LIMIT`.
+ * `at most 2`: 1 gives `NONE`, 3 gives `OVER_LIMIT`. Coffee `between 1 and 2`: 0 gives `NONE`, 1 gives `REACHED`, 3
+ * gives `OVER_LIMIT`.
  * @param {Metric} metric
  * @param {number | null} value
  * @returns {GoalMark}
@@ -190,8 +188,8 @@ export function goalMark(metric, value) {
   // `x` reaches the goal `yes`, and is over the limit `no`.
   if (metric instanceof CheckMetric) return metric.goalIsYes ? GoalMark.REACHED : GoalMark.OVER_LIMIT;
   const goal = metric.goal;
-  if (goal.isMaximum && !goal.isReachedBy(value)) return GoalMark.OVER_LIMIT;
-  if (!goal.isMaximum && goal.isReachedBy(value)) return GoalMark.REACHED;
+  if (goal.isOverLimitBy(value)) return GoalMark.OVER_LIMIT;
+  if (goal.atLeast !== null && goal.isReachedBy(value)) return GoalMark.REACHED;
   return GoalMark.NONE;
 }
 

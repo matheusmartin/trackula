@@ -8,7 +8,7 @@ export const weight = new NumberMetric({
   id: 'weight',
   name: 'Weight',
   icon: 'monitor_weight',
-  goal: new NumberGoal({ target: 80, isMaximum: true }),
+  goal: new NumberGoal({ atMost: 80 }),
   unit: 'kg',
   step: 0.1,
 });
@@ -17,7 +17,7 @@ export const water = new NumberMetric({
   id: 'water',
   name: 'Water',
   icon: 'water_drop',
-  goal: new NumberGoal({ target: 8 }),
+  goal: new NumberGoal({ atLeast: 8 }),
   unit: 'glasses',
 });
 

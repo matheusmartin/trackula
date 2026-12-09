@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { withoutFloatNoise } from './LogEntry.js';
 import {
   GoalMark,
   NumberGoal,
@@ -12,7 +11,7 @@ import {
 } from './Metric.js';
 
 describe('Metric', () => {
-  const goal8 = new NumberGoal({ target: 8 });
+  const goal8 = new NumberGoal({ atLeast: 8 });
   const water = new NumberMetric({
     id: 'water',
     name: 'Water',
@@ -25,26 +24,27 @@ describe('Metric', () => {
   const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
 
   test('a number goal gives 1 if the value reaches the target', () => {
-    const atLeast = new NumberGoal({ target: 8 });
+    const atLeast = new NumberGoal({ atLeast: 8 });
     expect([8, 12].map((v) => atLeast.points(v))).toEqual([1, 1]);
-    const atMost = new NumberGoal({ target: 80, isMaximum: true });
+    const atMost = new NumberGoal({ atMost: 80 });
     expect([80, 79.5].map((v) => atMost.points(v))).toEqual([1, 1]);
   });
 
-  test('a number goal gives the part of the way from the start to the target', () => {
-    const goal = new NumberGoal({ target: 80, isMaximum: true, from: 83 });
-    expect([82.1, 83, 84].map((v) => withoutFloatNoise(goal.points(v)))).toEqual([0.3, 0, 0]);
-    const sleep = new NumberGoal({ target: 7, from: 5 });
-    expect([6, 4].map((v) => sleep.points(v))).toEqual([0.5, 0]);
+  test('at least above 0 gives the part of the way from 0, and the other goals give 1 or 0', () => {
+    expect([6, 0, -1].map((v) => new NumberGoal({ atLeast: 8 }).points(v))).toEqual([0.75, 0, 0]);
+    expect([80.1, 84].map((v) => new NumberGoal({ atMost: 80 }).points(v))).toEqual([0, 0]);
+    expect(new NumberGoal({ atLeast: 0 }).points(-1)).toBe(0);
+    expect(new NumberGoal({ atLeast: -5 }).points(-6)).toBe(0);
   });
 
-  test('a minimum above 0 without from starts at 0, and the other goals give 1 or 0', () => {
-    expect(new NumberGoal({ target: 8 }).start).toBe(0);
-    expect([6, -1].map((v) => new NumberGoal({ target: 8 }).points(v))).toEqual([0.75, 0]);
-    expect(new NumberGoal({ target: 80, isMaximum: true }).start).toBeNull();
-    expect(new NumberGoal({ target: 80, isMaximum: true }).points(80.1)).toBe(0);
-    expect(new NumberGoal({ target: -5 }).start).toBeNull();
-    expect(new NumberGoal({ target: -5 }).points(-6)).toBe(0);
+  test('between gives 1 from the lowest to the highest, a part below, and 0 above', () => {
+    const sleep = new NumberGoal({ atLeast: 7, atMost: 9 });
+    expect([7, 8, 9].map((v) => sleep.points(v))).toEqual([1, 1, 1]);
+    expect(sleep.points(6)).toBeCloseTo(0.857, 3);
+    expect([0, 9.5, 12].map((v) => sleep.points(v))).toEqual([0, 0, 0]);
+    expect([6, 8, 10].map((v) => sleep.isReachedBy(v))).toEqual([false, true, false]);
+    expect([6, 8, 10].map((v) => sleep.isOverLimitBy(v))).toEqual([false, false, true]);
+    expect(new NumberGoal({ atLeast: -2, atMost: 3 }).points(-3)).toBe(0);
   });
 
   test('an x day reaches the goal yes and is over the limit no', () => {
@@ -56,11 +56,21 @@ describe('Metric', () => {
   test('a count reaches the target of at least and is over the target of at most', () => {
     expect([5, 8, 12].map((v) => goalMark(water, v))).toEqual([GoalMark.NONE, GoalMark.REACHED, GoalMark.REACHED]);
     // A value within a limit has no mark: the day is not over.
-    const coffee = water.copy({ goal: new NumberGoal({ target: 2, isMaximum: true, from: 4 }) });
+    const coffee = water.copy({ goal: new NumberGoal({ atMost: 2 }) });
     expect([0, 2, 3, 5].map((v) => goalMark(coffee, v))).toEqual([
       GoalMark.NONE,
       GoalMark.NONE,
       GoalMark.OVER_LIMIT,
+      GoalMark.OVER_LIMIT,
+    ]);
+  });
+
+  test('a count of between reaches the target from the lowest, and is over the limit above the highest', () => {
+    const coffee = water.copy({ goal: new NumberGoal({ atLeast: 1, atMost: 2 }) });
+    expect([0, 1, 2, 3].map((v) => goalMark(coffee, v))).toEqual([
+      GoalMark.NONE,
+      GoalMark.REACHED,
+      GoalMark.REACHED,
       GoalMark.OVER_LIMIT,
     ]);
   });
@@ -80,6 +90,6 @@ describe('Metric', () => {
   test('copy changes only the given fields', () => {
     expect(water.copy({ name: 'Drinks' })).toStrictEqual(new NumberMetric({ ...water, name: 'Drinks' }));
     expect(read.copy({ goalIsYes: false }).goalIsYes).toBe(false);
-    expect(goal8.copy({ from: 2 })).toStrictEqual(new NumberGoal({ target: 8, from: 2 }));
+    expect(goal8.copy({ atMost: 10 })).toStrictEqual(new NumberGoal({ atLeast: 8, atMost: 10 }));
   });
 });

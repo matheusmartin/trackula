@@ -13,14 +13,14 @@ const water = new NumberMetric({
   id: 'water',
   name: 'Water',
   icon: 'water_drop',
-  goal: new NumberGoal({ target: 8 }),
+  goal: new NumberGoal({ atLeast: 8 }),
   unit: 'glasses',
 });
 const coffee = new NumberMetric({
   id: 'coffee',
   name: 'Coffee',
   icon: 'coffee',
-  goal: new NumberGoal({ target: 2, isMaximum: true }),
+  goal: new NumberGoal({ atMost: 2 }),
   unit: 'cups',
 });
 const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });

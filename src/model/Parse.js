@@ -3,7 +3,7 @@ import { Day } from './Day.js';
 import { LogTable } from './LogEntry.js';
 import { CHECK_VALUE, CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import { InvalidMetricRow, MetricsTable } from './MetricsTable.js';
-import { numberOf, numberText, parseNumber } from './Numbers.js';
+import { numberText, parseNumber } from './Numbers.js';
 
 /** @import { LogEntry } from './LogEntry.js' */
 /** @import { Metric } from './Metric.js' */
@@ -203,48 +203,49 @@ function checkGoal(cell) {
 /**
  * The goal of a number or count metric in the `goal` `cell`. See {@link NumberGoal} and docs/data-model.md.
  *
- * The cell has a direction, a target and an optional start after `from`. Examples: `at least 8`, `at most 80 from 83`.
- * A number without a direction, such as `8`, is a minimum. The signs `>=` and `<=` of older app versions are the same
- * as `at least` and `at most`. Case does not matter.
+ * The cell has a direction and a number, or `between` and 2 numbers. Examples: `at least 8`, `at most 80`,
+ * `between 7 and 9`. The signs `>=` and `<=` of older app versions are the same as `at least` and `at most`. Case does
+ * not matter.
  *
- * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, or if the start is not on the
- * other side of the target.
+ * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, for example a number without
+ * a direction, or if the first number of `between` is not below the second.
  * @param {Cell} cell
  * @returns {NumberGoal}
  */
 function numberGoal(cell) {
   if (isEmpty(cell)) throw new InvalidMetricException(`no goal. ${NUMBER_GOAL_EXAMPLES}`);
-  const number = numberOf(cell);
-  if (number !== null) return new NumberGoal({ target: number });
   const text = cellText(cell);
+  if (typeof cell === 'number' || onlyNumberPattern.test(text.trim())) {
+    throw new InvalidMetricException(`invalid goal "${text}". Write at least or at most before the number.`);
+  }
   const match = numberGoalPattern.exec(text.trim());
   if (match === null) throw new InvalidMetricException(`invalid goal "${text}". ${NUMBER_GOAL_EXAMPLES}`);
-  const [, direction = '', target, from = ''] = match;
-  const goal = new NumberGoal({
-    target: Number(target),
-    isMaximum: direction === '<=' || direction.toLowerCase().endsWith('most'),
-    from: from === '' ? null : Number(from),
-  });
-  const start = goal.from;
-  if (start !== null && goal.isReachedBy(start)) {
-    const side = goal.isMaximum ? 'above' : 'below';
-    throw new InvalidMetricException(`invalid goal "${text}". The value after from must be ${side} the target.`);
+  const [, direction, value, low, high] = match;
+  if (direction === undefined) {
+    if (Number(low) >= Number(high)) {
+      throw new InvalidMetricException(`invalid goal "${text}". The first number must be below the second.`);
+    }
+    return new NumberGoal({ atLeast: Number(low), atMost: Number(high) });
   }
-  return goal;
+  const isMaximum = direction === '<=' || direction.toLowerCase().endsWith('most');
+  return new NumberGoal(isMaximum ? { atMost: Number(value) } : { atLeast: Number(value) });
 }
 
 /** Examples of number goals, for the problems of a goal cell. */
-const NUMBER_GOAL_EXAMPLES = 'Use for example at least 8, at most 80, or at most 80 from 83.';
+const NUMBER_GOAL_EXAMPLES = 'Use for example at least 8, at most 80, or between 7 and 9.';
 
 /** A number in a goal: an optional minus sign, digits, and optional decimals after a period. */
 const NUMBER = String.raw`-?\d+(?:\.\d+)?`;
 
+/** A goal cell with only a number, such as `8`. Older app versions read it as `at least 8`. */
+const onlyNumberPattern = new RegExp(String.raw`^${NUMBER}$`);
+
 /**
- * A number goal as text: an optional direction, the target, and an optional `from` and a start. The groups: the
- * direction, the target and the start. Examples: `8`, `>= 8`, `at least 8`, `<=75.5`, `at most 80 from 83`.
+ * A number goal as text: a direction and a number, or `between`, a number, `and` and a number. The groups: the
+ * direction, its number, and the 2 numbers of `between`. Examples: `>= 8`, `at least 8`, `<=75.5`, `between 7 and 9`.
  */
 const numberGoalPattern = new RegExp(
-  String.raw`^(at\s+least|at\s+most|>=|<=)?\s*(${NUMBER})(?:\s+from\s+(${NUMBER}))?$`,
+  String.raw`^(?:(at\s+least|at\s+most|>=|<=)\s*(${NUMBER})|between\s+(${NUMBER})\s+and\s+(${NUMBER}))$`,
   'i',
 );
 

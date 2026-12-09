@@ -25,7 +25,7 @@ describe('SheetsStore', () => {
         [...metricsHeader],
         ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80'],
         ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
-        ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 4],
+        ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 'at least 4'],
       ],
       log: [
         ['date', 'weight', 'meditate', 'water'],
@@ -106,22 +106,28 @@ describe('SheetsStore', () => {
     const goals = [
       'yes',
       'No',
+      'at least 8',
+      'At  Most 2',
+      '>= 7',
+      '<=75.5',
+      'at least8',
+      'between 7 and 9',
+      ' Between  -1.5 and 0 ',
       '8',
       '-5',
-      'at least 8',
-      'At  Most 2 from 4',
-      '>= 7 from 5',
-      '<=75.5',
+      '8.',
+      'at least',
       'at most 80 from 83.5',
+      'at least 7 from 5',
+      'between 7',
+      'between 7 and',
+      '7 and 9',
+      'between7 and 9',
+      'between 7 to 9',
       'maybe',
       '< 75',
       'trend',
-      'at most 80 from 83 trend',
-      'at least',
-      '8 from',
-      'at most 80 trend from 83',
-      '8.',
-      'at least 8 trends',
+      'at most 80 trend',
     ];
     for (const goal of goals) {
       const parsed = ['check', 'number'].some(
@@ -186,10 +192,10 @@ describe('SheetsStore', () => {
     await fake.store.load();
     expect(fake.logColumn('Score')).toEqual([50, 66.7, 50]);
 
-    // From 85 to 80: 82 kg is 0.6 of the way.
-    fake.metrics[1][7] = 'at most 80 from 85';
+    // Between 81 and 85: 82 kg reaches it, and 79.5 kg is below the lowest: 79.5 / 81 = 0.98 points.
+    fake.metrics[1][7] = 'between 81 and 85';
     await fake.store.load();
-    expect(fake.logColumn('Score')).toEqual([50, 53.3, 50]);
+    expect(fake.logColumn('Score')).toEqual([49.4, 66.7, 50]);
 
     // No goal for weight: the row is invalid, so weight does not count.
     fake.metrics[1][7] = '';
@@ -349,7 +355,7 @@ describe('SheetsStore', () => {
     fake.numberRuleColumns.length = 0;
     const weight = await numberMetric(fake, 'weight');
 
-    const goal = new NumberGoal({ target: 2, isMaximum: false });
+    const goal = new NumberGoal({ atLeast: 2 });
     const snapshot = await fake.store.changeMetrics((table) =>
       planSaveMetric(table, weight.copy({ isCount: true, goal })),
     );
@@ -434,8 +440,8 @@ describe('SheetsRequests', () => {
       1,
       7,
       formula(
-        '=OR(ISNUMBER(H2), REGEXMATCH(LOWER(TO_TEXT(H2)), "^ *(yes|no|(at +least|at +most|<=|>=)? *' +
-          '-?[0-9]+([.][0-9]+)?( +from +-?[0-9]+([.][0-9]+)?)?) *$"))',
+        '=REGEXMATCH(LOWER(TO_TEXT(H2)), "^ *(yes|no|(at +least|at +most|<=|>=) *-?[0-9]+([.][0-9]+)?' +
+          '|between +-?[0-9]+([.][0-9]+)? +and +-?[0-9]+([.][0-9]+)?) *$")',
       ),
     ),
   ];
@@ -506,7 +512,7 @@ describe('SheetsRequests', () => {
 
   test('a new column appends the dimension that the Log tab needs', async () => {
     const fake = new FakeSheets({
-      metrics: [[...metricsHeader], ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 8]],
+      metrics: [[...metricsHeader], ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 'at least 8']],
       log: [['date']],
       logColumns: 1,
     });

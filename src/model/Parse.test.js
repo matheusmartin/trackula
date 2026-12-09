@@ -40,7 +40,7 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         metricsHeader,
-        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80 from 83'],
+        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'between 75 and 80'],
         ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
         ['morning-shower', 'Morning shower', 'check', '', '', 'habits', '🚿', 'yes'],
         ['water', 'Water', 'number', 'glasses', 1, 'habits', 'water_drop', 'at least 8'],
@@ -121,12 +121,12 @@ describe('Parse', () => {
         metricsHeader,
         ['meditate', 'Meditate', 'check', '', '', '', 'check', 'Yes'],
         ['smoke', 'Smoke', 'check', '', '', '', 'check', 'no'],
-        ['water', 'Water', 'count', '', '', '', 'water_drop', 8],
         ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000'],
-        ['coffee', 'Coffee', 'count', '', '', '', 'coffee', 'At  most 2 from 4'],
-        ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', '>= 7 from 5'],
-        ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', 'at most 80 from 83.5'],
+        ['coffee', 'Coffee', 'count', '', '', '', 'coffee', 'At  most 2'],
+        ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', '>= 7'],
+        ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', ' Between 75.5  and 80 '],
         ['fat', 'Body fat', 'number', '%', '', '', 'percent', '<=20'],
+        ['temp', 'Temperature', 'number', '°C', '', '', 'thermostat', 'between -1.5 and 0'],
       ),
     );
     expect(p.warnings).toEqual([]);
@@ -134,12 +134,12 @@ describe('Parse', () => {
     expect(checks.map((m) => m.goalIsYes)).toEqual([true, false]);
     const numbers = p.items.filter((m) => m instanceof NumberMetric);
     expect(numbers.map((m) => m.goal)).toStrictEqual([
-      new NumberGoal({ target: 8 }),
-      new NumberGoal({ target: 8000 }),
-      new NumberGoal({ target: 2, isMaximum: true, from: 4 }),
-      new NumberGoal({ target: 7, from: 5 }),
-      new NumberGoal({ target: 80, isMaximum: true, from: 83.5 }),
-      new NumberGoal({ target: 20, isMaximum: true }),
+      new NumberGoal({ atLeast: 8000 }),
+      new NumberGoal({ atMost: 2 }),
+      new NumberGoal({ atLeast: 7 }),
+      new NumberGoal({ atLeast: 75.5, atMost: 80 }),
+      new NumberGoal({ atMost: 20 }),
+      new NumberGoal({ atLeast: -1.5, atMost: 0 }),
     ]);
   });
 
@@ -157,20 +157,26 @@ describe('Parse', () => {
         metricsHeader,
         ['meditate', 'Meditate', 'check', '', '', '', 'check', 'maybe'],
         ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', '< 75'],
-        ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten', 'at most 90 from 88'],
-        ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'at least 7 from 7'],
-        ['fat', 'Body fat', 'number', '%', '', '', 'percent', 'at most 20 from 25 trend'],
-        ['steps', 'Steps', 'count', '', '', '', 'footprint', 'trend'],
+        ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten', 'at most 90 from 95'],
+        ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'between 9 and 7'],
+        ['fat', 'Body fat', 'number', '%', '', '', 'percent', 'between 20 and 20'],
+        ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000 trend'],
+        ['water', 'Water', 'count', '', '', '', 'water_drop', 8],
+        ['walk', 'Walk', 'count', '', '', '', 'directions_walk', ' 2.5 '],
+        ['fruit', 'Fruit', 'count', '', '', '', 'nutrition', 'between 2'],
       ),
     );
     expect(p.items).toEqual([]);
-    expect(p.warnings.length).toBe(6);
+    expect(p.warnings.length).toBe(9);
     expect(p.warnings[0]).toContain('use yes or no');
-    expect(p.warnings[1]).toContain('at most 80 from 83.');
-    expect(p.warnings[2]).toContain('must be above the target');
-    expect(p.warnings[3]).toContain('must be below the target');
-    expect(p.warnings[4]).toContain('invalid goal "at most 20 from 25 trend"');
-    expect(p.warnings[5]).toContain('invalid goal "trend"');
+    expect(p.warnings[1]).toContain('at most 80, or between 7 and 9.');
+    expect(p.warnings[2]).toContain('invalid goal "at most 90 from 95"');
+    expect(p.warnings[3]).toContain('The first number must be below the second.');
+    expect(p.warnings[4]).toContain('The first number must be below the second.');
+    expect(p.warnings[5]).toContain('invalid goal "at least 8000 trend"');
+    expect(p.warnings[6]).toContain('invalid goal "8". Write at least or at most before the number.');
+    expect(p.warnings[7]).toContain('invalid goal " 2.5 ". Write at least or at most before the number.');
+    expect(p.warnings[8]).toContain('invalid goal "between 2"');
   });
 
   test('parseMetrics skips a row without goal with a warning', () => {
@@ -185,7 +191,7 @@ describe('Parse', () => {
     expect(p.items).toEqual([]);
     expect(p.invalid.map((r) => r.row)).toEqual([2, 3, 4]);
     expect(p.invalid[0].problem).toBe('no goal. For a check metric, use yes or no.');
-    const numberProblem = 'no goal. Use for example at least 8, at most 80, or at most 80 from 83.';
+    const numberProblem = 'no goal. Use for example at least 8, at most 80, or between 7 and 9.';
     expect(p.invalid.slice(1).map((r) => r.problem)).toEqual([numberProblem, numberProblem]);
   });
 
@@ -203,14 +209,14 @@ describe('Parse', () => {
   });
 
   test('parseMetrics reads kind count as a number metric with bars', () => {
-    const p = parseMetrics(rows(metricsHeader, ['steps', 'Steps', 'count', '', 100, '', 'footprint', 8000]));
+    const p = parseMetrics(rows(metricsHeader, ['steps', 'Steps', 'count', '', 100, '', 'footprint', 'at least 8000']));
     expect(p.items.length).toBe(1);
     expect(p.items[0]).toBeInstanceOf(NumberMetric);
     expect(/** @type {NumberMetric} */ (p.items[0]).isCount).toBe(true);
   });
 
   test('parseMetrics reads numbers in text cells without zeros at the end', () => {
-    const p = parseMetrics(rows(metricsHeader, ['year', 2026, 'number', '', '0.5', '', 7, 1]));
+    const p = parseMetrics(rows(metricsHeader, ['year', 2026, 'number', '', '0.5', '', 7, 'at least 1']));
     expect(p.items.length).toBe(1);
     const metric = /** @type {NumberMetric} */ (p.items[0]);
     expect(metric).toBeInstanceOf(NumberMetric);
@@ -404,7 +410,7 @@ describe('Parse', () => {
         id: 'water',
         name: 'Water',
         icon: 'water_drop',
-        goal: new NumberGoal({ target: 8 }),
+        goal: new NumberGoal({ atLeast: 8 }),
         unit: 'glasses',
         isCount: true,
       }),

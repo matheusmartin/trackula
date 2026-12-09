@@ -31,12 +31,13 @@ const GOAL_RULE_NUMBER = '-?[0-9]+([.][0-9]+)?';
 
 /**
  * The text of a valid goal in the Sheets rule of the `goal` column, in lowercase: `yes` or `no` for check metrics. For
- * number and count metrics: an optional direction, the target and an optional start after `from`. Example:
- * `at most 80 from 83`. It accepts the same goals as the parser, but it does not compare the goal with the kind, or the
- * start with the target.
+ * number and count metrics: a direction and a number, or `between` and 2 numbers. Examples: `at most 80`,
+ * `between 7 and 9`. It accepts the same goals as the parser, but it does not compare the goal with the kind, or the 2
+ * numbers of `between`.
  */
 export const goalRulePattern =
-  `^ *(yes|no|(at +least|at +most|<=|>=)? *${GOAL_RULE_NUMBER}` + `( +from +${GOAL_RULE_NUMBER})?) *$`;
+  `^ *(yes|no|(at +least|at +most|<=|>=) *${GOAL_RULE_NUMBER}` +
+  `|between +${GOAL_RULE_NUMBER} +and +${GOAL_RULE_NUMBER}) *$`;
 
 /**
  * A tab of the spreadsheet: its ID in the Sheets API, and its number of columns and rows.
@@ -523,7 +524,8 @@ function metricsRules(tabId, header) {
     at('kind', () => oneOf(['check', 'number', 'count'])),
     // A Material Symbols name, or a short text such as an emoji. Some emojis have up to 11 characters in Sheets.
     at('icon', (c) => formula(`=OR(REGEXMATCH(${c}, "^[a-z0-9_]+$"), LEN(${c}) <= 16)`)),
-    at('goal', (c) => formula(`=OR(ISNUMBER(${c}), REGEXMATCH(LOWER(TO_TEXT(${c})), "${goalRulePattern}"))`)),
+    // TO_TEXT: a number cell is text for the rule, so a number alone, such as 8, is invalid.
+    at('goal', (c) => formula(`=REGEXMATCH(LOWER(TO_TEXT(${c})), "${goalRulePattern}")`)),
   ].filter((r) => r !== null);
 }
 

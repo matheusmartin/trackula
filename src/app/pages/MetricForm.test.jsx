@@ -26,9 +26,9 @@ const weight = new MetricDraft({
   kind: MetricKind.NUMBER,
   unit: 'kg',
   step: '0.1',
-  direction: GoalDirection.AT_MOST,
-  target: '80',
-  start: '84',
+  direction: GoalDirection.BETWEEN,
+  target: '75',
+  highest: '80',
 });
 
 /**
@@ -97,11 +97,25 @@ describe('MetricForm', () => {
 
   test('the form shows the goal as in the sheet and the points of the goal', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
-    expect(screen.getByText('In the sheet: at most 80 from 84')).toBeTruthy();
-    expect(screen.getByText('• 82 kg: 0.5 points')).toBeTruthy();
+    expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();
+    expect(screen.getByText('• 75 kg to 80 kg: 1 point')).toBeTruthy();
+    expect(screen.getByText('• More than 80 kg: 0 points')).toBeTruthy();
 
     click('Count');
-    expect(screen.getByText('In the sheet: at most 80 from 84')).toBeTruthy();
+    expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();
+    click('At most');
+    expect(screen.getByText('In the sheet: at most 75')).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Highest' })).toBeNull();
+  });
+
+  test('between asks for a highest value above the lowest', () => {
+    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    type('Highest', '70');
+    expect(screen.queryByText(/In the sheet/)).toBeNull();
+    click('Save');
+    expect(screen.getByText('Enter a number above the lowest.')).toBeTruthy();
+    expect(screen.getByText('Correct this field: Highest.')).toBeTruthy();
+    expect(saved).toEqual([]);
   });
 
   test('a number metric must have a goal', () => {
@@ -163,7 +177,7 @@ describe('MetricForm', () => {
         icon: 'monitor_weight',
         unit: 'kg',
         step: 0.1,
-        goal: new NumberGoal({ target: 80, isMaximum: true, from: 84 }),
+        goal: new NumberGoal({ atLeast: 75, atMost: 80 }),
         group: 'Health',
       }),
     ]);
@@ -206,11 +220,14 @@ describe('MetricForm', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
     expect(field('Name').inputMode).toBe('text');
     expect(field('Step').inputMode).toBe('decimal');
+    expect(field('Lowest').inputMode).toBe('decimal');
+    expect(field('Highest').inputMode).toBe('decimal');
+
+    field('Lowest').focus();
+    fireEvent.keyDown(field('Lowest'), { key: 'Enter' });
+
+    expect(document.activeElement).toBe(field('Highest'));
+    click('At least');
     expect(field('Target').inputMode).toBe('decimal');
-
-    field('Target').focus();
-    fireEvent.keyDown(field('Target'), { key: 'Enter' });
-
-    expect(document.activeElement).toBe(field('Start (optional)'));
   });
 });

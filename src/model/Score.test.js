@@ -25,14 +25,14 @@ describe('Score', () => {
     icon: 'monitor_weight',
     unit: 'kg',
     step: 0.1,
-    goal: new NumberGoal({ target: 80, isMaximum: true, from: 83 }),
+    goal: new NumberGoal({ atLeast: 75, atMost: 80 }),
   });
   const water = new NumberMetric({
     id: 'water',
     name: 'Water',
     icon: 'water_drop',
     isCount: true,
-    goal: new NumberGoal({ target: 8 }),
+    goal: new NumberGoal({ atLeast: 8 }),
   });
   const smoke = new CheckMetric({ id: 'smoke', name: 'Smoke', icon: 'smoking_rooms', goalIsYes: false });
   const meditateNo = meditate.copy({ goalIsYes: false });
@@ -51,16 +51,16 @@ describe('Score', () => {
 
   test('metricPoints of a number and a count give the points of the goal', () => {
     expect([6, 12, -3].map((v) => metricPoints(water, v))).toEqual([0.75, 1, 0]);
-    expect([82.1, 79.5].map((v) => withoutFloatNoise(metricPoints(weight, v)))).toEqual([0.3, 1]);
+    expect([82.1, 79.5, 60].map((v) => withoutFloatNoise(metricPoints(weight, v)))).toEqual([0, 1, 0.8]);
   });
 
-  /** Sep 29: weight 82.1, water 6, meditate x. Sep 30: weight 81. Smoke has no values. */
+  /** Sep 29: weight 82.1, water 6, meditate x. Sep 30: weight 78. Smoke has no values. */
   const dayMetrics = [weight, water, meditate, smoke];
   const dayLog = parseLog(
     rows(
       ['date', 'weight', 'water', 'meditate', 'smoke'],
       ['2026-09-29', 82.1, 6, 'x', ''],
-      ['2026-09-30', 81, '', ''],
+      ['2026-09-30', 78, '', ''],
     ),
     byId(...dayMetrics),
   ).table;
@@ -129,7 +129,7 @@ describe('Score', () => {
       name: 'Coffee',
       icon: 'coffee',
       isCount: true,
-      goal: new NumberGoal({ target: 2, isMaximum: true }),
+      goal: new NumberGoal({ atMost: 2 }),
     });
     const log = parseLog(
       rows(['date', 'coffee', 'smoke'], ['2026-09-28', 1, ''], ['2026-09-29'], ['2026-09-30', 3, 'x']),
@@ -144,12 +144,13 @@ describe('Score', () => {
     ]);
     expect(points.get('coffee')).toEqual(expected);
     expect(points.get('smoke')).toEqual(expected);
-    const from4 = coffee.copy({ goal: new NumberGoal({ target: 2, isMaximum: true, from: 4 }) });
-    expect(pointsByMetric([from4], log).get('coffee')).toEqual(
+    // 0 coffees are below the lowest value of between 1 and 2.
+    const between = coffee.copy({ goal: new NumberGoal({ atLeast: 1, atMost: 2 }) });
+    expect(pointsByMetric([between], log).get('coffee')).toEqual(
       new Map([
         [d28, 1],
-        [d29, 1],
-        [d30, 0.5],
+        [d29, 0],
+        [d30, 0],
       ]),
     );
   });
@@ -176,7 +177,7 @@ describe('Score', () => {
   test('pointsByMetric counts a number metric only on the days with a value', () => {
     const points = /** @type {Map<Day, number>} */ (pointsByMetric(dayMetrics, dayLog, oct2).get('weight'));
     expect([...points.keys()]).toEqual([d29, d30]);
-    expect([...points.values()].map(withoutFloatNoise)).toEqual([0.3, 0.666667]);
+    expect([...points.values()]).toEqual([0, 1]);
   });
 
   test('dayScores is the average of the points as a percentage with 1 decimal', () => {
@@ -197,11 +198,11 @@ describe('Score', () => {
         [d30, 0],
       ]),
     );
-    // Weight 0.3, water 0.75, meditate 1 and smoke 1. Then weight 0.67, smoke 1 (no x) and 0 for the others.
+    // Weight 0, water 0.75, meditate 1 and smoke 1. Then weight 1, smoke 1 (no x) and 0 for the others.
     expect(dayScores(pointsByMetric(dayMetrics, dayLog))).toEqual(
       new Map([
-        [d29, 76.3],
-        [d30, 41.7],
+        [d29, 68.8],
+        [d30, 50],
       ]),
     );
   });
@@ -227,8 +228,8 @@ describe('Score', () => {
     // Water 5 (0.625) on Sep 29 and 2 (0.25) on Sep 30.
     expect(dayScores(pointsByMetric(dayMetrics, dayLog, null, pending))).toEqual(
       new Map([
-        [d29, 73.1],
-        [d30, 47.9],
+        [d29, 65.6],
+        [d30, 56.3],
       ]),
     );
   });
@@ -276,8 +277,8 @@ describe('Score', () => {
     const groups = groupScores(grouped, ['body', 'habits'], pointsByMetric(grouped, dayLog));
     expect(groups.get('body')).toEqual(
       new Map([
-        [d29, 30],
-        [d30, 66.7],
+        [d29, 0],
+        [d30, 100],
       ]),
     );
     expect(groups.get('habits')).toEqual(
@@ -292,8 +293,8 @@ describe('Score', () => {
     const parts = groupParts(grouped, ['body', 'habits'], pointsByMetric(grouped, dayLog));
     expect(parts.get('body')).toEqual(
       new Map([
-        [d29, 7.5],
-        [d30, 16.666667],
+        [d29, 0],
+        [d30, 25],
       ]),
     );
     expect(parts.get('habits')).toEqual(
@@ -302,7 +303,7 @@ describe('Score', () => {
         [d30, 25],
       ]),
     );
-    expect([...parts.values()].reduce((sum, days) => sum + /** @type {number} */ (days.get(d29)), 0)).toBe(76.25);
+    expect([...parts.values()].reduce((sum, days) => sum + /** @type {number} */ (days.get(d30)), 0)).toBe(50);
   });
 
   test('staleScoreCells finds the score cells that do not show the score of their day', () => {
@@ -351,11 +352,11 @@ describe('Score', () => {
     const sheet = [
       ['date', 'weight', 'Score'],
       ['2026-09-28', 83, 0],
-      ['2026-09-29', 81, 66.7],
+      ['2026-09-29', 78, 100],
     ];
     expect(staleScoreCells(sheet, [weight], 2)).toEqual([]);
-    sheet[1] = ['2026-09-28', 82.1, 0];
-    expect(staleScoreCells(sheet, [weight], 2)).toEqual([{ row: 2, score: 30 }]);
+    sheet[1] = ['2026-09-28', 79, 0];
+    expect(staleScoreCells(sheet, [weight], 2)).toEqual([{ row: 2, score: 100 }]);
   });
 
   test('each row of a day with more than one row gets the score of the day', () => {

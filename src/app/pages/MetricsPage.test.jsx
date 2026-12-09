@@ -178,7 +178,13 @@ describe('MetricsPage', () => {
     click('Save');
     await waitForList();
     expect(store.last?.metrics.at(-1)).toEqual(
-      new NumberMetric({ id: 'pages', name: 'Pages', icon: '📚', goal: new NumberGoal({ target: 20 }), isCount: true }),
+      new NumberMetric({
+        id: 'pages',
+        name: 'Pages',
+        icon: '📚',
+        goal: new NumberGoal({ atLeast: 20 }),
+        isCount: true,
+      }),
     );
     expect(screen.getByText('Pages')).toBeTruthy();
   });
@@ -367,7 +373,7 @@ describe('MetricsPage', () => {
     });
     click('Fix');
     expect(screen.getByRole('heading', { name: 'Fix row 11' })).toBeTruthy();
-    expect(screen.getByText('No goal. Use for example at least 8, at most 80, or at most 80 from 83.')).toBeTruthy();
+    expect(screen.getByText('No goal. Use for example at least 8, at most 80, or between 7 and 9.')).toBeTruthy();
 
     click('Save');
     expect(screen.getByText('Enter a number.')).toBeTruthy();
@@ -375,7 +381,32 @@ describe('MetricsPage', () => {
     click('Save');
     await waitForList();
     const steps = store.last?.metrics.at(-1);
-    expect(steps instanceof NumberMetric ? steps.goal : null).toEqual(new NumberGoal({ target: 8000 }));
+    expect(steps instanceof NumberMetric ? steps.goal : null).toEqual(new NumberGoal({ atLeast: 8000 }));
+    expect(store.last?.metricsTable.invalid).toEqual([]);
+  });
+
+  test('fix a row with a number alone as goal: Save writes it as at least', async () => {
+    await showPage({
+      before: new SetMetricCells(
+        11,
+        new Map(
+          /** @type {[number, string | number][]} */ ([
+            [0, 'fruit'],
+            [1, 'Fruit'],
+            [2, 'count'],
+            [6, 'nutrition'],
+            [7, 2],
+          ]),
+        ),
+      ),
+    });
+    click('Fix');
+    expect(screen.getByText('Invalid goal "2". Write at least or at most before the number.')).toBeTruthy();
+    expect(screen.getByText('In the sheet: at least 2')).toBeTruthy();
+    click('Save');
+    await waitForList();
+    const fruit = store.last?.metrics.at(-1);
+    expect(fruit instanceof NumberMetric ? fruit.goal : null).toEqual(new NumberGoal({ atLeast: 2 }));
     expect(store.last?.metricsTable.invalid).toEqual([]);
   });
 

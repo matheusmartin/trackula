@@ -14,14 +14,14 @@ describe('CountQueue', () => {
     id: 'water',
     name: 'Water',
     icon: 'water_drop',
-    goal: new NumberGoal({ target: 8 }),
+    goal: new NumberGoal({ atLeast: 8 }),
     isCount: true,
   });
   const walk = new NumberMetric({
     id: 'walk',
     name: 'Walk',
     icon: 'directions_walk',
-    goal: new NumberGoal({ target: 30 }),
+    goal: new NumberGoal({ atLeast: 30 }),
     step: 10,
     isCount: true,
   });

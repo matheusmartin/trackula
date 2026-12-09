@@ -91,8 +91,8 @@ export class SampleStore extends Store {
    * @type {Cell[][]}
    */
   static sampleMetrics = [
-    ['weight', 'Weight', 'number', 'kg', 0.1, 'Health', 'monitor_weight', 'at most 80 from 84'],
-    ['waist', 'Waist', 'number', 'cm', 0.5, 'Health', 'straighten', 'at most 90 from 95'],
+    ['weight', 'Weight', 'number', 'kg', 0.1, 'Health', 'monitor_weight', 'at most 80'],
+    ['waist', 'Waist', 'number', 'cm', 0.5, 'Health', 'straighten', 'between 85 and 90'],
     ['teeth', 'Morning teeth', 'check', '', '', 'Hygiene', 'dentistry', 'yes'],
     ['shower', 'Morning shower', 'check', '', '', 'Hygiene', 'shower', 'yes'],
     ['meditate', 'Meditate', 'check', '', '', 'Activities', 'self_improvement', 'yes'],
