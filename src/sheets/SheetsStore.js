@@ -1,7 +1,7 @@
 // The store of a Trackula spreadsheet in Google Sheets. See docs/data-model.md.
 import { deletedMetrics } from '../model/DeletedMetric.js';
 import { AppendRow, SetCell } from '../model/LogEntry.js';
-import { NumberMetric, YesNoMetric } from '../model/Metric.js';
+import { CHECK_VALUE, CheckMetric, NumberMetric } from '../model/Metric.js';
 import { AddMetricsColumns, DeleteMetricRow, MoveMetricRow, SetMetricCells } from '../model/MetricsWrite.js';
 import {
   HeaderException,
@@ -9,7 +9,7 @@ import {
   METRICS_TITLE,
   cellText,
   columnLetter,
-  legacyYesNoCells,
+  legacyCheckCells,
   metricsHeader,
   parseLog,
   parseMetrics,
@@ -30,7 +30,7 @@ import { Snapshot, Store } from './Store.js';
 const GOAL_RULE_NUMBER = '-?[0-9]+([.][0-9]+)?';
 
 /**
- * The text of a valid goal in the Sheets rule of the `goal` column, in lowercase: `yes` or `no` for yesno metrics. For
+ * The text of a valid goal in the Sheets rule of the `goal` column, in lowercase: `yes` or `no` for check metrics. For
  * number and count metrics: an optional direction, the target, an optional start after `from`, and an optional
  * `trend`. Example: `at most 80 from 83 trend`. It accepts the same goals as the parser, but it does not compare the
  * goal with the kind, or the start with the target.
@@ -120,7 +120,7 @@ export class SheetsStore extends Store {
 
   /**
    * Sets the data validation rules of both tabs again, from the current headers and metric kinds. So sheets made by an
-   * older app version accept new values, for example kind `count` or `yes`, and new columns get their rule.
+   * older app version accept new values, for example kind `check` or `x`, and new columns get their rule.
    *
    * - `Metrics`: the rules go to the columns with the matching header names, so moved columns keep their rules. First
    *   it removes all validation rules below row 1, so a moved column leaves no old rule behind.
@@ -221,8 +221,8 @@ export class SheetsStore extends Store {
    * data again.
    *
    * The changes, in this order: add a column for each metric without one and the score column, change text dates to
-   * real dates (see `textDateRows` in `Parse.js`), and change yesno values of old app versions to `yes` or `no` (see
-   * `legacyYesNoCells` in `Parse.js`).
+   * real dates (see `textDateRows` in `Parse.js`), and change the check values of old app versions to `x` or to an
+   * empty cell (see `legacyCheckCells` in `Parse.js`).
    * @param {Cell[][]} logRows
    * @param {Map<string, Metric>} metrics
    * @returns {Promise<boolean>}
@@ -241,9 +241,9 @@ export class SheetsStore extends Store {
       await this.#writeRealDates(textDates);
       return true;
     }
-    const legacy = legacyYesNoCells(logRows, metrics);
+    const legacy = legacyCheckCells(logRows, metrics);
     if (legacy.length > 0) {
-      await this.#writeYesNo(legacy);
+      await this.#writeLegacyChecks(legacy);
       return true;
     }
     return false;
@@ -265,11 +265,11 @@ export class SheetsStore extends Store {
   }
 
   /**
-   * Writes the new `yes` or `no` value of each of `cells`.
+   * Writes the new value of each of `cells`: `x`, or an empty text that clears the cell.
    * @param {LegacyCell[]} cells
    * @returns {Promise<void>}
    */
-  #writeYesNo(cells) {
+  #writeLegacyChecks(cells) {
     return this.#api.batchUpdateValues(
       'RAW',
       cells.map((c) => ({ range: cell(c.row, c.column), values: [[c.value]] })),
@@ -284,7 +284,7 @@ export class SheetsStore extends Store {
   async apply(write) {
     if (write instanceof AppendRow) {
       // USER_ENTERED: Sheets reads the YYYY-MM-DD text as a real date, as when you type it.
-      // The other cells are numbers, or `yes` and `no`, which stay as they are.
+      // The other cells are numbers, or `x`, which stay as they are.
       await this.#api.append(`${LOG_TITLE}!A1`, [write.toCells()], 'USER_ENTERED');
     } else if (write instanceof SetCell) {
       if (write.value === null) {
@@ -520,7 +520,7 @@ function metricsRules(tabId, header) {
   };
 
   return [
-    at('kind', () => oneOf(['yesno', 'number', 'count'])),
+    at('kind', () => oneOf(['check', 'number', 'count'])),
     // A Material Symbols name, or a short text such as an emoji. Some emojis have up to 11 characters in Sheets.
     at('icon', (c) => formula(`=OR(REGEXMATCH(${c}, "^[a-z0-9_]+$"), LEN(${c}) <= 16)`)),
     at('goal', (c) => formula(`=OR(ISNUMBER(${c}), REGEXMATCH(LOWER(TO_TEXT(${c})), "${goalRulePattern}"))`)),
@@ -574,8 +574,8 @@ function logValueRules(tabId, header, metrics) {
 }
 
 /**
- * The rule for the `Log` column `column` with `header`: a `yes` / `no` dropdown for yesno, a number for number metrics
- * and for the score. Null for other columns, for example of a deleted metric.
+ * The rule for the `Log` column `column` with `header`: a dropdown with `x` for a check metric, a number for number
+ * metrics and for the score. Null for other columns, for example of a deleted metric.
  *
  * {@link SheetsStore#refreshRules} sets it again each time the app opens the sheet, so it follows kind changes.
  * @param {number} tabId
@@ -588,7 +588,7 @@ function logColumnRule(tabId, column, header, metrics) {
   const isNumber = formula(`=ISNUMBER(${columnLetter(column)}2)`);
   const metric = metrics.get(header);
   let ruleCondition = null;
-  if (metric instanceof YesNoMetric) ruleCondition = oneOf(['yes', 'no']);
+  if (metric instanceof CheckMetric) ruleCondition = oneOf([CHECK_VALUE]);
   else if (metric instanceof NumberMetric) ruleCondition = isNumber;
   else if (header === SCORE_HEADER) ruleCondition = isNumber;
   return ruleCondition === null ? null : rule(columnRange(tabId, column), ruleCondition);

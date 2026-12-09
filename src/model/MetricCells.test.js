@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import { goalText, metricCells } from './MetricCells.js';
 import { parseMetricRow } from './Parse.js';
 
@@ -30,8 +30,8 @@ describe('MetricCells', () => {
       isCount: true,
       goal: new NumberGoal({ target: -2.5, isMaximum: true, from: -1 }),
     }),
-    new YesNoMetric({ id: 'teeth', name: 'Morning teeth', icon: 'dentistry', group: 'Hygiene' }),
-    new YesNoMetric({ id: 'smoke', name: '=1+1', icon: 'smoking_rooms', goalIsYes: false }),
+    new CheckMetric({ id: 'teeth', name: 'Morning teeth', icon: 'dentistry', group: 'Hygiene' }),
+    new CheckMetric({ id: 'smoke', name: '=1+1', icon: 'smoking_rooms', goalIsYes: false }),
   ];
 
   test('goalText gives the words of the goal', () => {
@@ -47,12 +47,12 @@ describe('MetricCells', () => {
     for (const m of samples) expect(parseMetricRow(m.id, metricCells(m)), m.id).toStrictEqual(m);
   });
 
-  test('a yes/no metric has no unit and no step', () => {
+  test('a check metric has no unit and no step', () => {
     expect(metricCells(samples[4])).toEqual(
       new Map([
         ['id', 'teeth'],
         ['name', 'Morning teeth'],
-        ['kind', 'yesno'],
+        ['kind', 'check'],
         ['group', 'Hygiene'],
         ['icon', 'dentistry'],
         ['unit', ''],

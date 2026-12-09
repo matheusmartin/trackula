@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
 import { MissingColumnException } from './LogEntry.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import {
   HeaderException,
   InvalidMetricException,
   LOG_TITLE,
   columnLetter,
   isValidMetricId,
-  legacyYesNoCells,
+  legacyCheckCells,
   metricsHeader,
   parseLog,
   parseMetricRow,
@@ -41,8 +41,8 @@ describe('Parse', () => {
       rows(
         metricsHeader,
         ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80 from 83'],
-        ['meditate', 'Meditate', 'yesno', '', '', 'habits', 'self_improvement', 'yes'],
-        ['morning-shower', 'Morning shower', 'yesno', '', '', 'habits', '🚿', 'yes'],
+        ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
+        ['morning-shower', 'Morning shower', 'check', '', '', 'habits', '🚿', 'yes'],
         ['water', 'Water', 'number', 'glasses', 1, 'habits', 'water_drop', 'at least 8'],
       ),
     );
@@ -50,14 +50,14 @@ describe('Parse', () => {
     expect(p.items.map((m) => m.id)).toEqual(['weight', 'meditate', 'morning-shower', 'water']);
     expect(p.items[0]).toBeInstanceOf(NumberMetric);
     expect(/** @type {NumberMetric} */ (p.items[0]).step).toBe(0.1);
-    expect(p.items[1]).toBeInstanceOf(YesNoMetric);
+    expect(p.items[1]).toBeInstanceOf(CheckMetric);
   });
 
   test('parseMetrics finds the columns by header name and ignores other columns such as per_day and active', () => {
     const p = parseMetrics(
       rows(
         ['kind', 'id', 'per_day', 'name', 'unit', 'step', 'group', 'active', 'icon', 'goal'],
-        ['yesno', 'read', 'one', 'Read', '', '', '', false, '📖', 'yes'],
+        ['check', 'read', 'one', 'Read', '', '', '', false, '📖', 'yes'],
       ),
     );
     expect(p.items.map((m) => m.id)).toEqual(['read']);
@@ -70,8 +70,8 @@ describe('Parse', () => {
         ['Bad Id', 'x', 'number'],
         ['a', 'A', 'text'],
         ['', 'B', 'number'],
-        ['c', 'C', 'yesno', '', '', '', 'check', 'yes'],
-        ['c', 'C', 'yesno', '', '', '', 'check', 'yes'],
+        ['c', 'C', 'check', '', '', '', 'check', 'yes'],
+        ['c', 'C', 'check', '', '', '', 'check', 'yes'],
         [],
       ),
     );
@@ -83,7 +83,7 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         [...metricsHeader, 'active'],
-        ['c', 'C', 'yesno', '', '', '', 'check', 'yes', true],
+        ['c', 'C', 'check', '', '', '', 'check', 'yes', true],
         ['', '', '', '', '', '', '', '', false],
       ),
     );
@@ -96,8 +96,8 @@ describe('Parse', () => {
       rows(
         metricsHeader,
         ['water', 'Water', 'number', 'glasses', 1, 'habits', 'water_drop', 'at least 8'],
-        ['read', 'Read', 'yesno', '', '', 'habits', '📚', 'yes'],
-        ['walk', 'Walk', 'yesno', '', '', 'habits', '', 'yes'],
+        ['read', 'Read', 'check', '', '', 'habits', '📚', 'yes'],
+        ['walk', 'Walk', 'check', '', '', 'habits', '', 'yes'],
       ),
     );
     expect(p.items.map((m) => m.icon)).toEqual(['water_drop', '📚']);
@@ -119,8 +119,8 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         metricsHeader,
-        ['meditate', 'Meditate', 'yesno', '', '', '', 'check', 'Yes'],
-        ['smoke', 'Smoke', 'yesno', '', '', '', 'check', 'no'],
+        ['meditate', 'Meditate', 'check', '', '', '', 'check', 'Yes'],
+        ['smoke', 'Smoke', 'check', '', '', '', 'check', 'no'],
         ['water', 'Water', 'count', '', '', '', 'water_drop', 8],
         ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000'],
         ['coffee', 'Coffee', 'count', '', '', '', 'coffee', 'At  most 2 from 4'],
@@ -130,8 +130,8 @@ describe('Parse', () => {
       ),
     );
     expect(p.warnings).toEqual([]);
-    const yesNo = p.items.filter((m) => m instanceof YesNoMetric);
-    expect(yesNo.map((m) => m.goalIsYes)).toEqual([true, false]);
+    const checks = p.items.filter((m) => m instanceof CheckMetric);
+    expect(checks.map((m) => m.goalIsYes)).toEqual([true, false]);
     const numbers = p.items.filter((m) => m instanceof NumberMetric);
     expect(numbers.map((m) => m.goal)).toStrictEqual([
       new NumberGoal({ target: 8 }),
@@ -143,11 +143,19 @@ describe('Parse', () => {
     ]);
   });
 
+  test('parseMetrics reads the old kind yesno as check', () => {
+    const p = parseMetrics(rows(metricsHeader, ['smoke', 'Smoke', 'yesno', '', '', '', 'smoking_rooms', 'no']));
+    expect(p.warnings).toEqual([]);
+    expect(p.items).toStrictEqual([
+      new CheckMetric({ id: 'smoke', name: 'Smoke', icon: 'smoking_rooms', goalIsYes: false }),
+    ]);
+  });
+
   test('parseMetrics skips a row with an invalid goal with a warning', () => {
     const p = parseMetrics(
       rows(
         metricsHeader,
-        ['meditate', 'Meditate', 'yesno', '', '', '', 'check', 'maybe'],
+        ['meditate', 'Meditate', 'check', '', '', '', 'check', 'maybe'],
         ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', '< 75'],
         ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten', 'at most 90 from 88'],
         ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'at least 7 from 7'],
@@ -169,14 +177,14 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         metricsHeader,
-        ['read', 'Read', 'yesno', '', '', '', 'check', ''],
+        ['read', 'Read', 'check', '', '', '', 'check', ''],
         ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten'],
         ['water', 'Water', 'count', '', '', '', 'water_drop', ' '],
       ),
     );
     expect(p.items).toEqual([]);
     expect(p.invalid.map((r) => r.row)).toEqual([2, 3, 4]);
-    expect(p.invalid[0].problem).toBe('no goal. For a yesno metric, use yes or no.');
+    expect(p.invalid[0].problem).toBe('no goal. For a check metric, use yes or no.');
     const numberProblem = 'no goal. Use for example at least 8, at most 80, or at most 80 from 83 trend.';
     expect(p.invalid.slice(1).map((r) => r.problem)).toEqual([numberProblem, numberProblem]);
   });
@@ -185,7 +193,7 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         ['id', 'name', 'kind', 'unit', 'step', 'group', 'icon'],
-        ['meditate', 'Meditate', 'yesno', '', '', '', 'check'],
+        ['meditate', 'Meditate', 'check', '', '', '', 'check'],
         ['water', 'Water', 'count', '', '', '', 'water_drop'],
       ),
     );
@@ -207,7 +215,7 @@ describe('Parse', () => {
     const metric = /** @type {NumberMetric} */ (p.items[0]);
     expect(metric).toBeInstanceOf(NumberMetric);
     expect([metric.name, metric.step, metric.icon]).toEqual(['2026', 0.5, '7']);
-    const small = parseMetrics(rows(metricsHeader, ['x', 0.1234567, 'yesno', '', '', '', 'check', 1e-7]));
+    const small = parseMetrics(rows(metricsHeader, ['x', 0.1234567, 'check', '', '', '', 'check', 1e-7]));
     expect(small.warnings.length).toBe(1);
     expect(small.warnings[0]).toContain('invalid goal "1e-7"');
   });
@@ -225,7 +233,7 @@ describe('Parse', () => {
 
   test('parseLog reads one row per day and one column per metric', () => {
     const p = parseLog(
-      rows(['date', 'weight', 'meditate', 'water'], ['2026-09-29', 82.4, '', 8], ['2026-09-30', '82.1', true, 5]),
+      rows(['date', 'weight', 'meditate', 'water'], ['2026-09-29', 82.4, '', 8], ['2026-09-30', '82.1', 'x', 5]),
       metrics,
     );
     expect(p.warnings).toEqual([]);
@@ -284,46 +292,43 @@ describe('Parse', () => {
     ]);
   });
 
-  test('parseLog reads yes and no in any case, and old yes/no values', () => {
-    const p = parseLog(
-      rows(
-        ['date', 'meditate'],
-        ['2026-09-27', 'YES'],
-        ['2026-09-28', 'yes'],
-        ['2026-09-29', ' No '],
-        ['2026-09-30', 1],
-      ),
-      metrics,
-    );
+  test('parseLog reads x in any case and with spaces', () => {
+    const p = parseLog(rows(['date', 'meditate'], ['2026-09-28', 'x'], ['2026-09-29', ' X ']), metrics);
     expect(p.warnings).toEqual([]);
-    expect([Day.of(2026, 9, 28), d29, d30].map((d) => p.table.valueAt('meditate', d))).toEqual([1, 0, 1]);
+    expect([Day.of(2026, 9, 28), d29, d30].map((d) => p.table.valueAt('meditate', d))).toEqual([1, 1, null]);
   });
 
-  test('parseLog warns about invalid yes/no values', () => {
-    const p = parseLog(rows(['date', 'meditate'], ['2026-09-30', 'maybe']), metrics);
+  test('parseLog warns about other values of a check metric', () => {
+    const p = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'maybe'], ['2026-09-30', 'no']), metrics);
     expect(p.table.entries).toEqual([]);
-    expect(p.warnings.length).toBe(1);
-    expect(p.warnings[0]).toContain('yes or no');
+    expect(p.warnings.length).toBe(2);
+    expect(p.warnings[0]).toContain('check value must be x');
   });
 
-  test('legacyYesNoCells finds the old yes/no values only', () => {
-    const cells = legacyYesNoCells(
+  test('legacyCheckCells changes the old yes values to x and the old no values to an empty cell', () => {
+    const cells = legacyCheckCells(
       rows(
         ['date', 'weight', 'meditate'],
-        ['2026-09-27', 1, 1],
-        ['2026-09-28', 82, 'yes'],
+        ['2026-09-26', 1, 1],
+        ['2026-09-27', 82, 'yes'],
+        ['2026-09-28', 82, ' No '],
         ['2026-09-29', 82, 'TRUE'],
         ['2026-09-30', 82, 0],
-        ['2026-10-01', 82, ''],
-        ['2026-10-02', 82, 'maybe'],
-        ['2026-10-03', 82],
+        ['2026-10-01', 82, false],
+        ['2026-10-02', 82, ''],
+        ['2026-10-03', 82, 'maybe'],
+        ['2026-10-04', 82, 'x'],
+        ['2026-10-05', 82],
       ),
       metrics,
     );
     expect(cells).toEqual([
-      { row: 2, column: 2, value: 'yes' },
-      { row: 4, column: 2, value: 'yes' },
-      { row: 5, column: 2, value: 'no' },
+      { row: 2, column: 2, value: 'x' },
+      { row: 3, column: 2, value: 'x' },
+      { row: 4, column: 2, value: '' },
+      { row: 5, column: 2, value: 'x' },
+      { row: 6, column: 2, value: '' },
+      { row: 7, column: 2, value: '' },
     ]);
   });
 
@@ -339,7 +344,7 @@ describe('Parse', () => {
     const t = parseMetrics(
       rows(
         ['kind', 'id', 'per_day', 'name', 'unit', 'step', 'group', 'icon', 'goal'],
-        ['yesno', 'read', 'one', 'Read', '', '', '', 'menu_book', 'yes'],
+        ['check', 'read', 'one', 'Read', '', '', '', 'menu_book', 'yes'],
         [],
         ['number', 'weight', '', 'Weight', 'kg', 0.1, '', 'monitor_weight', 'at most 80'],
       ),
@@ -360,9 +365,9 @@ describe('Parse', () => {
     const t = parseMetrics(
       rows(
         metricsHeader,
-        ['walk', 'Walk', 'yesno', '', '', 'habits', '', 'yes'],
-        ['read', 'Read', 'yesno', '', '', '', 'menu_book', 'yes'],
-        ['read', 'Read again', 'yesno', '', '', '', 'menu_book', 'yes'],
+        ['walk', 'Walk', 'check', '', '', 'habits', '', 'yes'],
+        ['read', 'Read', 'check', '', '', '', 'menu_book', 'yes'],
+        ['read', 'Read again', 'check', '', '', '', 'menu_book', 'yes'],
       ),
     );
     expect(t.items.map((m) => m.id)).toEqual(['read']);

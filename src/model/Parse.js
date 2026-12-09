@@ -1,7 +1,7 @@
 // Reads and checks the `Metrics` and `Log` tabs. See docs/data-model.md.
 import { Day } from './Day.js';
 import { LogTable } from './LogEntry.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CHECK_VALUE, CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import { InvalidMetricRow, MetricsTable } from './MetricsTable.js';
 import { numberOf, numberText, parseNumber } from './Numbers.js';
 
@@ -18,6 +18,11 @@ export const METRICS_TITLE = 'Metrics';
 
 /** The title of the `Log` tab. Exact case: the app finds the tabs by title. */
 export const LOG_TITLE = 'Log';
+
+/**
+ * The name of the kind `check` in old app versions. The app reads it as `check`, and a save of the row writes `check`.
+ */
+const OLD_CHECK_KIND = 'yesno';
 
 /**
  * Column names of the `Metrics` tab, in the order the app creates them. All are required, except `goal`: older sheets
@@ -158,8 +163,9 @@ function metric(row, id) {
   const goal = row.cell('goal');
   const kind = row.text('kind');
   switch (kind) {
-    case 'yesno':
-      return new YesNoMetric({ id, name, icon, group, goalIsYes: yesNoGoal(goal) });
+    case 'check':
+    case OLD_CHECK_KIND:
+      return new CheckMetric({ id, name, icon, group, goalIsYes: checkGoal(goal) });
     case 'number':
     case 'count': {
       const step = row.number('step');
@@ -180,18 +186,18 @@ function metric(row, id) {
 }
 
 /**
- * The goal of a yesno metric in the `goal` `cell`: true for `yes`, false for `no`. Throws an
+ * The goal of a check metric in the `goal` `cell`: true for `yes`, false for `no`. Throws an
  * {@link InvalidMetricException} if the cell is empty or has other values.
  * @param {Cell} cell
  * @returns {boolean}
  */
-function yesNoGoal(cell) {
-  if (isEmpty(cell)) throw new InvalidMetricException('no goal. For a yesno metric, use yes or no.');
-  const value = yesNoValue(cell);
+function checkGoal(cell) {
+  if (isEmpty(cell)) throw new InvalidMetricException('no goal. For a check metric, use yes or no.');
+  const value = yesNoOf(cell);
   if (value === null) {
-    throw new InvalidMetricException(`invalid goal "${cellText(cell)}". For a yesno metric, use yes or no.`);
+    throw new InvalidMetricException(`invalid goal "${cellText(cell)}". For a check metric, use yes or no.`);
   }
-  return value === 1;
+  return value;
 }
 
 /**
@@ -296,7 +302,7 @@ export function parseLog(rows, metrics) {
       if (value !== null) {
         entries.push({ row: i + 1, date, metricId: id, value });
       } else {
-        const problem = metric instanceof YesNoMetric ? 'yesno value must be yes or no' : 'value is not a number';
+        const problem = metric instanceof CheckMetric ? 'check value must be x' : 'value is not a number';
         warnings.push(`${at}, column ${columnLetter(c)}: ${problem}`);
       }
     }
@@ -347,7 +353,7 @@ export function logDate(cell) {
  * @returns {number | null}
  */
 function logValue(metric, cell) {
-  if (metric instanceof YesNoMetric) return yesNoValue(cell);
+  if (metric instanceof CheckMetric) return checkValue(cell);
   if (typeof cell === 'number') return cell;
   if (typeof cell === 'string') return parseNumber(cell.trim());
   return null;
@@ -381,70 +387,77 @@ export function textDateRows(rows) {
 }
 
 /**
- * Reads a yesno cell: `yes` is 1, `no` is 0. Case and spaces do not matter.
- *
- * Old app versions wrote `1` for yes, and a checked checkbox is `TRUE`: both are yes. `0` and `FALSE` are no. Returns
- * null for other values.
+ * Reads a `Log` cell of a check metric: `x` is 1. Case and spaces do not matter, so `X` is also 1. Returns null for
+ * other values. An empty cell has no value: the parser skips it.
  * @param {Cell} cell
  * @returns {number | null}
  */
-function yesNoValue(cell) {
-  if (cell === true) return 1;
+function checkValue(cell) {
+  return typeof cell === 'string' && cell.trim().toLowerCase() === CHECK_VALUE ? 1 : null;
+}
+
+/**
+ * Reads a `yes` or `no` cell: `yes` is true, `no` is false. Case and spaces do not matter. Returns null for other
+ * values.
+ *
+ * Old app versions wrote `1` for yes, and a checked checkbox is `TRUE`: both are yes. `0` and `FALSE` are no.
+ * @param {Cell} cell
+ * @returns {boolean | null}
+ */
+function yesNoOf(cell) {
+  if (typeof cell === 'boolean') return cell;
   if (typeof cell === 'number') {
-    if (cell === 1) return 1;
-    if (cell === 0) return 0;
+    if (cell === 1) return true;
+    if (cell === 0) return false;
     return null;
   }
   if (typeof cell === 'string') {
     const text = cell.trim().toLowerCase();
-    if (text === 'yes' || text === 'true' || text === '1') return 1;
-    if (text === 'no' || text === 'false' || text === '0') return 0;
+    if (text === 'yes' || text === 'true' || text === '1') return true;
+    if (text === 'no' || text === 'false' || text === '0') return false;
   }
   return null;
 }
 
 /**
- * A `Log` cell with a yesno value of an old app version, and its new value.
+ * A `Log` cell of a check metric with a value of an old app version, and its new value.
  * @typedef {object} LegacyCell
  * @property {number} row The 1-based row number.
  * @property {number} column The 0-based column index.
- * @property {string} value `yes` or `no`.
+ * @property {string} value `x`, or an empty text that clears the cell.
  */
 
 /**
- * The `Log` cells of yesno metrics that have a value of an old app version, and the new value of each cell.
+ * The `Log` cells of check metrics that have a value of an old app version, and the new value of each cell.
  *
- * Old versions wrote `1` for yes. `1`, `TRUE` and `0`, also as text, become `yes` or `no`. Cells with `yes` or `no`,
- * empty cells and invalid values do not change. `rows` includes the header row.
+ * Old versions wrote `yes` and `no`, and before that `1` and `0`. `yes`, `1` and `TRUE`, also as text, become `x`.
+ * `no`, `0` and `FALSE` become empty: a day without `x` has no value. Cells with `x`, empty cells and invalid values do
+ * not change. `rows` includes the header row.
  * @param {Cell[][]} rows
  * @param {Map<string, Metric>} metrics The metrics by id.
  * @returns {LegacyCell[]}
  */
-export function legacyYesNoCells(rows, metrics) {
+export function legacyCheckCells(rows, metrics) {
   if (rows.length === 0) return [];
   const seen = new Set();
   /** @type {number[]} */
   const columns = [];
   for (let c = 1; c < rows[0].length; c++) {
     const id = cellText(rows[0][c]).trim();
-    if (metrics.get(id) instanceof YesNoMetric && !seen.has(id)) {
+    if (metrics.get(id) instanceof CheckMetric && !seen.has(id)) {
       seen.add(id);
       columns.push(c);
     }
   }
-  /**
-   * @param {Cell} cell
-   * @returns {boolean} True if the cell has a value of this app version.
-   */
-  const isNew = (cell) => typeof cell === 'string' && ['yes', 'no'].includes(cell.trim().toLowerCase());
   /** @type {LegacyCell[]} */
   const result = [];
   for (let i = 1; i < rows.length; i++) {
     for (const c of columns) {
       const cell = cellAt(rows[i], c);
-      if (isEmpty(cell) || isNew(cell)) continue;
-      const value = yesNoValue(cell);
-      if (value !== null) result.push({ row: i + 1, column: c, value: value === 1 ? 'yes' : 'no' });
+      // FALSE is empty for the app, but the cell keeps the text. Clear it too.
+      if ((cell !== false && isEmpty(cell)) || checkValue(cell) !== null) continue;
+      const yes = yesNoOf(cell);
+      if (yes !== null) result.push({ row: i + 1, column: c, value: yes ? CHECK_VALUE : '' });
     }
   }
   return result;

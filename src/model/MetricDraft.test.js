@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
 import { dayText } from './Format.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import {
   DraftField,
   GoalDirection,
@@ -72,10 +72,10 @@ describe('MetricDraft', () => {
     expect(/** @type {NumberMetric} */ (number).goal.usesTrend).toBe(true);
   });
 
-  test('a yes/no draft has no unit, no step and no number goal', () => {
-    const draft = water.copy({ kind: MetricKind.YES_NO, step: 'bad', target: 'bad', goalIsYes: false });
+  test('a check draft has no unit, no step and no number goal', () => {
+    const draft = water.copy({ kind: MetricKind.CHECK, step: 'bad', target: 'bad', goalIsYes: false });
     expect(draft.check('smoke').metric).toStrictEqual(
-      new YesNoMetric({ id: 'smoke', name: 'Water', icon: 'water_drop', group: 'Nutrition', goalIsYes: false }),
+      new CheckMetric({ id: 'smoke', name: 'Water', icon: 'water_drop', group: 'Nutrition', goalIsYes: false }),
     );
   });
 
@@ -97,7 +97,7 @@ describe('MetricDraft', () => {
         unit: 'cm',
         step: 0.5,
       }),
-      new YesNoMetric({ id: 'teeth', name: 'Teeth', icon: 'dentistry', group: 'Hygiene', goalIsYes: false }),
+      new CheckMetric({ id: 'teeth', name: 'Teeth', icon: 'dentistry', group: 'Hygiene', goalIsYes: false }),
     ];
     for (const m of metrics) expect(draftOf(m).check(m.id).metric, m.id).toStrictEqual(m);
   });
@@ -131,7 +131,7 @@ describe('MetricDraft', () => {
       rows(
         metricsHeader,
         ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten'],
-        ['read', 'Read', 'yesno', '', '', '', 'menu_book', ''],
+        ['read', 'Read', 'check', '', '', '', 'menu_book', ''],
       ),
     );
     const waist = draftOf(table.invalid[0]);
@@ -139,15 +139,15 @@ describe('MetricDraft', () => {
     expect(waist.check('waist').errors.get(DraftField.TARGET)).toBe('Enter a number.');
     const read = draftOf(table.invalid[1]);
     expect(read.check('read').metric).toStrictEqual(
-      new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book', goalIsYes: true }),
+      new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book', goalIsYes: true }),
     );
   });
 
   test('the draft of a deleted metric has a name from the id', () => {
-    const draft = draftOf({ id: 'morning_teeth', values: 3, lastDay: null, isYesNo: true });
+    const draft = draftOf({ id: 'morning_teeth', values: 3, lastDay: null, isCheck: true });
     expect(draft.name).toBe('Morning teeth');
-    expect(draft.kind).toBe(MetricKind.YES_NO);
-    const steps = draftOf({ id: 'steps', values: 3, lastDay: null, isYesNo: false });
+    expect(draft.kind).toBe(MetricKind.CHECK);
+    const steps = draftOf({ id: 'steps', values: 3, lastDay: null, isCheck: false });
     expect(steps.kind).toBe(MetricKind.NUMBER);
     expect(steps.check('steps').errors.get(DraftField.TARGET)).toBe('Enter a number.');
   });
@@ -158,10 +158,10 @@ describe('MetricDraft', () => {
     expect(check.errors).toEqual(new Map([[DraftField.TARGET, 'Enter a number.']]));
   });
 
-  test('a metric with values cannot change between yes/no and the other kinds', () => {
+  test('a metric with values cannot change between check and the other kinds', () => {
     expect(canChangeKind(MetricKind.NUMBER, MetricKind.COUNT, true)).toBe(true);
-    expect(canChangeKind(MetricKind.YES_NO, MetricKind.COUNT, true)).toBe(false);
-    expect(canChangeKind(MetricKind.YES_NO, MetricKind.COUNT, false)).toBe(true);
+    expect(canChangeKind(MetricKind.CHECK, MetricKind.COUNT, true)).toBe(false);
+    expect(canChangeKind(MetricKind.CHECK, MetricKind.COUNT, false)).toBe(true);
   });
 
   test('the summaries show the kind, the unit and the group, but not the goal', () => {
@@ -176,8 +176,8 @@ describe('MetricDraft', () => {
     });
     expect(metricSummary(weight)).toBe('Number · kg · Health');
     expect(detailSummary(weight)).toBe('Number · kg');
-    expect(detailSummary(new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Yes/no');
-    expect(metricSummary(new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Yes/no');
+    expect(detailSummary(new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Check');
+    expect(metricSummary(new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Check');
   });
 
   test('the goal examples give the points of three values', () => {
@@ -202,7 +202,7 @@ describe('MetricDraft', () => {
     expect(water.copy({ start: '2' }).previewGoal()).toStrictEqual(new NumberGoal({ target: 8, from: 2 }));
     expect(water.copy({ start: '9' }).previewGoal()).toBeNull();
     expect(water.copy({ target: '' }).previewGoal()).toBeNull();
-    expect(water.copy({ kind: MetricKind.YES_NO }).previewGoal()).toBeNull();
+    expect(water.copy({ kind: MetricKind.CHECK }).previewGoal()).toBeNull();
   });
 
   test('equals compares the values, not the objects', () => {
@@ -220,15 +220,15 @@ describe('MetricDraft', () => {
      */
     const textOn = (today) => (d) => dayText(d, today);
     const thisYear = textOn(Day.of(2026, 11, 28));
-    expect(deletedSummary({ id: 's', values: 142, lastDay: Day.of(2026, 10, 30), isYesNo: false }, thisYear)).toBe(
+    expect(deletedSummary({ id: 's', values: 142, lastDay: Day.of(2026, 10, 30), isCheck: false }, thisYear)).toBe(
       '142 values · last on Oct 30',
     );
-    expect(deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isYesNo: false }, thisYear)).toBe(
+    expect(deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isCheck: false }, thisYear)).toBe(
       '1 value · last on Oct 3',
     );
     expect(
-      deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isYesNo: false }, textOn(Day.of(2027, 1, 2))),
+      deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isCheck: false }, textOn(Day.of(2027, 1, 2))),
     ).toBe('1 value · last on Oct 3, 2026');
-    expect(deletedSummary({ id: 's', values: 0, lastDay: null, isYesNo: false }, thisYear)).toBe('No values');
+    expect(deletedSummary({ id: 's', values: 0, lastDay: null, isCheck: false }, thisYear)).toBe('No values');
   });
 });

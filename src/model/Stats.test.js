@@ -1,22 +1,19 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
 import { withoutFloatNoise } from './LogEntry.js';
-import { parseLog } from './Parse.js';
 import {
   HISTOGRAM_BINS,
   STRENGTH_WEIGHT,
   TREND_WEIGHT,
   bestWeekday,
+  checkStats,
   countStats,
   numberStats,
   streakLengths,
   strength,
   trend,
-  yesNoStates,
   withoutOpenToday,
-  yesNoStats,
 } from './Stats.js';
-import { byId, meditate, rows } from './testing/Fixtures.js';
 
 describe('Stats', () => {
   // 2026-09-28 is a Monday.
@@ -32,53 +29,53 @@ describe('Stats', () => {
    */
   const range = (n) => Array.from({ length: n }, (_, i) => day(i));
 
-  // Mo yes, Tu yes, We no, Th (none), Fr yes, Sa yes, Su yes.
-  const states = new Map([
-    [day(0), true],
-    [day(1), true],
-    [day(2), false],
-    [day(4), true],
-    [day(5), true],
-    [day(6), true],
+  // Mo x, Tu x, We and Th without x, Fr x, Sa x, Su x.
+  const values = new Map([
+    [day(0), 1],
+    [day(1), 1],
+    [day(4), 1],
+    [day(5), 1],
+    [day(6), 1],
   ]);
+  const checked = new Set(values.keys());
 
-  test('yesNoStats counts yes, no and the days without entry', () => {
-    const s = yesNoStats(states, range(7), day(6));
-    expect([s.yes, s.no, s.none, s.days]).toEqual([5, 1, 1, 7]);
+  test('checkStats counts the days with x', () => {
+    const s = checkStats(checked, range(7), day(6));
+    expect([s.checked, s.days]).toEqual([5, 7]);
     expect(s.rate).toBeCloseTo(5 / 7, 9);
   });
 
-  test('yesNoStats streaks: current, longest and all runs', () => {
-    const s = yesNoStats(states, range(7), day(6));
+  test('checkStats streaks: current, longest and all runs', () => {
+    const s = checkStats(checked, range(7), day(6));
     expect([s.currentStreak, s.longestStreak]).toEqual([3, 3]);
     expect(s.streaks).toEqual([2, 3]);
-    // Today without entry yet: the current streak counts up to yesterday.
-    expect(yesNoStats(states, range(8), day(7)).currentStreak).toBe(3);
+    // Today without x yet: the current streak counts up to yesterday.
+    expect(checkStats(checked, range(8), day(7)).currentStreak).toBe(3);
   });
 
   test('withoutOpenToday drops today only if today has no value', () => {
-    expect(withoutOpenToday(range(8), states, day(7))).toEqual(range(7));
-    expect(withoutOpenToday(range(7), states, day(6))).toEqual(range(7));
+    expect(withoutOpenToday(range(8), values, day(7))).toEqual(range(7));
+    expect(withoutOpenToday(range(7), values, day(6))).toEqual(range(7));
     // A period that ends before today keeps all its days.
-    expect(withoutOpenToday(range(4), states, day(7))).toEqual(range(4));
+    expect(withoutOpenToday(range(4), values, day(7))).toEqual(range(4));
   });
 
-  test('yesNoStats weekday rates', () => {
-    expect(yesNoStats(states, range(7), day(6)).weekdayRates).toEqual([1, 1, 0, 0, 1, 1, 1]);
+  test('checkStats weekday rates', () => {
+    expect(checkStats(checked, range(7), day(6)).weekdayRates).toEqual([1, 1, 0, 0, 1, 1, 1]);
   });
 
-  test('yesNoStats strength grows with yes and goes down without', () => {
-    const s = yesNoStats(states, range(7), day(6));
+  test('checkStats strength grows with x and goes down without', () => {
+    const s = checkStats(checked, range(7), day(6));
     expect(s.strength[0]).toBeCloseTo(STRENGTH_WEIGHT, 9);
     expect(s.strength[2]).toBeLessThan(s.strength[1]);
     expect(s.strength[6]).toBeGreaterThan(s.strength[3]);
   });
 
-  test('yesNoStats strength starts at the first entry before the period', () => {
-    const s = yesNoStats(new Map([[day(0), true]]), [day(1)], day(1));
+  test('checkStats strength starts at the first x before the period', () => {
+    const s = checkStats(new Set([day(0)]), [day(1)], day(1));
     expect(s.strength.length).toBe(1);
     expect(s.strength[0]).toBeCloseTo(STRENGTH_WEIGHT * (1 - STRENGTH_WEIGHT), 9);
-    expect(yesNoStats(new Map(), range(2), day(1)).strength).toEqual([0, 0]);
+    expect(checkStats(new Set(), range(2), day(1)).strength).toEqual([0, 0]);
   });
 
   test('strength moves to the value of each day and stays the same on a day without a value', () => {
@@ -98,28 +95,8 @@ describe('Stats', () => {
     expect(strength(new Map([[day(5), 1]]), range(2))).toEqual([0, 0]);
   });
 
-  test('yesNoStats with no days has no strength', () => {
-    expect(yesNoStats(states, [], day(6)).strength).toEqual([]);
-  });
-
-  test('yesNoStates reads yes as true and no as false from the last row of a day', () => {
-    const log = parseLog(
-      rows(
-        ['date', 'meditate'],
-        ['2026-09-28', 'yes'],
-        ['2026-09-29', 'yes'],
-        ['2026-09-29', 'no'],
-        ['2026-09-30', 'yes'],
-        ['2026-09-30', ''],
-      ),
-      byId(meditate),
-    ).table;
-    expect(yesNoStates(meditate, log)).toEqual(
-      new Map([
-        [day(0), true],
-        [day(1), false],
-      ]),
-    );
+  test('checkStats with no days has no strength', () => {
+    expect(checkStats(checked, [], day(6)).strength).toEqual([]);
   });
 
   const counts = new Map([

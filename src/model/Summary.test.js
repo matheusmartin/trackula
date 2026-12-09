@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
 import { metricDayKey } from './LogEntry.js';
 import { parseLog } from './Parse.js';
-import { dayValues, metricValues, nearestDay } from './Summary.js';
+import { metricValues, nearestDay } from './Summary.js';
 import { byId, meditate, rows, water, weight } from './testing/Fixtures.js';
 
 describe('Summary', () => {
@@ -11,22 +11,20 @@ describe('Summary', () => {
   const d29 = Day.of(2026, 9, 29);
   const d30 = Day.of(2026, 9, 30);
 
-  test('dayValues gives the values of the metric and leaves out a no day like a day without a value', () => {
+  test('metricValues gives the values of the metric: 1 for the x of a check metric', () => {
     const log = parseLog(
-      rows(['date', 'meditate', 'water'], ['2026-09-28', 'yes', 8], ['2026-09-29', 'no', ''], ['2026-09-30', 'yes', 5]),
+      rows(['date', 'meditate', 'water'], ['2026-09-28', 'x', 8], ['2026-09-29', '', ''], ['2026-09-30', 'X', 5]),
       metrics,
     ).table;
-    expect(dayValues(water, log)).toEqual(
+    expect(metricValues(water, log)).toEqual(
       new Map([
         [d28, 8],
         [d30, 5],
       ]),
     );
-    expect([...dayValues(meditate, log).keys()]).toEqual([d28, d30]);
     expect(metricValues(meditate, log)).toEqual(
       new Map([
         [d28, 1],
-        [d29, 0],
         [d30, 1],
       ]),
     );
@@ -41,14 +39,14 @@ describe('Summary', () => {
     expect(metricValues(water, log).get(d29) ?? null).toBe(log.valueAt('water', d29));
   });
 
-  test('dayValues adds the count taps that are not written yet', () => {
+  test('metricValues adds the count taps that are not written yet', () => {
     const p = parseLog(rows(['date', 'water'], ['2026-09-29', 8], ['2026-09-30', 1]), metrics);
     const pending = new Map([
       [metricDayKey('water', d29), [{ delta: 1 }, { delta: 1 }]],
       [metricDayKey('water', d30), [{ delta: -1 }]],
       [metricDayKey('weight', d29), [{ delta: 5 }]],
     ]);
-    expect(dayValues(water, p.table, pending)).toEqual(new Map([[d29, 10]]));
+    expect(metricValues(water, p.table, pending)).toEqual(new Map([[d29, 10]]));
   });
 
   test('nearestDay gives the nearest day before, else the nearest day after', () => {

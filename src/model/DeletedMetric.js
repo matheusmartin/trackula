@@ -1,8 +1,12 @@
 // The `Log` columns without a metric: the columns of deleted metrics. See docs/data-model.md.
+import { CHECK_VALUE } from './Metric.js';
 import { cellText, isEmpty, isValidMetricId, logDate } from './Parse.js';
 
 /** @import { Day } from './Day.js' */
 /** @import { Cell } from './Parse.js' */
+
+/** The values of a check metric: `x`, and the `yes` and `no` of old app versions. */
+const CHECK_TEXTS = [CHECK_VALUE, 'yes', 'no'];
 
 /**
  * A `Log` column without a metric: the column of a deleted metric. Its values stay in the sheet, so the app can show
@@ -11,8 +15,8 @@ import { cellText, isEmpty, isValidMetricId, logDate } from './Parse.js';
  * @property {string} id The column header: the id of the deleted metric.
  * @property {number} values The number of cells with a value.
  * @property {Day | null} lastDay The last day with a value. Null if the column has no values.
- * @property {boolean} isYesNo True if the column has values and all of them are `yes` or `no`: the metric was of kind
- *   `yesno`.
+ * @property {boolean} isCheck True if the column has values and all of them are `x`, or the `yes` and `no` of old app
+ *   versions: the metric was of kind `check`.
  */
 
 /**
@@ -50,7 +54,7 @@ export function deletedMetrics(rows, metricIds) {
       id: cellText(header[c]).trim(),
       values: cells.length,
       lastDay,
-      isYesNo: cells.length > 0 && cells.every((row) => ['yes', 'no'].includes(cellText(row[c]).trim().toLowerCase())),
+      isCheck: cells.length > 0 && cells.every((row) => CHECK_TEXTS.includes(cellText(row[c]).trim().toLowerCase())),
     };
   });
 }

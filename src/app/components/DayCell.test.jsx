@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Day } from '../../model/Day.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { DayCell, ScoreCell } from './DayCell.jsx';
 
 /** @import { Metric } from '../../model/Metric.js' */
@@ -23,7 +23,7 @@ const coffee = new NumberMetric({
   goal: new NumberGoal({ target: 2, isMaximum: true }),
   unit: 'cups',
 });
-const read = new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
+const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
 
 /**
  * Shows the cell of `metric` on `day` with `value`, and returns it.
@@ -73,15 +73,16 @@ describe('DayCell', () => {
     expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
   });
 
-  test('a yes/no cell has no text: a yes is full, and a no has only a border', () => {
-    const yes = showCell(read, 1);
-    expect(yes.getAttribute('aria-label')).toBe('Read, Oct 3: yes, 1 point');
-    expect(yes.className).toBe('day-cell day-cell-value day-cell-full');
+  test('a check cell has no text: an x is full, and a day without x has only a border', () => {
+    const checked = showCell(read, 1);
+    expect(checked.getAttribute('aria-label')).toBe('Read, Oct 3: checked, 1 point');
+    expect(checked.className).toBe('day-cell day-cell-value day-cell-full');
+    expect(checked.textContent).toBe('');
     cleanup();
-    const no = showCell(read, 0);
-    expect(no.getAttribute('aria-label')).toBe('Read, Oct 3: no, 0 points');
-    expect(no.className).toBe('day-cell day-cell-none');
-    expect(no.textContent).toBe('');
+    const empty = showCell(read, null);
+    expect(empty.getAttribute('aria-label')).toBe('Read, Oct 3: no value');
+    expect(empty.className).toBe('day-cell day-cell-none');
+    expect(empty.textContent).toBe('');
   });
 
   test('a cell of a month calendar shows the day number above the value', () => {

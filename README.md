@@ -2,14 +2,14 @@
 
 # Trackula
 
-Trackula is a personal tracker for daily habits and body measurements. Each day, you record a few values: a yes or a
-no, a count, or a measurement. Each metric has a goal, and the app shows how near you are to your goals, day by day,
+Trackula is a personal tracker for daily habits and body measurements. Each day, you record a few values: a check
+(`x`) for a thing that occurred, a count, or a measurement. Each metric has a goal, and the app shows how near you are to your goals, day by day,
 as a score from 0 to 100%. All data stays in one Google Sheet that you own, and you can read and change it by hand.
 The app is for one person, on a phone and on a desktop. It has no server.
 
 ## What it does
 
-- **Today:** one tile for each metric. A tap records yes or adds a count, and a number tile has a ruler. Each value
+- **Today:** one tile for each metric. A tap writes `x` or adds a count, and a number tile has a ruler. Each value
   goes to the sheet at once, with an Undo message.
 - **Days:** the recent days of all metrics, as a table or as month calendars, to check and change them. The color of
   a day shows its points.

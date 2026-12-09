@@ -22,19 +22,21 @@ One row for each metric. The row order is the display order in the app.
 |-----------|---------|----------|-------------------------|-------------|
 | `id`      | text    | Yes      | lowercase, `a-z0-9_-`   | Stable key. It is the column header in the `Log` tab. Do not change it after first use. |
 | `name`    | text    | Yes      | any                     | Name that the app shows. You can change it at any time. |
-| `kind`    | text    | Yes      | `yesno`, `number`, `count` | `yesno`: done (`yes`) or not done (`no`). `number`: a measurement, for example a weight. `count`: an amount of the day, for example glasses of water. The kind sets the input and the charts of the app: see "Write model" in `docs/product.md`. |
-| `unit`    | text    | No       | any                     | Example: `kg`, `glasses`, `steps`. Empty for `yesno`. |
+| `kind`    | text    | Yes      | `check`, `number`, `count` | `check`: a thing that occurs on a day or does not occur, for example meditation or a coffee. `number`: a measurement, for example a weight. `count`: an amount of the day, for example glasses of water. The kind sets the input and the charts of the app: see "Write model" in `docs/product.md`. |
+| `unit`    | text    | No       | any                     | Example: `kg`, `glasses`, `steps`. Empty for `check`. |
 | `step`    | number  | No       | > 0                     | Input step for `number` and `count`. Example: `0.1` for weight. Default: `1`. |
 | `group`   | text    | No       | any                     | Groups metrics on the screen. Example: `habits`, `body`. |
 | `icon`    | text    | Yes      | Material Symbols name or emoji | Icon next to the name, and in the title of the detail screen. A lowercase name (`a-z`, `0-9`, `_`) is a [Material Symbols](https://fonts.google.com/icons) icon, for example `water_drop`. Other text shows as it is, for example `💧`. A row without icon is invalid: the app shows a warning and does not show the metric. |
-| `goal`    | text or number | Yes | `yesno`: `yes`, `no`. `number`, `count`: for example `at least 8`, `at most 80 from 83 trend` | The goal. It gives the points of the metric in the [score](#score). See [Goal](#goal). Each metric must have a goal. A row without goal or with an invalid goal is invalid: the app shows a warning and does not show the metric. |
+| `goal`    | text or number | Yes | `check`: `yes`, `no`. `number`, `count`: for example `at least 8`, `at most 80 from 83 trend` | The goal. It gives the points of the metric in the [score](#score). See [Goal](#goal). Each metric must have a goal. A row without goal or with an invalid goal is invalid: the app shows a warning and does not show the metric. |
 
 Rules:
 
 - To hide a metric, delete its row. Its `Log` column and values stay in the sheet, and the app ignores them. To show the metric again, add the row again with the same `id`. The metrics screen does both: Delete and Restore.
 - The app ignores other columns. Older sheets have `per_day` and `active` columns: you can delete them.
 - Older sheets can have no `icon` column. Then the app shows an error. Add the column with an icon in each row.
-- Older sheets can have no `goal` column, or rows without goal. Older app versions accepted them: an empty goal was `yes` for `yesno`, and no goal for `number` and `count`. Now these rows are invalid. Fix them in the [metrics screen](#metrics-screen): "Fix" opens each row, and the first save adds the `goal` column. Or add the goals in the sheet.
+- Older app versions wrote the kind `yesno`. The app reads it as `check`. A save in the metrics screen writes `check`.
+  The `kind` rule marks `yesno` as invalid: change it to `check` in the sheet.
+- Older sheets can have no `goal` column, or rows without goal. Older app versions accepted them: an empty goal was `yes` for `check`, and no goal for `number` and `count`. Now these rows are invalid. Fix them in the [metrics screen](#metrics-screen): "Fix" opens each row, and the first save adds the `goal` column. Or add the goals in the sheet.
 
 Example:
 
@@ -42,7 +44,7 @@ Example:
 |----------|----------|--------|---------|------|--------|------------------|--------------------|
 | weight   | Weight   | number | kg      | 0.1  | body   | monitor_weight   | at most 80 from 83 |
 | waist    | Waist    | number | cm      | 0.5  | body   | straighten       | at most 90 from 95 |
-| meditate | Meditate | yesno  |         |      | habits | self_improvement | yes                |
+| meditate | Meditate | check  |         |      | habits | self_improvement | yes                |
 | water    | Water    | count  | glasses | 1    | habits | 💧               | at least 8         |
 | reading  | Reading  | count  | min     | 5    | habits | menu_book        | at least 20        |
 
@@ -61,7 +63,7 @@ to the tab:
 - Save writes only the columns of the table above. The other columns of the row do not change. The app writes text
   as it is, so a name such as `=1+1` stays text. The goal is in words: `at least 8`, `at most 80 from 83 trend`. So
   an older goal such as `>= 8` becomes `at least 8` after a save.
-- A metric with values cannot change between `yesno` and the other kinds: its values would become invalid. `number`
+- A metric with values cannot change between `check` and the other kinds: its values would become invalid. `number`
   and `count` use the same values, so a change between them is always possible.
 - Delete removes the row of the metric. Its `Log` column and values stay. "Deleted metrics" lists the `Log` columns
   without a metric, with their number of values and the last day. Restore writes a new row with the `id` of the
@@ -79,6 +81,12 @@ to the tab:
   gives new scores.
 
 ### Goal
+
+The `goal` cell of a `check` metric is `yes` or `no`. Case does not matter.
+
+- `yes`: do it. A day with `x` gives 1 point, a day without `x` 0 points. Example: meditate.
+- `no`: stop it. A day without `x` gives 1 point, a day with `x` 0 points. Example: coffee. The `x` still means that
+  the thing occurred: the goal does not change what you record.
 
 The `goal` cell of a `number` or `count` metric has up to 4 parts, in this order. Case does not matter.
 
@@ -115,7 +123,7 @@ One row for each day, one column for each metric. Rows are not sorted. The app s
 | Column          | Type   | Required | Values        | Description |
 |-----------------|--------|----------|---------------|-------------|
 | A: `date`       | date   | Yes      | a date, shown as `YYYY-MM-DD` | The day. Maximum one row for each day. Can be a past day. |
-| B, C, …: metric `id` | number, or `yes` / `no` | No | number, `yes`, `no` | The value of the metric on that day. Empty means no value. For `yesno`: `yes` or `no`. |
+| B, C, …: metric `id` | number, or `x` | No | number, `x` | The value of the metric on that day. Empty means no value. For `check`: `x`. |
 | `Score`         | number | No       | 0 to 100      | The [score](#score) of the day of the row. The app writes it. Do not edit it: the app writes it again. |
 
 Rules:
@@ -124,9 +132,12 @@ Rules:
 - The app adds a column at the end when a metric has no column, or when the tab has no `Score` column. The app does
   this when it loads the sheet.
 - The column order does not matter. You can move columns.
-- `yesno`: `yes` means "done", `no` means "not done". Case does not matter. An empty cell means no value: the
-  [score](#score) counts it as `no`.
-  - Old app versions wrote `1` for `yes`. When the app opens the sheet, it changes these cells to `yes` (and `0` to `no`). It does not change empty cells.
+- `check`: `x` means that the thing occurred on the day. Case does not matter. An empty cell means that it did not
+  occur: there is no value for "not". The [score](#score) counts the empty cell. A tap in the app writes `x`, and a
+  second tap clears the cell.
+  - Old app versions wrote `yes` and `no`, and before that `1` and `0`, or `TRUE` and `FALSE`. When the app opens
+    the sheet, it changes `yes`, `1` and `TRUE` to `x`, and clears `no`, `0` and `FALSE`. It does not change empty
+    cells, or other values: the app shows a warning for them.
 - `number` and `count`: one value for each day. For an amount, for example glasses of water, it is the total of the
   day. The sheet does not keep each tap.
 - The app adds a row when a day has no row. It does not delete rows. A row with only a date is valid.
@@ -135,10 +146,10 @@ Example:
 
 | date       | weight | meditate | water | reading | Score |
 |------------|--------|----------|-------|---------|-------|
-| 2026-09-29 | 82.4   |          | 8     | 20      | 73.3  |
-| 2026-09-30 | 82.1   | yes      | 5     | 25      | 73.1  |
+| 2026-09-29 | 82.4   |          | 8     | 20      | 55    |
+| 2026-09-30 | 82.1   | x        | 5     | 25      | 73.1  |
 
-Result in the app for 2026-09-30: weight 82.1 kg, meditate done, water 5 glasses, reading 25 min, score 73.1%.
+Result in the app for 2026-09-30: weight 82.1 kg, meditate checked, water 5 glasses, reading 25 min, score 73.1%.
 
 ## Score
 
@@ -148,23 +159,29 @@ values and the goals.
 
 Which metrics count on a day:
 
-- A `yesno` or `count` metric counts on each day from its first value to today, and on each later day with a row,
-  for example a row of a day after today. A day without a value has the value 0: `no` for `yesno`, and 0 for
-  `count`. This is also true for a day without a row. So a day that you do not record gives the same points as a day
-  with `no` or 0. Examples: the goal `yes` gives 0, the goal `no` gives 1, `at least 8` gives 0, `at most 2` gives 1.
+- A `check` or `count` metric counts on each day from the first value of the `Log` tab to today, and on each later
+  day with a row, for example a row of a day after today. The first value of the `Log` tab is the first day with a
+  value of any metric. So a metric counts also before its own first value. A day without a value is a day without
+  `x` for `check`, and 0 for `count`. This is also true for a day without a row. Examples: the goal `yes` gives 0,
+  the goal `no` gives 1, `at least 8` gives 0, `at most 2` gives 1.
+- So a new `check` or `count` metric also counts on all past days from the first value of the `Log` tab. It changes
+  the scores of these days. Example: a new metric with the goal `yes` lowers them, and one with the goal `no` raises
+  them.
 - A `number` metric counts only on the days with a value. It is a measurement, not a task for each day. For an amount
   for each day, for example minutes of reading, use `count`.
 - A day where no metric counts has no score. Example: the days before the first value.
 
 | Kind     | Points | Example |
 |----------|--------|---------|
-| `yesno`  | 1 if the value is the goal. Else 0. No value is `no`. | Goal `yes`: `yes` gives 1, no value gives 0. Goal `no`: `no` and no value give 1. |
+| `check`  | 1 for `x` with the goal `yes`, or for no `x` with the goal `no`. Else 0. | Goal `yes`: `x` gives 1, no `x` gives 0. Goal `no`: no `x` gives 1, `x` gives 0. |
 | `count`  | 1 if the value reaches the goal. Else the part of the way from the start to the target. See [Goal](#goal). No value is 0. | `at least 8`: 5 gives 0.625, 10 gives 1, no value gives 0. `at most 2`: no value gives 1. |
 | `number` | The same as `count`, but only on the days with a value. With `trend`, the points come from the trend of the day. | `at most 80 from 83`: 82.1 gives 0.3. 79.5 gives 1. |
 
-Example, with the metrics above, for 2026-09-30: weight 82.1 is 0.3 of the way from 83 to 80 (0.3), meditate `yes`
+Example, with the metrics above, for 2026-09-30: weight 82.1 is 0.3 of the way from 83 to 80 (0.3), meditate `x`
 (1), water 5 of 8 (0.625), reading 25 for at least 20 (1). The average is (0.3 + 1 + 0.625 + 1) / 4 = 0.73125, so
-the score is 73.1. On 2026-09-29, meditate does not count yet: its first value is on 2026-09-30.
+the score is 73.1. On 2026-09-29, meditate has no `x` (0), but it counts: 2026-09-29 is the first value of the `Log`
+tab. Weight 82.4 gives 0.2, water 1 and reading 1: (0.2 + 0 + 1 + 1) / 4 = 0.55, so the score is 55. Waist has no
+value: it is a `number` metric, so it does not count.
 
 The trend:
 
@@ -188,7 +205,8 @@ Rules:
   - a new goal, a new `kind` or a deleted metric in the `Metrics` tab. A new goal also changes the score of the past
     days.
   - for a `trend` goal, a new, changed or deleted value also changes the score of the later days with a value,
-  - for a `yesno` or `count` metric, a new first value also changes the score of the days after it.
+  - a new first value of the `Log` tab also changes the score of the days after it: each `check` and `count` metric
+    counts on them.
 - If you change the sheet by hand while the app is open, the scores change at the next load. Use the reload button.
 - If the app cannot write the scores, for example in a view-only sheet or at the request limit of the Sheets API, it
   shows a warning and continues. The next load tries again.
@@ -210,7 +228,7 @@ Rules:
 
 ### Layer 1: app writes
 
-- The model makes only valid writes. Example: a `YesNoMetric` writes only `yes` or `no`.
+- The model makes only valid writes. Example: a `CheckMetric` writes only `x`, or clears the cell.
 - The app reads the `Log` tab again before each write. This keeps row numbers correct after manual edits.
 
 ### Layer 2: sheet data validation
@@ -222,8 +240,8 @@ The app adds these rules when it adds a missing tab or a missing `Log` column, a
 | `Log!A2:A`            | Valid date. Sheets also shows a date picker.                                       | Column type           |
 | `Log` `number` or `count` column | Custom formula: `=ISNUMBER(B2)`                                         | Column type           |
 | `Log` `Score` column  | Custom formula: `=ISNUMBER(G2)`                                                    | Column type           |
-| `Log` `yesno` column  | Dropdown: `yes`, `no`                                                              | Enum                  |
-| `Metrics` column `kind`    | Dropdown: `yesno`, `number`, `count`                                          | Enum                  |
+| `Log` `check` column  | Dropdown: `x`                                                                      | Enum                  |
+| `Metrics` column `kind`    | Dropdown: `check`, `number`, `count`                                          | Enum                  |
 | `Metrics` column `icon`    | Custom formula: `=OR(REGEXMATCH(I2, "^[a-z0-9_]+$"), LEN(I2) <= 16)`          | Check constraint      |
 | `Metrics` column `goal`    | Custom formula: `=OR(ISNUMBER(J2), REGEXMATCH(LOWER(TO_TEXT(J2)), "^ *(yes\|no\|(at +least\|at +most\|<=\|>=)? *-?[0-9]+([.][0-9]+)?( +from +-?[0-9]+([.][0-9]+)?)?( +trend)?) *$"))` | Check constraint |
 
@@ -241,7 +259,7 @@ The `Metrics` rules:
 
 The `Log` rules:
 
-- Each metric column gets the rule of its metric `kind` each time the app opens the sheet. So a changed `kind` also changes the rule, and a sheet from an older app version accepts `yes` and `no`.
+- Each metric column gets the rule of its metric `kind` each time the app opens the sheet. So a changed `kind` also changes the rule, and a sheet from an older app version accepts `x`.
 - The `Score` column gets the number rule.
 - Do not add your own rules to the metric columns: the app replaces them.
 
@@ -262,7 +280,7 @@ Limits:
 - The app shows the number of warnings in one line at the top of the views, and lists them in the metrics screen: the
   invalid `Metrics` rows under "Rows with problems", the others under "Other problems in the sheet".
 - The app ignores a `Log` row with an invalid `date`, and shows a warning.
-- The app ignores a `Log` cell that is not a number (or not `yes` or `no` for `yesno`), and shows a warning.
+- The app ignores a `Log` cell that is not a number (or not `x` for `check`), and shows a warning.
 - The app ignores a `Log` column with no metric, for example of a deleted metric. It shows no warning.
 - If a day has 2 or more rows, the app uses the last row and shows a warning. Sheets does not block a second row for the same day: a cell can have only one rule, and the date column uses the valid-date rule.
 - The app ignores a `Metrics` row with a missing or invalid `id`, `kind` or `goal`, or without `icon`, and shows a

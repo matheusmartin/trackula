@@ -1,5 +1,5 @@
-// The chart kinds of the chart cards: bars, stacked bars, lines, a donut, bars over time and range bars.
-import { barLabel, barTitle, formatNumber, formatPercent } from '../../model/Format.js';
+// The chart kinds of the chart cards: bars, stacked bars, lines, bars over time and range bars.
+import { barLabel, barTitle, formatNumber } from '../../model/Format.js';
 import {
   COLUMN_UNITS,
   ChartCard,
@@ -339,94 +339,6 @@ export function LineChart({ title, description, days, values, trend = null, dots
             <span>{dayText(days[days.length - 1])}</span>
           </div>
         </div>
-      </div>
-    </ChartCard>
-  );
-}
-
-/**
- * One part of a {@link DonutChart}, with a CSS `color`.
- * @typedef {object} DonutPart
- * @property {string} label
- * @property {number} value
- * @property {string} color
- */
-
-/** The size of a {@link DonutChart}, in CSS pixels. */
-const DONUT_SIZE = 104;
-
-/**
- * A ring with one arc for each part, the `center` text in the middle, and a legend with totals and percentages. Each
- * arc has a tooltip with its label, its total and its percentage.
- * @param {object} props
- * @param {string} props.title
- * @param {string} props.description
- * @param {DonutPart[]} props.parts
- * @param {string} props.center
- * @returns {JSX.Element}
- */
-export function DonutChart({ title, description, parts, center }) {
-  const total = parts.reduce((sum, p) => sum + p.value, 0);
-  if (total === 0) {
-    return (
-      <ChartCard title={title} description={description}>
-        <NoValues />
-      </ChartCard>
-    );
-  }
-  // The radius of the ring is 40 % of the size, and its width 16 %.
-  const radius = DONUT_SIZE * 0.4;
-  const circumference = 2 * Math.PI * radius;
-  /**
-   * @param {DonutPart} part
-   * @returns {string}
-   */
-  const text = (part) => `${part.label}: ${part.value} · ${formatPercent(part.value / total)}`;
-  let start = 0;
-  return (
-    <ChartCard title={title} description={description}>
-      <div class="donut-chart">
-        <div class="donut-chart-ring">
-          <svg
-            class="donut-chart-svg"
-            viewBox={`0 0 ${DONUT_SIZE} ${DONUT_SIZE}`}
-            role="img"
-            aria-label={`${title}: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}
-          >
-            {parts.map((part) => {
-              if (part.value === 0) return null;
-              const length = (part.value / total) * circumference;
-              const offset = start;
-              start += length;
-              // A dash of the arc length on a circle that starts at the top and goes clockwise.
-              return (
-                <circle
-                  key={part.label}
-                  class="donut-chart-arc"
-                  cx={DONUT_SIZE / 2}
-                  cy={DONUT_SIZE / 2}
-                  r={coordinate(radius)}
-                  style={{
-                    stroke: part.color,
-                    strokeDasharray: `${coordinate(length)} ${coordinate(circumference)}`,
-                    strokeDashoffset: coordinate(-offset),
-                  }}
-                >
-                  <title>{text(part)}</title>
-                </circle>
-              );
-            })}
-          </svg>
-          <span class="donut-chart-center title-medium">{center}</span>
-        </div>
-        <ul class="donut-chart-legend">
-          {parts.map((part) => (
-            <li key={part.label} class="chart-legend-item body-small">
-              <span class="chart-swatch" style={{ backgroundColor: part.color }} />
-              {text(part)}
-            </li>
-          ))}
-        </ul>
       </div>
     </ChartCard>
   );

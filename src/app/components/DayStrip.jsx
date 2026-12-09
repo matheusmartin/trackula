@@ -49,7 +49,7 @@ function barColor(bar, pointColors) {
  * @param {object} props
  * @param {DayBar[]} props.bars One bar for each day, oldest first.
  * @param {string} props.label The text for screen readers.
- * @param {(bar: DayBar) => string} props.valueText Example: "yes", "6 glasses", "score 64%".
+ * @param {(bar: DayBar) => string} props.valueText Example: "checked, 1 point", "6 glasses", "score 64%".
  * @param {Day | null} [props.from] Default: null, no box.
  * @param {Day | null} [props.to] Default: null.
  * @param {((day: Day) => void) | null} [props.onPoint] Default: null.

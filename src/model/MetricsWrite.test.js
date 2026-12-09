@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { YesNoMetric } from './Metric.js';
+import { CheckMetric } from './Metric.js';
 import { InvalidMetricRow } from './MetricsTable.js';
 import {
   AddMetricsColumns,
@@ -37,13 +37,13 @@ describe('MetricsWrite', () => {
     rows(
       [...metricsHeader, 'notes'],
       ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', 'at most 80', 'mine'],
-      ['meditate', 'Meditate', 'yesno', '', '', '', 'self_improvement', 'yes'],
+      ['meditate', 'Meditate', 'check', '', '', '', 'self_improvement', 'yes'],
       [],
-      ['walk', 'Walk', 'yesno'],
+      ['walk', 'Walk', 'check'],
       ['water', 'Water', 'count', 'glasses', 1, '', 'water_drop', 'at least 8'],
     ),
   );
-  const read = new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
+  const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
 
   test('save writes the known columns in the row of the metric', () => {
     const writes = planSaveMetric(table, water.copy({ name: 'Drinks', isCount: true }));
@@ -70,7 +70,7 @@ describe('MetricsWrite', () => {
     const old = parseMetrics(
       rows(
         metricsHeader.filter((name) => name !== 'goal'),
-        ['read', 'Read', 'yesno', '', '', '', 'menu_book'],
+        ['read', 'Read', 'check', '', '', '', 'menu_book'],
       ),
     );
     expect(old.invalid.length).toBe(1);
@@ -88,13 +88,13 @@ describe('MetricsWrite', () => {
   test('a fix writes the invalid row that has the same cells', () => {
     expect(table.invalid.length).toBe(1);
     const walk = table.invalid[0];
-    const writes = planFixRow(table, walk, new YesNoMetric({ id: 'walk', name: 'Walk', icon: 'directions_walk' }));
+    const writes = planFixRow(table, walk, new CheckMetric({ id: 'walk', name: 'Walk', icon: 'directions_walk' }));
     expect(writes.length).toBe(1);
     expect(setCells(writes[0]).row).toBe(5);
     expect(planDeleteRow(table, walk)).toStrictEqual(new DeleteMetricRow(5));
 
     const changed = new InvalidMetricRow(walk.row, new Map([...walk.cells, ['name', 'Run']]), walk.problem);
-    expect(() => planFixRow(table, changed, new YesNoMetric({ id: 'walk', name: 'Walk', icon: 'x' }))).toThrow(
+    expect(() => planFixRow(table, changed, new CheckMetric({ id: 'walk', name: 'Walk', icon: 'x' }))).toThrow(
       ChangedRowException,
     );
   });

@@ -12,7 +12,6 @@ import {
   planCount,
   planNumber,
   planValue,
-  planYesNo,
 } from './LogEntry.js';
 import { NumberGoal, NumberMetric } from './Metric.js';
 import { parseLog } from './Parse.js';
@@ -22,24 +21,21 @@ describe('LogEntry', () => {
   const metrics = byId(weight, water, meditate);
   const d29 = Day.of(2026, 9, 29);
   const d30 = Day.of(2026, 9, 30);
-  const log = parseLog(rows(['date', 'weight', 'meditate', 'water'], ['2026-09-30', 82.1, 1]), metrics).table;
+  const log = parseLog(rows(['date', 'weight', 'meditate', 'water'], ['2026-09-30', 82.1, 'x']), metrics).table;
 
-  test('a yes/no check writes yes, an uncheck writes no, and no change returns null', () => {
-    expect(planYesNo(meditate, d30, log, false)).toStrictEqual(new SetCell(2, 2, 'no'));
-    // The log has the old value 1 on 2026-09-30. It is yes, so a check changes nothing.
-    expect(planYesNo(meditate, d30, log, true)).toBeNull();
+  test('a check metric clears a day with x, and x on a day with x changes nothing', () => {
+    expect(planValue(meditate, d30, null, log)).toStrictEqual(new SetCell(2, 2, null));
+    expect(planValue(meditate, d30, 1, log)).toBeNull();
   });
 
-  test('a day without a row gets a new row', () => {
-    expect(planYesNo(meditate, d29, log, true)).toStrictEqual(new AppendRow(d29, 2, 'yes'));
-    expect(new AppendRow(d29, 2, 'yes').toCells()).toEqual(['2026-09-29', '', 'yes']);
-    const write = planYesNo(meditate, d29, log, false);
-    expect(write).toBeInstanceOf(AppendRow);
-    expect(/** @type {AppendRow} */ (write).toCells()).toEqual(['2026-09-29', '', 'no']);
+  test('a day without a row gets a new row with x, and a clear of it changes nothing', () => {
+    expect(planValue(meditate, d29, 1, log)).toStrictEqual(new AppendRow(d29, 2, 'x'));
+    expect(new AppendRow(d29, 2, 'x').toCells()).toEqual(['2026-09-29', '', 'x']);
+    expect(planValue(meditate, d29, null, log)).toBeNull();
   });
 
-  test('cellValue gives yes and no for yes/no, and the number for number metrics', () => {
-    expect([1, 0, null].map((v) => cellValue(meditate, v))).toEqual(['yes', 'no', null]);
+  test('cellValue gives x or an empty cell for a check metric, and the number for number metrics', () => {
+    expect([1, 0, null].map((v) => cellValue(meditate, v))).toEqual(['x', null, null]);
     expect([cellValue(weight, 81.9), cellValue(water, null)]).toEqual([81.9, null]);
   });
 
@@ -56,7 +52,7 @@ describe('LogEntry', () => {
   });
 
   test('planValue sets the value of each kind, and null clears it', () => {
-    expect(planValue(meditate, d30, 0, log)).toStrictEqual(new SetCell(2, 2, 'no'));
+    expect(planValue(meditate, d30, null, log)).toStrictEqual(new SetCell(2, 2, null));
     expect(planValue(weight, d30, 81.9, log)).toStrictEqual(new SetCell(2, 1, 81.9));
     expect(planValue(weight, d30, null, log)).toStrictEqual(new SetCell(2, 1, null));
     expect(planValue(weight, d30, 82.1, log)).toBeNull();

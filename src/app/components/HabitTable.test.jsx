@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { Day, daysBetween } from '../../model/Day.js';
 import { LogTable } from '../../model/LogEntry.js';
 import { DayLayout } from '../../model/MainView.js';
-import { YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric } from '../../model/Metric.js';
 import { HabitTable, tableDays, tableLayout } from './HabitTable.jsx';
 
 /** @import { DayLayout as Layout } from '../../model/MainView.js' */
@@ -12,13 +12,10 @@ afterEach(cleanup);
 
 const today = Day.of(2026, 10, 3);
 const days = daysBetween(today.addDays(-4), today);
-const read = new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
-// Read: yes on Sep 30, no on Oct 1. No value today.
+const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
+// Read: x on Sep 30. Oct 1 has a row, but no x. No value today.
 const log = new LogTable(
-  [
-    { row: 2, date: Day.of(2026, 9, 30), metricId: 'read', value: 1 },
-    { row: 3, date: Day.of(2026, 10, 1), metricId: 'read', value: 0 },
-  ],
+  [{ row: 2, date: Day.of(2026, 9, 30), metricId: 'read', value: 1 }],
   new Map([
     [Day.of(2026, 9, 30), 2],
     [Day.of(2026, 10, 1), 3],
@@ -84,15 +81,15 @@ describe('HabitTable', () => {
     expect(bars.map((b) => b.getAttribute('aria-label'))).toEqual(['Sep 30: score 100%', 'Oct 1: score 0%']);
     // The score row has one cell for each day, as the day rows.
     expect(scoreRow.querySelectorAll('td')).toHaveLength(days.length);
-    expect(screen.getByRole('list', { name: 'Cell colors' }).textContent).toBe('No value, or noYes, or a number');
+    expect(screen.getByRole('list', { name: 'Cell colors' }).textContent).toBe('No valuex, or a number');
   });
 
-  test('a click on a yes/no cell writes yes, and a click on a yes writes no', () => {
+  test('a click on a check cell writes x, and a click on an x clears the day', () => {
     const calls = showTable(DayLayout.TABLE);
     fireEvent.click(screen.getByRole('button', { name: 'Read, Oct 3: no value' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Read, Sep 30: yes, 1 point' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Read, Oct 1: no, 0 points' }));
-    expect(calls).toEqual(['read 2026-10-03 1', 'read 2026-09-30 0', 'read 2026-10-01 1']);
+    fireEvent.click(screen.getByRole('button', { name: 'Read, Sep 30: checked, 1 point' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read, Oct 1: no value' }));
+    expect(calls).toEqual(['read 2026-10-03 1', 'read 2026-09-30 null', 'read 2026-10-01 1']);
   });
 
   test('the calendars start with the score bars, and the score name opens the Score screen', () => {

@@ -5,7 +5,7 @@ import {
   NumberGoal,
   NumberMetric,
   OTHER_GROUP,
-  YesNoMetric,
+  CheckMetric,
   goalMark,
   groupOf,
   metricsOf,
@@ -22,7 +22,7 @@ describe('Metric', () => {
     group: 'habits',
   });
   const weight = new NumberMetric({ id: 'weight', name: 'Weight', icon: 'monitor_weight', goal: goal8, group: 'body' });
-  const read = new YesNoMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
+  const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
 
   test('a number goal gives 1 if the value reaches the target', () => {
     const atLeast = new NumberGoal({ target: 8 });
@@ -47,10 +47,10 @@ describe('Metric', () => {
     expect(new NumberGoal({ target: -5 }).points(-6)).toBe(0);
   });
 
-  test('a yes day reaches the goal yes and is over the limit no', () => {
-    const coffee = new YesNoMetric({ id: 'coffee', name: 'Coffee', icon: 'coffee', goalIsYes: false });
-    expect([1, 0, null].map((v) => goalMark(read, v))).toEqual([GoalMark.REACHED, GoalMark.NONE, GoalMark.NONE]);
-    expect([1, 0, null].map((v) => goalMark(coffee, v))).toEqual([GoalMark.OVER_LIMIT, GoalMark.NONE, GoalMark.NONE]);
+  test('an x day reaches the goal yes and is over the limit no', () => {
+    const coffee = new CheckMetric({ id: 'coffee', name: 'Coffee', icon: 'coffee', goalIsYes: false });
+    expect([1, null].map((v) => goalMark(read, v))).toEqual([GoalMark.REACHED, GoalMark.NONE]);
+    expect([1, null].map((v) => goalMark(coffee, v))).toEqual([GoalMark.OVER_LIMIT, GoalMark.NONE]);
   });
 
   test('a count reaches the target of at least and is over the target of at most', () => {

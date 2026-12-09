@@ -106,7 +106,7 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   a plain object, made with `{ row, date, … }`. Tests compare them with `toEqual`.
 - A constructor with default values, or with more than 3 fields, takes one object: `new NumberMetric({ id, name, icon,
   goal, isCount: true })`. `copy(changes)` gives a copy with other values.
-- A union of classes is a `@typedef`. Example: `Metric` is `YesNoMetric | NumberMetric`. The code checks the type with
+- A union of classes is a `@typedef`. Example: `Metric` is `CheckMetric | NumberMetric`. The code checks the type with
   `instanceof`, and TypeScript then knows the class.
 - An enumeration is a class with one static instance for each value and `entries`, as `MainView`, or a frozen object
   of texts, as `Screen` in `Route.js`.

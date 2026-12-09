@@ -71,7 +71,7 @@
   box-shadow: none;
 }
 
-/* A yes/no or count tile is one button. */
+/* A check or count tile is one button. */
 .tile-button {
   display: flex;
   flex-direction: column;

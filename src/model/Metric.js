@@ -1,14 +1,17 @@
 // The metrics of the `Metrics` tab, their goals and their groups. See docs/data-model.md.
 
 /**
- * A row of the `Metrics` tab: a {@link YesNoMetric} or a {@link NumberMetric}. See docs/data-model.md. Check the kind
+ * A row of the `Metrics` tab: a {@link CheckMetric} or a {@link NumberMetric}. See docs/data-model.md. Check the kind
  * with `instanceof`. Both kinds have the fields `id`, `name`, `icon` and `group`.
- * @typedef {YesNoMetric | NumberMetric} Metric
+ * @typedef {CheckMetric | NumberMetric} Metric
  */
 
+/** The `Log` value of a check metric on a day when the thing occurred. A day without it has no value. */
+export const CHECK_VALUE = 'x';
+
 /**
- * The fields of a {@link YesNoMetric}.
- * @typedef {object} YesNoMetricFields
+ * The fields of a {@link CheckMetric}.
+ * @typedef {object} CheckMetricFields
  * @property {string} id
  * @property {string} name
  * @property {string} icon
@@ -16,27 +19,33 @@
  * @property {boolean} [goalIsYes] True by default.
  */
 
-/** A habit that is done or not done. One value per day: `yes` or `no`. */
-export class YesNoMetric {
-  /** @param {YesNoMetricFields} fields */
+/**
+ * A thing that occurs or does not occur on a day. Kind `check`. The value of a day is `x` if it occurred, else the
+ * day has no value. Example: Meditate `x` on Oct 1. The goal tells if `x` is good: see `goalIsYes`.
+ */
+export class CheckMetric {
+  /** @param {CheckMetricFields} fields */
   constructor({ id, name, icon, group = null, goalIsYes = true }) {
     this.id = id;
     this.name = name;
     /** A Material Symbols name, such as `water_drop`, or an emoji. Required. */
     this.icon = icon;
     this.group = group;
-    /** True if the goal is `yes`. False if the goal is `no`: a habit to stop, for example smoking. */
+    /**
+     * True if the goal is `yes`: a day with `x` is good. False if the goal is `no`: a day without `x` is good, for a
+     * habit to stop, for example smoking.
+     */
     this.goalIsYes = goalIsYes;
     Object.freeze(this);
   }
 
   /**
    * A copy of this metric with other values in `changes`.
-   * @param {Partial<YesNoMetricFields>} changes
-   * @returns {YesNoMetric}
+   * @param {Partial<CheckMetricFields>} changes
+   * @returns {CheckMetric}
    */
   copy(changes) {
-    return new YesNoMetric({ ...this, ...changes });
+    return new CheckMetric({ ...this, ...changes });
   }
 }
 
@@ -176,7 +185,7 @@ export const GoalMark = Object.freeze({ NONE: 'NONE', REACHED: 'REACHED', OVER_L
  * The {@link GoalMark} of `value`, the value of a day of `metric`. Null is no value. The goal `yes` or `at least` is a
  * target, and the goal `no` or `at most` is a limit. A value within a limit gets no mark: the day is not over.
  *
- * Examples: Water `at least 8`: 8 gives `REACHED`, 5 gives `NONE`. Coffee `no`: `yes` (1) gives `OVER_LIMIT`. Coffee
+ * Examples: Water `at least 8`: 8 gives `REACHED`, 5 gives `NONE`. Coffee `no`: `x` (1) gives `OVER_LIMIT`. Coffee
  * `at most 2`: 1 gives `NONE`, 3 gives `OVER_LIMIT`.
  * @param {Metric} metric
  * @param {number | null} value
@@ -184,11 +193,8 @@ export const GoalMark = Object.freeze({ NONE: 'NONE', REACHED: 'REACHED', OVER_L
  */
 export function goalMark(metric, value) {
   if (value == null) return GoalMark.NONE;
-  // Only a `yes` day has a mark: `yes` reaches the goal `yes`, and is over the limit `no`.
-  if (metric instanceof YesNoMetric) {
-    if (value !== 1) return GoalMark.NONE;
-    return metric.goalIsYes ? GoalMark.REACHED : GoalMark.OVER_LIMIT;
-  }
+  // `x` reaches the goal `yes`, and is over the limit `no`.
+  if (metric instanceof CheckMetric) return metric.goalIsYes ? GoalMark.REACHED : GoalMark.OVER_LIMIT;
   const goal = metric.goal;
   if (goal.isMaximum && !goal.isReachedBy(value)) return GoalMark.OVER_LIMIT;
   if (!goal.isMaximum && goal.isReachedBy(value)) return GoalMark.REACHED;

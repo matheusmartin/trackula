@@ -1,12 +1,11 @@
 import { useMemo } from 'preact/hooks';
 import { StripKind, dayBars } from '../../model/DayBars.js';
 import { monthOf } from '../../model/Day.js';
-import { formatPoints, formatValue } from '../../model/Format.js';
-import { YesNoMetric } from '../../model/Metric.js';
+import { CHECKED, formatPoints, formatValue } from '../../model/Format.js';
+import { CheckMetric } from '../../model/Metric.js';
 import { detailSummary } from '../../model/MetricDraft.js';
 import { pointsByMetric } from '../../model/Score.js';
-import { yesNoStates } from '../../model/Stats.js';
-import { dayValues } from '../../model/Summary.js';
+import { metricValues } from '../../model/Summary.js';
 import { defaultStepIndex } from '../../model/Zoom.js';
 import { AppIconButton } from '../components/AppIconButton.jsx';
 import { useElementWidth } from '../components/ElementWidth.js';
@@ -22,9 +21,6 @@ import './MetricDetail.css';
 /** @import { CountStep, LogTable, MetricDay } from '../../model/LogEntry.js' */
 /** @import { Metric, NumberMetric } from '../../model/Metric.js' */
 /** @import { DayBar } from '../../model/DayBars.js' */
-
-/** The yes/no states of a metric that is not a yes/no metric. */
-const NO_STATES = /** @type {Map<Day, boolean>} */ (new Map());
 
 /**
  * All data of one metric: key numbers and charts for one period, and the Days card to see and edit its days.
@@ -52,33 +48,29 @@ const NO_STATES = /** @type {Map<Day, boolean>} */ (new Map());
  */
 export function MetricDetail({ metric, log, today, busy, onRecord, pending, onCount, onBack }) {
   const [measure, width] = useElementWidth();
-  const states = useMemo(() => (metric instanceof YesNoMetric ? yesNoStates(metric, log) : NO_STATES), [metric, log]);
-  // For yes/no metrics: 1 for yes and 0 for no, as the rate bars expect.
-  const values = useMemo(() => {
-    if (metric instanceof YesNoMetric) return new Map([...states].map(([d, yes]) => [d, yes ? 1 : 0]));
-    return dayValues(metric, log, pending);
-  }, [metric, states, log, pending]);
+  // For check metrics: 1 for `x`, as the rate bars expect.
+  const values = useMemo(() => metricValues(metric, log, pending), [metric, log, pending]);
   const period = usePeriod(values, today, (steps) => defaultStepIndex(metric, steps));
   const { calendar, onBar } = useBarTap(period);
   const window = period.window;
   const month = period.month ?? monthOf(window.to);
   const first = window.first;
   const bars = useMemo(() => {
-    const kind = metric instanceof YesNoMetric ? StripKind.YES_NO : metric.isCount ? StripKind.COUNT : StripKind.NUMBER;
+    const kind = metric instanceof CheckMetric ? StripKind.CHECK : metric.isCount ? StripKind.COUNT : StripKind.NUMBER;
     const points = pointsByMetric([metric], log, today, pending).get(metric.id) ?? new Map();
     return dayBars(kind, values, points, first, today);
   }, [metric, log, today, pending, values, first]);
 
   /**
-   * The value of a bar of the day strip. Examples: "yes", "6 glasses, 0.8 points", "0.6 points on average".
+   * The value of a bar of the day strip. Examples: "checked, 1 point", "6 glasses, 0.8 points", "0.6 points on average".
    * @param {DayBar} bar
    * @returns {string}
    */
   function barText(bar) {
     if (bar.start !== bar.end) return `${formatPoints(bar.points ?? 0)} on average`;
-    if (metric instanceof YesNoMetric) return bar.points === 1 ? 'yes' : 'no';
     const value = values.get(bar.start) ?? 0;
-    return `${formatValue(value, metric.step, metric.unit)}, ${formatPoints(bar.points ?? 0)}`;
+    const text = metric instanceof CheckMetric ? CHECKED : formatValue(value, metric.step, metric.unit);
+    return `${text}, ${formatPoints(bar.points ?? 0)}`;
   }
 
   // On wide screens, the chart grid has more columns, so that the cards keep their shape.
@@ -94,7 +86,7 @@ export function MetricDetail({ metric, log, today, busy, onRecord, pending, onCo
       </div>
       <PeriodBar period={period} bars={bars} valueText={barText} wide={width >= WIDE_CONTENT} />
       <ChartsArea period={period}>
-        <MetricCharts metric={metric} window={window} values={values} states={states} onBar={onBar} />
+        <MetricCharts metric={metric} window={window} values={values} onBar={onBar} />
       </ChartsArea>
       <div ref={calendar} class="metric-detail-days">
         <MonthCalendar

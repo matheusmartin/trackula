@@ -5,8 +5,8 @@ This file gives the behavior of the app and its words. The owner decided the ite
 
 ## Purpose
 
-Trackula is a personal tracker for daily habits and body measurements. Each day, you record a few values: a yes or a
-no, a count, or a measurement. Each metric has a goal. The app shows how near you are to your goals, day by day, as a
+Trackula is a personal tracker for daily habits and body measurements. Each day, you record a few values: a check
+(`x`) for a thing that occurred, a count, or a measurement. Each metric has a goal. The app shows how near you are to your goals, day by day, as a
 score from 0 to 100%. All data stays in one Google Sheet that you own. You can read and change the sheet by hand.
 
 ## User and devices
@@ -44,18 +44,18 @@ that the app must not use for the same thing.
 | Word | Meaning | Do not use |
 |---|---|---|
 | Metric | A thing that you track each day. Examples: Weight, Meditate. | habit (except as an example), item, measure |
-| Kind | The kind of a metric: yes/no, number or count. | type |
-| Value | What you record for a metric on a day: yes, no or a number. | entry, record (noun), log entry |
+| Kind | The kind of a metric: check, number or count. | type, yes/no |
+| Value | What you record for a metric on a day: `x` or a number. | entry, record (noun), log entry |
 | Record | To set the value of a metric on a day. | log (verb), enter |
-| No value | A day without a value for a metric. A yes/no metric counts it as no in the score. | no entry, empty, missing |
-| Done | A yes/no metric with the value yes. | completed |
+| No value | A day without a value for a metric. For a check metric, the thing did not occur on the day. The score counts it: see "Score" in `docs/data-model.md`. | no entry, empty, missing |
+| Checked | A day with `x` for a check metric: the thing occurred. With the goal `no`, a checked day is over the limit. | done, completed, yes |
 | Goal | The value that you want: a target or a limit. Examples: `at least 8`, `no`. | objective |
 | Target | A goal that you must reach: `yes` and `at least`. | — |
 | Limit | A goal that you must not go over: `no` and `at most`. | — |
 | Points | 0 to 1, from the goal of a metric on a day. | — |
 | Score | The average of the points of a day, from 0 to 100%. | — |
 | Trend | The smooth line of a number metric. Each new value moves it 25% of the way to that value. | 7-day trend, smooth average |
-| Strength | A slow average of the score, or of the done days of a yes/no metric. | habit strength |
+| Strength | A slow average of the score, or of the checked days of a check metric. | habit strength |
 | Group | A set of metrics, from the `group` column. | category |
 | Period | The days that a screen or a chart shows. | window, range |
 | Sheet | The Google Sheet with the data. | spreadsheet, file |
@@ -70,15 +70,16 @@ period.
 - A value uses the decimals of the step of its metric. Example: step 0.1 gives `82.6`, step 1 gives `8`.
 - A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`.
 - Today is not over. Before you record a value on today, a chart shows no bar for today, and the key numbers do not
-  count today. Example: in the morning, the done rate of a yes/no metric does not go down.
+  count today. Example: in the morning, the check rate of a check metric does not go down.
 - A day alone has the year only if it is not this year. Example: "Dec 30, 2025".
 
 ## Write model
 
 **Decision:** instant writes, with Undo, on all screens.
 
-- Yes/no: a tap sets yes, or no if the value is yes. The value goes to the sheet at once. A yes/no cell or tile waits
-  while a write runs, so that a second tap reads the new value.
+- Check: a tap writes `x`, and a second tap clears the day. The value goes to the sheet at once. A check cell or tile
+  waits while a write runs, so that a second tap reads the new value. The goal does not change what a tap writes:
+  `x` is always "it occurred".
 - Count: a tap adds the step. A right-click or a double tap subtracts it. The taps go to the sheet at once, in one
   write for each cell (see `CountQueue`). There is no reset: a count goes to no value only with subtractions.
 - Number: the ruler and the text field change the value on the screen. The value goes to the sheet when you release
@@ -100,8 +101,8 @@ period.
 |---|---|---|---|
 | Sign-in | — | First open | The logo, the name, one line about the app ("Record your habits and numbers each day, and see your score.") and the Google sign-in button. A note below it: the data stays in the Google Sheet of the user. |
 | Setup | — | After the sign-in, without a sheet | "Choose a sheet": pick a sheet with the Google Picker. The app adds the tabs that are missing, without metrics. |
-| Today | `#/today` | Navigation | One tile for each metric. A number tile has a ruler. A yes/no tile has a check mark. A count tile adds its step at each tap. See "Today tiles". |
-| Days | `#/days` | Navigation | The recent days in one of two layouts. Table: one card with the score bars on top, then one row for each metric and one column for each day, 5 to 14 days. Calendars: the score bars of the days, then a month grid for each metric for 31 days, and a chart of each number or count metric. A full cell is a `yes` or a number: what you recorded. |
+| Today | `#/today` | Navigation | One tile for each metric. A number tile has a ruler. A check tile is a checkbox. A count tile adds its step at each tap. See "Today tiles". |
+| Days | `#/days` | Navigation | The recent days in one of two layouts. Table: one card with the score bars on top, then one row for each metric and one column for each day, 5 to 14 days. Calendars: the score bars of the days, then a month grid for each metric for 31 days, and a chart of each number or count metric. A full cell is an `x` or a number: what you recorded. |
 | Score | `#/score` | Navigation | The score of a period: the period panel (span chips, dates, a bar for each day), key numbers, 4 charts and tables, and the Days card with the score of each day. A tap on a bar over time shows its month in the Days card. |
 | Metric detail | `#/metric/<id>` | A tap on a metric name | The values of a period: the period panel (span chips, dates, a bar for each day), key numbers, 3 to 5 charts, and the Days card: a month calendar to see and edit the days. A tap on a bar over time shows its month in the calendar. |
 | Metrics | `#/metrics` | `tune` button in the app bar, or Show in the line of the sheet problems | The problems of the sheet first, then the list of metrics, in order. Add, move and delete metrics. Restore deleted metrics. Fix the rows with problems. |
@@ -114,11 +115,11 @@ sheet has problems, the navigation screens show one line with their number and a
 
 ### Today tiles
 
-- The fill of a yes/no or count tile shows the value of today, as a day cell: full for a `yes` or a count, else a
+- The fill of a check or count tile shows the value of today, as a day cell: full for an `x` or a count, else a
   thin outline.
-- A yes/no or count tile with a value has a mark: a check mark if the value reaches a target, a warning sign if the
+- A check or count tile with a value has a mark: a check mark if the value reaches a target, a warning sign if the
   value is over a limit. A value within a limit has no mark: the day is not over. Examples: Water `at least 8` with 8
-  gets a check mark. Coffee `no` with `yes`, and Coffee `at most 2` with 3, get a warning sign. Coffee `at most 2`
+  gets a check mark. Coffee `no` with `x`, and Coffee `at most 2` with 3, get a warning sign. Coffee `at most 2`
   with 1 gets no mark.
 - The tiles do not show the score.
 
@@ -166,7 +167,7 @@ The charts of the metric detail and of the Score screen:
 
 | Kind | Key numbers | Charts | Days |
 |---|---|---|---|
-| yes/no | done days, rate, missed (no), no value, current streak, longest streak | done rate, strength, yes and no and no value, weekday pattern, streak lengths | month calendar |
+| check | checked days, rate, current streak, longest streak | check rate, strength, weekday pattern, streak lengths | month calendar |
 | count | total, per day, best day, days recorded | totals, running total, weekday averages, distribution | month calendar |
 | number | latest, change, lowest, highest, average, days recorded | averages and range, values and trend, distribution | month calendar |
 | score | per day, change, best day, best weekday | average per day, strength, score by group (a Week and Month switch), weekday averages | month calendar |

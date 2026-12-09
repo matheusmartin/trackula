@@ -385,7 +385,7 @@ function setupOf(target, edited, data) {
   if (target instanceof RestoreTarget) {
     const deleted = target.deleted;
     let valueKind = null;
-    if (deleted.values > 0) valueKind = deleted.isYesNo ? MetricKind.YES_NO : MetricKind.NUMBER;
+    if (deleted.values > 0) valueKind = deleted.isCheck ? MetricKind.CHECK : MetricKind.NUMBER;
     return new FormSetup({ title: 'Restore metric', initial: draftOf(deleted), id: deleted.id, valueKind });
   }
   return new FormSetup({ title: 'Add metric', initial: new MetricDraft() });

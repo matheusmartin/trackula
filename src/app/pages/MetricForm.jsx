@@ -44,7 +44,7 @@ export class FormSetup {
     this.id = id;
     /**
      * The kind of the values in the `Log` column of the metric. Null if the column has no values. The kind cannot
-     * change between `yesno` and the other kinds, see `canChangeKind`.
+     * change between `check` and the other kinds, see `canChangeKind`.
      */
     this.valueKind = valueKind;
     /** A text above the fields, for example the problem of an invalid row. Null: no text. */
@@ -229,7 +229,7 @@ function NameAndIcon({ draft, errors, onChange }) {
 
 /** The help text of each kind. */
 const kindHelp = new Map([
-  [MetricKind.YES_NO, 'Yes/no: a tap marks the day as done or not done.'],
+  [MetricKind.CHECK, 'Check: a tap writes x on the day. A second tap clears it.'],
   [MetricKind.NUMBER, 'Number: a value with a ruler, for example a weight. The chart shows a line.'],
   [MetricKind.COUNT, 'Count: a tap adds the step. A right-click or a double-tap subtracts it. The chart shows bars.'],
 ]);
@@ -245,7 +245,7 @@ const kindHelp = new Map([
  * @returns {JSX.Element}
  */
 function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
-  const isYesNo = draft.kind === MetricKind.YES_NO;
+  const isCheck = draft.kind === MetricKind.CHECK;
   return (
     <Section title="Kind, unit and group">
       <Choices label="Kind">
@@ -261,9 +261,9 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
       </Choices>
       <Help text={kindHelp.get(draft.kind) ?? ''} />
       {valueKind != null && (
-        <Help text="This metric has values, so it cannot change between yes/no and the other kinds." />
+        <Help text="This metric has values, so it cannot change between check and the other kinds." />
       )}
-      {!isYesNo && (
+      {!isCheck && (
         <div class="metric-form-pair metric-form-pair-unit">
           <TextField label="Unit" value={draft.unit} onChange={(unit) => onChange(draft.copy({ unit }))} />
           <TextField
@@ -275,11 +275,11 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
           />
         </div>
       )}
-      {/* The last field of a yes/no metric: its goal has no fields. */}
+      {/* The last field of a check metric: its goal has no fields. */}
       <TextField
         label="Group"
         value={draft.group}
-        isLast={isYesNo}
+        isLast={isCheck}
         onChange={(group) => onChange(draft.copy({ group }))}
       />
       {groups.length > 0 && (
@@ -299,7 +299,7 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
 }
 
 /**
- * The goal: yes or no for a yes/no metric. For the other kinds: the direction, the target, the start, the trend and
+ * The goal: yes or no for a check metric. For the other kinds: the direction, the target, the start, the trend and
  * the points of the goal.
  * @param {object} props
  * @param {MetricDraft} props.draft
@@ -311,7 +311,7 @@ function Goal({ draft, errors, onChange }) {
   const preview = draft.previewGoal();
   return (
     <Section title="Goal">
-      {draft.kind === MetricKind.YES_NO ? (
+      {draft.kind === MetricKind.CHECK ? (
         <>
           <Choices label="Goal">
             <FilterChip
@@ -325,7 +325,7 @@ function Goal({ draft, errors, onChange }) {
               onClick={() => onChange(draft.copy({ goalIsYes: false }))}
             />
           </Choices>
-          <Help text="A day without a value counts as no." />
+          <Help text="Goal yes: a day with x gives 1 point. Goal no: a day without x gives 1 point." />
         </>
       ) : (
         <>

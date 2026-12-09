@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Day } from '../../model/Day.js';
 import { LogTable, metricDayKey } from '../../model/LogEntry.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from '../../model/Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { TodayTiles } from './TodayTiles.jsx';
 
 /** @import { Day as DayType } from '../../model/Day.js' */
@@ -12,7 +12,7 @@ import { TodayTiles } from './TodayTiles.jsx';
 afterEach(cleanup);
 
 const today = Day.of(2026, 10, 3);
-const meditate = new YesNoMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
+const meditate = new CheckMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
 const water = new NumberMetric({
   id: 'water',
   name: 'Water',
@@ -81,14 +81,14 @@ describe('TodayTiles', () => {
     expect(screen.getByRole('button', { name: 'Water' }).textContent).toContain('0');
   });
 
-  test('a tap on a yes/no tile records yes at once, and there is no Save button', () => {
+  test('a tap on a check tile records x at once, and there is no Save button', () => {
     const calls = showTiles([meditate]);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Meditate' }));
     expect(calls).toEqual(['meditate 2026-10-03 1']);
     expect(screen.queryByRole('button', { name: /Save/ })).toBeNull();
   });
 
-  test('a yes/no tile waits while a write runs', () => {
+  test('a check tile waits while a write runs', () => {
     const calls = showTiles([meditate], true);
     expect(/** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' })).disabled).toBe(true);
     expect(calls).toEqual([]);

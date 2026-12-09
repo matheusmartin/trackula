@@ -93,13 +93,13 @@ export class SampleStore extends Store {
   static sampleMetrics = [
     ['weight', 'Weight', 'number', 'kg', 0.1, 'Health', 'monitor_weight', 'at most 80 from 84 trend'],
     ['waist', 'Waist', 'number', 'cm', 0.5, 'Health', 'straighten', 'at most 90 from 95'],
-    ['teeth', 'Morning teeth', 'yesno', '', '', 'Hygiene', 'dentistry', 'yes'],
-    ['shower', 'Morning shower', 'yesno', '', '', 'Hygiene', 'shower', 'yes'],
-    ['meditate', 'Meditate', 'yesno', '', '', 'Activities', 'self_improvement', 'yes'],
-    ['read', 'Read', 'yesno', '', '', 'Activities', 'menu_book', 'yes'],
+    ['teeth', 'Morning teeth', 'check', '', '', 'Hygiene', 'dentistry', 'yes'],
+    ['shower', 'Morning shower', 'check', '', '', 'Hygiene', 'shower', 'yes'],
+    ['meditate', 'Meditate', 'check', '', '', 'Activities', 'self_improvement', 'yes'],
+    ['read', 'Read', 'check', '', '', 'Activities', 'menu_book', 'yes'],
     ['water', 'Water', 'count', 'glasses', 1, 'Nutrition', 'water_drop', 'at least 8'],
     ['walk', 'Walk', 'count', 'min', 10, 'Activities', 'directions_walk', 'at least 30'],
-    ['vitamins', 'Vitamins', 'yesno', '', '', 'Nutrition', 'pill', 'yes'],
+    ['vitamins', 'Vitamins', 'check', '', '', 'Nutrition', 'pill', 'yes'],
   ];
 
   /**
@@ -133,8 +133,8 @@ export class SampleStore extends Store {
           row.push(roundToStep(weight, 0.1));
         } else if (m[0] === 'waist') {
           row.push(SampleStore.sampleWaist(i) ?? '');
-        } else if (m[2] === 'yesno') {
-          row.push(random.nextDouble() < 0.75 ? 'yes' : 'no');
+        } else if (m[2] === 'check') {
+          row.push(random.nextDouble() < 0.75 ? 'x' : '');
         } else if (m[0] === 'water') {
           row.push(3 + random.nextInt(6));
         } else {

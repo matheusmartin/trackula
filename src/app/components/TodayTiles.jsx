@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'preact/hooks';
 import { isFilled } from '../../model/CellFill.js';
 import { formatPoints } from '../../model/Format.js';
-import { GoalMark, NumberMetric, YesNoMetric, goalMark } from '../../model/Metric.js';
+import { CheckMetric, GoalMark, NumberMetric, goalMark } from '../../model/Metric.js';
 import { formatStep } from '../../model/NumberInput.js';
-import { dayValues, nearestDay } from '../../model/Summary.js';
+import { metricValues, nearestDay } from '../../model/Summary.js';
 import { countInputProps, useCountInput } from './CountInputModifier.js';
 import { useElementWidth } from './ElementWidth.js';
 import { MetricIcon } from './MetricIcon.jsx';
@@ -21,17 +21,16 @@ import './TodayTiles.css';
  * Today input mode: one tile for each metric, for today only. The fewest taps for each input. Each input goes to the
  * sheet at once, as on the other screens: there is no Save button.
  *
- * - Yes/no: a tap on the tile sets done. A second tap sets `no`.
+ * - Check: a tap on the tile writes `x`. A second tap clears the day.
  * - Count: as the table cells. See `CountInput`.
  * - Number: a full-width tile with the ruler of the {@link NumberEditor}. An empty day starts at the latest earlier
  *   value. The value goes to the sheet when the user releases the ruler, presses Enter or leaves the tile.
  *
- * The fill of a yes/no or count tile shows the value of today, as a day cell (see "Day cell" in docs/design.md): a
- * `yes` or a count is the full brand gradient with white text, and a `no` or no value is a thin outline. The goal does
- * not change the fill. A number tile is a measurement: it has no fill. A yes/no or count tile also shows
- * the mark of its goal: a check mark for a target that it reaches (`yes`, `at least`), a warning sign for a limit that
- * it goes over (`no`, `at most`). See `goalMark`. A yes/no tile that is not done shows an empty circle, so that it shows
- * as a toggle. A count tile shows the target below its counter.
+ * The fill of a check or count tile shows the value of today, as a day cell (see "Day cell" in docs/design.md): an
+ * `x` or a count is the full brand gradient with white text, and no value is a thin outline. The goal does not change
+ * the fill. A number tile is a measurement: it has no fill. A check or count tile also shows the mark of its goal: a
+ * check mark for a target that it reaches (`yes`, `at least`), a warning sign for a limit that it goes over (`no`,
+ * `at most`). See `goalMark`. A check tile without `x` shows an empty circle, so that it shows as a toggle.
  *
  * The tiles keep the order of the metrics. Each run of number tiles is one grid: 1 column on phones, 2 on wider
  * screens. Each run of the other tiles is one grid: 2 columns on phones, and as many columns of 160 px or more as fit
@@ -41,8 +40,8 @@ import './TodayTiles.css';
  * @param {LogTable} props.log
  * @param {Day} props.today
  * @param {boolean} props.busy
- * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of today: 1 or 0 for a
- *   yes/no metric. Null clears the day.
+ * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of today: 1 for `x`
+ *   of a check metric. Null clears the day.
  * @param {(metric: NumberMetric, day: Day, step: CountStep) => void} props.onCount Adds a count tap.
  * @param {Map<MetricDay, CountStep[]>} props.pending Count taps that are not written yet. The tiles show them.
  * @param {Map<string, Map<Day, number>>} props.points The points of each metric by day, by metric id. See
@@ -53,7 +52,7 @@ export function TodayTiles({ metrics, log, today, busy, onRecord, onCount, pendi
   const countInput = useCountInput();
   const [measure, width] = useElementWidth();
   const valuesById = useMemo(
-    () => new Map(metrics.map((m) => [m.id, dayValues(m, log, pending)])),
+    () => new Map(metrics.map((m) => [m.id, metricValues(m, log, pending)])),
     [metrics, log, pending],
   );
   // The latest count function: a touch tap runs after the double-tap wait.
@@ -77,16 +76,16 @@ export function TodayTiles({ metrics, log, today, busy, onRecord, onCount, pendi
     const value = dayValuesOfMetric.get(today) ?? null;
     // The points of today: only for a value. A goal `at most` gives points also to a day without a value.
     const todayPoints = value == null ? null : (points.get(m.id)?.get(today) ?? 0);
-    if (m instanceof YesNoMetric) {
+    if (m instanceof CheckMetric) {
       return (
-        <YesNoTile
+        <CheckTile
           key={m.id}
           metric={m}
           value={value}
           points={todayPoints}
           // A second tap during the write would read the old value: it waits, as a table cell does.
           enabled={!busy}
-          onClick={() => onRecord(m, today, value === 1 ? 0 : 1)}
+          onClick={() => onRecord(m, today, value == null ? 1 : null)}
         />
       );
     }
@@ -196,35 +195,35 @@ function TileName({ metric }) {
 }
 
 /**
- * A yes/no tile: a checkbox. A tap marks it done. A done tile shows the mark of the goal, else an empty circle. Over
- * the limit of the goal `no`, the tooltip and screen readers say the limit. A done tile has the full fill.
+ * A check tile: a checkbox. A tap writes `x`. A tile with `x` shows the mark of the goal, else an empty circle. Over the
+ * limit of the goal `no`, the tooltip and screen readers say the limit. A tile with `x` has the full fill.
  * @param {object} props
- * @param {YesNoMetric} props.metric
+ * @param {CheckMetric} props.metric
  * @param {number | null} props.value
  * @param {number | null} props.points
  * @param {boolean} props.enabled
  * @param {() => void} props.onClick
  * @returns {JSX.Element}
  */
-function YesNoTile({ metric, value, points, enabled, onClick }) {
-  const done = value === 1;
+function CheckTile({ metric, value, points, enabled, onClick }) {
+  const checked = value != null;
   const mark = goalMark(metric, value);
-  const fill = tileFill(isFilled(metric, value), 'tile-button');
+  const fill = tileFill(isFilled(value), 'tile-button');
   return (
     <button
       type="button"
       role="checkbox"
-      aria-checked={done}
+      aria-checked={checked}
       class={fill.class}
       style={fill.style}
       disabled={!enabled}
-      title={value == null ? undefined : `${done ? 'Yes' : 'No'}${markText(mark)}, ${formatPoints(points ?? 0)}`}
+      title={checked ? `Checked${markText(mark)}, ${formatPoints(points ?? 0)}` : undefined}
       onClick={onClick}
     >
       <span class="tile-top">
         <MetricIcon icon={metric.icon} />
-        {/* Not done: an empty circle shows that a tap marks the tile. */}
-        {done ? <Mark mark={mark} /> : <Symbol name="radio_button_unchecked" color="var(--outline)" />}
+        {/* Without `x`: an empty circle shows that a tap marks the tile. */}
+        {checked ? <Mark mark={mark} /> : <Symbol name="radio_button_unchecked" color="var(--outline)" />}
       </span>
       <TileName metric={metric} />
     </button>
@@ -245,7 +244,7 @@ function CountTile({ metric, value, points, input }) {
   const step = formatStep(metric.step, metric.step);
   const counter = value == null ? '0' : formatStep(value, metric.step);
   const mark = goalMark(metric, value);
-  const fill = tileFill(isFilled(metric, value), 'tile-button tile-count');
+  const fill = tileFill(isFilled(value), 'tile-button tile-count');
   const pointsText = points == null ? '' : `, ${formatPoints(points)}`;
   return (
     <button

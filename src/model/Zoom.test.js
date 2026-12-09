@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
-import { NumberGoal, NumberMetric, YesNoMetric } from './Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import {
   Aggregate,
   BarUnit,
@@ -58,11 +58,10 @@ describe('Zoom', () => {
     expect(zoomSteps(Day.of(2024, 10, 4), mon).at(-1)).toBe(ZoomStep.YEAR2);
   });
 
-  test('zoomBars rate counts the days without entry as not yes, and only the days from first to today', () => {
+  test('zoomBars rate counts the days without x, and only the days from first to today', () => {
     const starts = [mon.addDays(-7), mon];
     const values = new Map([
       [mon.addDays(-7), 1],
-      [mon.addDays(-6), 0],
       [mon, 1],
       [mon.addDays(1), 1],
     ]);
@@ -111,8 +110,8 @@ describe('Zoom', () => {
       isCount: true,
     });
     expect(defaultStepIndex(count, steps)).toBe(month3Index);
-    const yesNo = new YesNoMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
-    expect(defaultStepIndex(yesNo, steps)).toBe(month3Index);
+    const check = new CheckMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
+    expect(defaultStepIndex(check, steps)).toBe(month3Index);
     expect(defaultStepIndex(null, steps)).toBe(steps.length - 1);
   });
 

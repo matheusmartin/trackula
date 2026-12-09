@@ -1,5 +1,5 @@
 // Metrics and helpers that many model tests use.
-import { NumberGoal, NumberMetric, YesNoMetric } from '../Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from '../Metric.js';
 
 /** @import { Metric } from '../Metric.js' */
 /** @import { Cell } from '../Parse.js' */
@@ -21,7 +21,7 @@ export const water = new NumberMetric({
   unit: 'glasses',
 });
 
-export const meditate = new YesNoMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
+export const meditate = new CheckMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
 
 /**
  * The metrics by id.

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from '../../model/Day.js';
-import { planClear, planNumber, planYesNo } from '../../model/LogEntry.js';
+import { planClear, planNumber, planValue } from '../../model/LogEntry.js';
 import { NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { planDeleteMetric, planMoveMetric, planSaveMetric } from '../../model/MetricsWrite.js';
 import { SampleStore } from './SampleStore.js';
 
-/** @import { Metric, YesNoMetric } from '../../model/Metric.js' */
+/** @import { Metric, CheckMetric } from '../../model/Metric.js' */
 
 describe('SampleStore', () => {
   const today = Day.of(2026, 10, 3);
@@ -40,10 +40,10 @@ describe('SampleStore', () => {
     const st = store();
     const metrics = (await st.load()).metrics;
     const weight = /** @type {NumberMetric} */ (find(metrics, 'weight'));
-    const meditate = /** @type {YesNoMetric} */ (find(metrics, 'meditate'));
+    const meditate = /** @type {CheckMetric} */ (find(metrics, 'meditate'));
     const s = await st.changeAll([
       (log) => planNumber(weight, today, 82.3, log),
-      (log) => planYesNo(meditate, today, log, true),
+      (log) => planValue(meditate, today, 1, log),
     ]);
     expect(s.warnings).toEqual([]);
     expect(s.log.rows.size).toBe(121);

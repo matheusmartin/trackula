@@ -110,7 +110,7 @@ function button(name) {
 /**
  * The first day cell of `metric` today. Its name starts with the metric, the day and the value.
  * @param {string} metric
- * @param {string} [value] The start of the value part of the name, for example "yes" or "2 glasses".
+ * @param {string} [value] The start of the value part of the name, for example "checked" or "2 glasses".
  * @returns {HTMLElement}
  */
 function cellToday(metric, value = '') {
@@ -156,45 +156,45 @@ function scoreChartLabel() {
 }
 
 describe('MainPage', () => {
-  test('a tap on a yes/no tile writes yes at once, the page stays, and Undo writes the value before', async () => {
+  test('a tap on a check tile writes x at once, the page stays, and Undo writes the value before', async () => {
     await showPage();
     fireEvent.click(screen.getByText('Meditate'));
     await waitUntil(() => valueToday('meditate') === 1);
     expect(view).toBe(MainView.TODAY);
-    await screen.findByText('Meditate: yes on Oct 3.', {}, { timeout: TIMEOUT });
+    await screen.findByText('Meditate: checked on Oct 3.', {}, { timeout: TIMEOUT });
 
     fireEvent.click(button('Undo'));
 
     await waitUntil(() => valueToday('meditate') === null);
-    expect(screen.queryByText('Meditate: yes on Oct 3.')).toBeNull();
+    expect(screen.queryByText('Meditate: checked on Oct 3.')).toBeNull();
     // Undo shows no message of its own.
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
-  test('a second tap on a yes/no tile writes no', async () => {
+  test('a second tap on a check tile clears the day', async () => {
     await showPage();
     const tile = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' }));
     fireEvent.click(tile);
     await waitUntil(() => valueToday('meditate') === 1);
     await waitFor(() => expect(tile.disabled).toBe(false));
     fireEvent.click(tile);
-    await waitUntil(() => valueToday('meditate') === 0);
+    await waitUntil(() => valueToday('meditate') === null);
   });
 
-  test('a yes tile of the goal no is over the limit', async () => {
+  test('a check tile with x of the goal no is over the limit', async () => {
     await changeMetric('vitamins', (m) => m.copy({ goalIsYes: false }));
     await showPage();
     const vitamins = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Vitamins' }));
     fireEvent.click(vitamins);
-    await waitFor(() => expect(vitamins.getAttribute('title')).toBe('Yes, over the limit, 0 points'), {
+    await waitFor(() => expect(vitamins.getAttribute('title')).toBe('Checked, over the limit, 0 points'), {
       timeout: TIMEOUT,
     });
-    // A yes tile of the goal yes reaches the goal: it is checked, without a limit.
+    // A tile with x of the goal yes reaches the goal: it is checked, without a limit.
     const meditate = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' }));
     await waitFor(() => expect(meditate.disabled).toBe(false));
     fireEvent.click(meditate);
     await waitFor(() => expect(meditate.getAttribute('aria-checked')).toBe('true'), { timeout: TIMEOUT });
-    expect(meditate.getAttribute('title')).toBe('Yes, goal reached, 1 point');
+    expect(meditate.getAttribute('title')).toBe('Checked, goal reached, 1 point');
   });
 
   test('a count tile reaches the target of at least', async () => {
@@ -232,13 +232,15 @@ describe('MainPage', () => {
     expect(view).toBe(MainView.TODAY);
   });
 
-  test('a click on a yes/no cell writes yes and a second click writes no', async () => {
+  test('a click on a check cell writes x and a second click clears the day', async () => {
     await showPage(MainView.DAYS);
     fireEvent.click(cellToday('Meditate'));
     await waitUntil(() => valueToday('meditate') === 1);
-    await waitFor(() => expect(/** @type {HTMLButtonElement} */ (cellToday('Meditate', 'yes')).disabled).toBe(false));
-    fireEvent.click(cellToday('Meditate', 'yes'));
-    await waitUntil(() => valueToday('meditate') === 0);
+    await waitFor(() =>
+      expect(/** @type {HTMLButtonElement} */ (cellToday('Meditate', 'checked')).disabled).toBe(false),
+    );
+    fireEvent.click(cellToday('Meditate', 'checked'));
+    await waitUntil(() => valueToday('meditate') === null);
   });
 
   test('count clicks on a cell show at once and go to the sheet', async () => {
@@ -421,7 +423,7 @@ describe('MainPage', () => {
         new Map([
           [0, 'stretch'],
           [1, 'Stretch'],
-          [2, 'yesno'],
+          [2, 'check'],
         ]),
       ),
     );

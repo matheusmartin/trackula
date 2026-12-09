@@ -6,9 +6,9 @@ import { BarUnit, barStart } from './Zoom.js';
 /** @import { Day } from './Day.js' */
 
 /** How the bars of a strip show their days. See {@link dayBars}. */
-export const StripKind = Object.freeze({ YES_NO: 'YES_NO', COUNT: 'COUNT', NUMBER: 'NUMBER', SCORE: 'SCORE' });
+export const StripKind = Object.freeze({ CHECK: 'CHECK', COUNT: 'COUNT', NUMBER: 'NUMBER', SCORE: 'SCORE' });
 
-/** @typedef {'YES_NO' | 'COUNT' | 'NUMBER' | 'SCORE'} StripKindName */
+/** @typedef {'CHECK' | 'COUNT' | 'NUMBER' | 'SCORE'} StripKindName */
 
 /**
  * One bar of the day strip.
@@ -17,12 +17,11 @@ export const StripKind = Object.freeze({ YES_NO: 'YES_NO', COUNT: 'COUNT', NUMBE
  * @property {Day} end The last day of the bar.
  * @property {number | null} height From 0 to 1 of the strip. Null: no value.
  * @property {number | null} points From 0 to 1: the points of the day, for the tooltip, and the color of a score bar.
- *   Null with a height: a `no` of a yes/no metric.
+ *   Null: no points.
  * @property {boolean} weekend True for the bar of a Saturday or a Sunday.
+ * @property {boolean} rated True if the bar of a week has the share of its days with a value as its height: for a
+ *   check strip. See {@link weekBars}.
  */
-
-/** The height of the bar of a `no`, from 0 to 1. */
-const NO_HEIGHT = 0.3;
 
 /** The smallest height of a bar with a value, from 0 to 1, so that a small value shows. */
 const MIN_HEIGHT = 0.06;
@@ -30,17 +29,18 @@ const MIN_HEIGHT = 0.06;
 /**
  * One bar for each day from `first` to `today`. The height of a bar, and its points:
  *
- * - Yes/no (`values` 1 for yes, 0 for no): a yes is a full bar with 1 point. A no is a short bar without points.
+ * - Check (`values` 1 for `x`): a day with `x` is a full bar. A day without `x` has no bar, but it has its points
+ *   if it counts in the score. The points come from the goal: `x` gives 1 for the goal `yes` and 0 for the goal `no`.
  * - Count: the height is the count, from 0 to the highest count. The points are the points of the day.
  * - Number: the height is the value, from a little below the lowest value to the highest. The points: as a count.
  * - Score (`values` from 0 to 100): the height and the points are the score.
  *
  * The strip of a metric shows the points only in the tooltips. The strip of the score also colors each bar by them.
  *
- * A day without a value has no height.
+ * A day without a value has no height. Except for a check strip, it has no points.
  * @param {StripKindName} kind
  * @param {Map<Day, number>} values
- * @param {Map<Day, number>} points The points of each day, from 0 to 1. Not used for yes/no and the score.
+ * @param {Map<Day, number>} points The points of each day, from 0 to 1. Not used for the score.
  * @param {Day} first
  * @param {Day} today
  * @returns {DayBar[]}
@@ -57,8 +57,8 @@ export function dayBars(kind, values, points, first, today) {
    */
   const height = (v) => {
     switch (kind) {
-      case StripKind.YES_NO:
-        return v === 1 ? 1 : NO_HEIGHT;
+      case StripKind.CHECK:
+        return 1;
       case StripKind.COUNT:
         return high <= 0 ? MIN_HEIGHT : Math.max(MIN_HEIGHT, v / high);
       case StripKind.NUMBER:
@@ -70,33 +70,28 @@ export function dayBars(kind, values, points, first, today) {
   /**
    * @param {Day} d
    * @param {number} v
-   * @returns {number | null}
+   * @returns {number}
    */
-  const pointsOf = (d, v) => {
-    switch (kind) {
-      case StripKind.YES_NO:
-        return v === 1 ? 1 : null;
-      case StripKind.SCORE:
-        return Math.max(0, Math.min(1, v / 100));
-      default:
-        return points.get(d) ?? 0;
-    }
-  };
+  const pointsOf = (d, v) => (kind === StripKind.SCORE ? Math.max(0, Math.min(1, v / 100)) : (points.get(d) ?? 0));
   return daysBetween(first, today).map((d) => {
     const v = values.get(d);
+    const rated = kind === StripKind.CHECK;
     return {
       start: d,
       end: d,
       height: v == null ? null : height(v),
-      points: v == null ? null : pointsOf(d, v),
+      points: v == null ? (rated ? (points.get(d) ?? null) : null) : pointsOf(d, v),
       weekend: d.weekday >= 6,
+      rated,
     };
   });
 }
 
 /**
  * The day bars `bars` as one bar for each week, Monday to Sunday: for a strip that is too narrow for one bar for each
- * day. The height and the points of a week are the averages of its days with a value. A `no` counts as 0 points.
+ * day. The height of a week is the average of its days with a value. For a check strip, it is the share of its days
+ * with `x`. Example: 2 days with `x` of 7 give 2/7. The points of a week are the average of its days with points.
+ * A week without a value has no height.
  * @param {DayBar[]} bars One bar for each day, oldest first.
  * @returns {DayBar[]}
  */
@@ -109,14 +104,17 @@ export function weekBars(bars) {
     else weeks.push([bar]);
   }
   return weeks.map((week) => {
-    const valued = week.flatMap((b) => (b.height == null ? [] : [b]));
+    const heights = week.flatMap((b) => (b.height == null ? [] : [b.height]));
+    const points = week.flatMap((b) => (b.points == null ? [] : [b.points]));
     const average = (/** @type {number[]} */ xs) => xs.reduce((sum, x) => sum + x, 0) / xs.length;
+    const rated = week[0].rated;
     return {
       start: week[0].start,
       end: week[week.length - 1].end,
-      height: valued.length === 0 ? null : average(valued.map((b) => /** @type {number} */ (b.height))),
-      points: valued.length === 0 ? null : average(valued.map((b) => b.points ?? 0)),
+      height: heights.length === 0 ? null : rated ? heights.length / week.length : average(heights),
+      points: points.length === 0 ? null : average(points),
       weekend: false,
+      rated,
     };
   });
 }
