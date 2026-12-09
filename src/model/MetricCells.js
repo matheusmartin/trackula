@@ -16,14 +16,13 @@ export function kindText(metric) {
 
 /**
  * The text of `goal` in a `goal` cell, as the app writes it. `parseMetricRow` reads it back as the same goal. Examples:
- * `at least 8`, `at most 80 from 83 trend`.
+ * `at least 8`, `at most 80 from 83`.
  * @param {NumberGoal} goal
  * @returns {string}
  */
 export function goalText(goal) {
   let text = `${goal.isMaximum ? 'at most' : 'at least'} ${formatTrimmed(goal.target)}`;
   if (goal.from !== null) text += ` from ${formatTrimmed(goal.from)}`;
-  if (goal.usesTrend) text += ' trend';
   return text;
 }
 

@@ -63,13 +63,10 @@ describe('MetricDraft', () => {
     expect(water.copy({ icon: '💧' }).check('w').errors).toEqual(new Map());
   });
 
-  test('the trend is only for a number metric, and a decimal can have a comma', () => {
-    const count = water.copy({ usesTrend: true, target: '7,5' }).check('w').metric;
+  test('a decimal in a goal can have a comma', () => {
+    const count = water.copy({ target: '7,5' }).check('w').metric;
     expect(count).toBeInstanceOf(NumberMetric);
     expect(/** @type {NumberMetric} */ (count).goal).toStrictEqual(new NumberGoal({ target: 7.5 }));
-    const number = water.copy({ kind: MetricKind.NUMBER, usesTrend: true }).check('w').metric;
-    expect(number).toBeInstanceOf(NumberMetric);
-    expect(/** @type {NumberMetric} */ (number).goal.usesTrend).toBe(true);
   });
 
   test('a check draft has no unit, no step and no number goal', () => {
@@ -85,7 +82,7 @@ describe('MetricDraft', () => {
         id: 'weight',
         name: 'Weight',
         icon: 'monitor_weight',
-        goal: new NumberGoal({ target: 80, isMaximum: true, from: 84, usesTrend: true }),
+        goal: new NumberGoal({ target: 80, isMaximum: true, from: 84 }),
         unit: 'kg',
         step: 0.1,
       }),
@@ -209,7 +206,7 @@ describe('MetricDraft', () => {
     expect(water.copy({ name: 'Tea' }).copy({ name: ' Water ' }).equals(water)).toBe(true);
     expect(new MetricDraft().equals(new MetricDraft())).toBe(true);
     expect(water.copy({ kind: MetricKind.NUMBER }).equals(water)).toBe(false);
-    expect(water.copy({ usesTrend: true }).equals(water)).toBe(false);
+    expect(water.copy({ start: '2' }).equals(water)).toBe(false);
   });
 
   test('the deleted summary gives the number of values and the last day, with its year if it is another year', () => {

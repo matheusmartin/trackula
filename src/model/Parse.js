@@ -176,7 +176,7 @@ function metric(row, id) {
         unit: row.text('unit'),
         step: step !== null && step > 0 ? step : 1,
         isCount: kind === 'count',
-        goal: numberGoal(goal, kind === 'count'),
+        goal: numberGoal(goal),
         group,
       });
     }
@@ -203,54 +203,48 @@ function checkGoal(cell) {
 /**
  * The goal of a number or count metric in the `goal` `cell`. See {@link NumberGoal} and docs/data-model.md.
  *
- * The cell has a direction, a target, an optional start after `from`, and an optional `trend`. Examples: `at least 8`,
- * `at most 80 from 83`, `at most 80 from 83 trend`. A number without a direction, such as `8`, is a minimum. The signs
- * `>=` and `<=` of older app versions are the same as `at least` and `at most`. Case does not matter.
+ * The cell has a direction, a target and an optional start after `from`. Examples: `at least 8`, `at most 80 from 83`.
+ * A number without a direction, such as `8`, is a minimum. The signs `>=` and `<=` of older app versions are the same
+ * as `at least` and `at most`. Case does not matter.
  *
- * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, if the start is not on the
- * other side of the target, or if a count metric (`isCount`) has `trend`.
+ * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, or if the start is not on the
+ * other side of the target.
  * @param {Cell} cell
- * @param {boolean} isCount
  * @returns {NumberGoal}
  */
-function numberGoal(cell, isCount) {
+function numberGoal(cell) {
   if (isEmpty(cell)) throw new InvalidMetricException(`no goal. ${NUMBER_GOAL_EXAMPLES}`);
   const number = numberOf(cell);
   if (number !== null) return new NumberGoal({ target: number });
   const text = cellText(cell);
   const match = numberGoalPattern.exec(text.trim());
   if (match === null) throw new InvalidMetricException(`invalid goal "${text}". ${NUMBER_GOAL_EXAMPLES}`);
-  const [, direction = '', target, from = '', trend = ''] = match;
+  const [, direction = '', target, from = ''] = match;
   const goal = new NumberGoal({
     target: Number(target),
     isMaximum: direction === '<=' || direction.toLowerCase().endsWith('most'),
     from: from === '' ? null : Number(from),
-    usesTrend: trend !== '',
   });
   const start = goal.from;
   if (start !== null && goal.isReachedBy(start)) {
     const side = goal.isMaximum ? 'above' : 'below';
     throw new InvalidMetricException(`invalid goal "${text}". The value after from must be ${side} the target.`);
   }
-  if (isCount && goal.usesTrend) {
-    throw new InvalidMetricException(`invalid goal "${text}". Only a number metric can have a trend.`);
-  }
   return goal;
 }
 
 /** Examples of number goals, for the problems of a goal cell. */
-const NUMBER_GOAL_EXAMPLES = 'Use for example at least 8, at most 80, or at most 80 from 83 trend.';
+const NUMBER_GOAL_EXAMPLES = 'Use for example at least 8, at most 80, or at most 80 from 83.';
 
 /** A number in a goal: an optional minus sign, digits, and optional decimals after a period. */
 const NUMBER = String.raw`-?\d+(?:\.\d+)?`;
 
 /**
- * A number goal as text: an optional direction, the target, an optional `from` and a start, and an optional `trend`.
- * The groups: the direction, the target, the start and `trend`. Examples: `8`, `>= 8`, `at least 8`, `<=75.5`,
- * `at most 80 from 83 trend`.
+ * A number goal as text: an optional direction, the target, and an optional `from` and a start. The groups: the
+ * direction, the target and the start. Examples: `8`, `>= 8`, `at least 8`, `<=75.5`, `at most 80 from 83`.
  */
 const numberGoalPattern = new RegExp(
-  String.raw`^(at\s+least|at\s+most|>=|<=)?\s*(${NUMBER})(?:\s+from\s+(${NUMBER}))?(\s+trend)?$`,
+  String.raw`^(at\s+least|at\s+most|>=|<=)?\s*(${NUMBER})(?:\s+from\s+(${NUMBER}))?$`,
   'i',
 );
 

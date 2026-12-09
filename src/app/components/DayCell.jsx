@@ -28,7 +28,6 @@ import './DayCell.css';
  * @param {Day} props.day
  * @param {Day} props.today
  * @param {number | null} props.value For a check metric: 1 for `x`. Null: no value.
- * @param {number | null} props.points The points of the day, from 0 to 1. Null: the points of `value`.
  * @param {boolean} props.selected
  * @param {boolean} props.enabled
  * @param {CountInput<MetricDay> | null} props.countInput
@@ -42,7 +41,6 @@ export function DayCell({
   day,
   today,
   value,
-  points,
   selected,
   enabled,
   countInput,
@@ -51,8 +49,8 @@ export function DayCell({
   showsDay = false,
 }) {
   if (day.isAfter(today)) return <span class="day-cell day-cell-after" aria-hidden="true" />;
-  const shown = value == null ? null : (points ?? metricPoints(metric, value));
-  const description = `${metric.name}, ${dayText(day, today)}: ${valueText(metric, value, shown)}${hint(metric)}`;
+  const points = value == null ? null : metricPoints(metric, value);
+  const description = `${metric.name}, ${dayText(day, today)}: ${valueText(metric, value, points)}${hint(metric)}`;
   const filled = isFilled(value);
   const classes = [
     'day-cell',

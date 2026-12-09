@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { dayText } from '../../model/Format.js';
 import { metricDayKey, parseMetricDay } from '../../model/LogEntry.js';
 import { CheckMetric, NumberMetric } from '../../model/Metric.js';
-import { pointsByMetric } from '../../model/Score.js';
 import { metricValues, nearestDay } from '../../model/Summary.js';
 import { useCountInput } from './CountInputModifier.js';
 import { DayCell } from './DayCell.jsx';
@@ -32,8 +31,7 @@ import { NumberEditor } from './NumberEditor.jsx';
  * - Number: a click opens the {@link NumberEditor} for that metric and day. A second click closes it. One editor is
  *   open at a time.
  *
- * The cells show the count taps of `pending` at once. The fill of a cell shows the points of the day, as the score
- * has them: a goal with a trend gets its points from the trend.
+ * The cells show the count taps of `pending` at once.
  * @param {object} props
  * @param {Metric[]} props.metrics
  * @param {LogTable} props.log
@@ -56,7 +54,6 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
     () => new Map(metrics.map((m) => [m.id, metricValues(m, log, pending)])),
     [metrics, log, pending],
   );
-  const points = useMemo(() => pointsByMetric(metrics, log, today, pending), [metrics, log, today, pending]);
   const open = editing == null ? null : parseMetricDay(editing);
 
   /**
@@ -91,7 +88,6 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
       day={d}
       today={today}
       value={valuesOf(m).get(d) ?? null}
-      points={points.get(m.id)?.get(d) ?? null}
       selected={editing === metricDayKey(m.id, d)}
       enabled={!(busy && m instanceof CheckMetric)}
       countInput={m instanceof NumberMetric && m.isCount ? countInput : null}

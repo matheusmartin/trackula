@@ -14,20 +14,9 @@ import {
   scoreColumn,
   staleScoreCells,
 } from './Score.js';
-import { numberStats } from './Stats.js';
-import { metricValues } from './Summary.js';
 import { byId, meditate, rows } from './testing/Fixtures.js';
 
 /** @import { Cell } from './Parse.js' */
-
-/**
- * The values without float noise.
- * @param {Map<Day, number> | undefined} values
- * @returns {Map<Day, number> | undefined}
- */
-function rounded(values) {
-  return values && new Map([...values].map(([day, value]) => [day, withoutFloatNoise(value)]));
-}
 
 describe('Score', () => {
   const weight = new NumberMetric({
@@ -38,7 +27,6 @@ describe('Score', () => {
     step: 0.1,
     goal: new NumberGoal({ target: 80, isMaximum: true, from: 83 }),
   });
-  const weightTrend = weight.copy({ goal: new NumberGoal({ target: 80, isMaximum: true, from: 83, usesTrend: true }) });
   const water = new NumberMetric({
     id: 'water',
     name: 'Water',
@@ -189,35 +177,6 @@ describe('Score', () => {
     const points = /** @type {Map<Day, number>} */ (pointsByMetric(dayMetrics, dayLog, oct2).get('weight'));
     expect([...points.keys()]).toEqual([d29, d30]);
     expect([...points.values()].map(withoutFloatNoise)).toEqual([0.3, 0.666667]);
-  });
-
-  test('pointsByMetric uses the trend for a goal with trend', () => {
-    const log = parseLog(rows(['date', 'weight'], ['2026-09-28', 83], ['2026-09-29', 81]), byId(weightTrend)).table;
-    // The trend of Sep 29 is 82.5, not 81.
-    expect(rounded(pointsByMetric([weightTrend], log).get('weight'))).toEqual(
-      new Map([
-        [d28, 0],
-        [d29, 0.166667],
-      ]),
-    );
-  });
-
-  test('a trend goal uses the same trend as the number charts', () => {
-    const log = parseLog(
-      rows(
-        ['date', 'weight'],
-        ['2026-09-28', 83],
-        ['2026-09-29', 81],
-        // The last row of Sep 29 has no value: Sep 29 has no value.
-        ['2026-09-29', ''],
-        ['2026-09-30', 81],
-      ),
-      byId(weightTrend),
-    ).table;
-    const chartTrend = numberStats(metricValues(weightTrend, log), [d28, d29, d30]).trend;
-    const points = /** @type {Map<Day, number>} */ (pointsByMetric([weightTrend], log).get('weight'));
-    expect([...points.keys()]).toEqual([d28, d30]);
-    expect(points.get(d30)).toBe(weightTrend.goal.points(/** @type {number} */ (chartTrend.at(-1))));
   });
 
   test('dayScores is the average of the points as a percentage with 1 decimal', () => {
@@ -387,16 +346,16 @@ describe('Score', () => {
     expect(staleScoreCells(sheet, [water, meditateNo], 3)).toEqual([{ row: 2, score: 25 }]);
   });
 
-  test('a changed value also changes the score of the later days of a trend', () => {
+  test('a changed number value changes only the score of its own day', () => {
     /** @type {Cell[][]} */
     const sheet = [
       ['date', 'weight', 'Score'],
       ['2026-09-28', 83, 0],
-      ['2026-09-29', 81, 16.7],
+      ['2026-09-29', 81, 66.7],
     ];
-    expect(staleScoreCells(sheet, [weightTrend], 2)).toEqual([]);
-    sheet[1] = ['2026-09-28', 84, 0];
-    expect(staleScoreCells(sheet, [weightTrend], 2)).toEqual([{ row: 3, score: 0 }]);
+    expect(staleScoreCells(sheet, [weight], 2)).toEqual([]);
+    sheet[1] = ['2026-09-28', 82.1, 0];
+    expect(staleScoreCells(sheet, [weight], 2)).toEqual([{ row: 2, score: 30 }]);
   });
 
   test('each row of a day with more than one row gets the score of the day', () => {

@@ -1,17 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
-import { withoutFloatNoise } from './LogEntry.js';
 import {
   HISTOGRAM_BINS,
   STRENGTH_WEIGHT,
-  TREND_WEIGHT,
   bestWeekday,
   checkStats,
   countStats,
   numberStats,
   streakLengths,
   strength,
-  trend,
   withoutOpenToday,
 } from './Stats.js';
 
@@ -212,36 +209,6 @@ describe('Stats', () => {
     expect(s.change).toBe(-2);
     expect([s.low?.value, s.high?.value]).toEqual([80, 82]);
     expect(s.average).toBeCloseTo(80.875, 9);
-  });
-
-  test('numberStats trend is a moving average that keeps its value on empty days', () => {
-    const s = numberStats(numbers, range(9));
-    expect(s.trend[0]).toBe(82);
-    expect(s.trend[1]).toBe(82);
-    expect(s.trend[2]).toBe(82 + TREND_WEIGHT * (81 - 82));
-  });
-
-  test('the trend moves a quarter of the way to each new value', () => {
-    const t = trend(
-      new Map([
-        [day(9), 82],
-        [day(1), 82.4],
-        [day(2), 82],
-      ]),
-    );
-    expect([...t.keys()]).toEqual([day(1), day(2), day(9)]);
-    expect([...t.values()].map(withoutFloatNoise)).toEqual([82.4, 82.3, 82.225]);
-  });
-
-  test('numberStats trend also uses the values before the period', () => {
-    const s = numberStats(
-      new Map([
-        [day(-1), 84],
-        [day(0), 80],
-      ]),
-      range(2),
-    );
-    expect(s.trend).toEqual([83, 83]);
   });
 
   test('numberStats histogram', () => {

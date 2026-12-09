@@ -80,6 +80,6 @@ describe('Metric', () => {
   test('copy changes only the given fields', () => {
     expect(water.copy({ name: 'Drinks' })).toStrictEqual(new NumberMetric({ ...water, name: 'Drinks' }));
     expect(read.copy({ goalIsYes: false }).goalIsYes).toBe(false);
-    expect(goal8.copy({ usesTrend: true })).toStrictEqual(new NumberGoal({ target: 8, usesTrend: true }));
+    expect(goal8.copy({ from: 2 })).toStrictEqual(new NumberGoal({ target: 8, from: 2 }));
   });
 });

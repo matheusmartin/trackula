@@ -98,17 +98,16 @@ export class NumberMetric {
  * @property {number} target
  * @property {boolean} [isMaximum] False by default.
  * @property {number | null} [from] Null by default.
- * @property {boolean} [usesTrend] False by default.
  */
 
 /**
  * The goal of a {@link NumberMetric}: at least `target`, or at most `target` if `isMaximum`. It gives the points of a
  * day, from 0 to 1. See {@link NumberGoal#points} and docs/data-model.md. Example: the goal cell
- * `at most 80 from 83 trend` gives the target 80, a maximum, the start 83 and the trend.
+ * `at most 80 from 83` gives the target 80, a maximum and the start 83.
  */
 export class NumberGoal {
   /** @param {NumberGoalFields} fields */
-  constructor({ target, isMaximum = false, from = null, usesTrend = false }) {
+  constructor({ target, isMaximum = false, from = null }) {
     this.target = target;
     /** True if the goal is a maximum, for example a weight of at most 80 kg. Else it is a minimum. */
     this.isMaximum = isMaximum;
@@ -117,11 +116,6 @@ export class NumberGoal {
      * maximum. Null if the cell has no `from`: see {@link NumberGoal#start}.
      */
     this.from = from;
-    /**
-     * True if the points come from the trend of the values, not from the value of the day. For values that change
-     * much from day to day, for example a weight. See `trend` in `Stats.js`.
-     */
-    this.usesTrend = usesTrend;
     Object.freeze(this);
   }
 

@@ -431,11 +431,10 @@ function NumberCharts({ metric, window, days, values, stats, onBar }) {
             wide: true,
             content: () => (
               <LineChart
-                title="Values and trend"
-                description="Dots are the values. The line is the trend: it ignores small daily changes."
+                title="Values"
+                description="Dots are the values of the days. The line joins them."
                 days={days}
                 values={stats.values}
-                trend={stats.trend}
               />
             ),
           },

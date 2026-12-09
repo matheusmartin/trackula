@@ -250,8 +250,7 @@ export function Legend({ parts }) {
 }
 
 /**
- * Dots for each value, and a line: the `trend` if given, else through the dots. `dots` is false for long series, for
- * example the habit strength. `decimals` are the decimals of the axis labels and the tooltips. `range` fixes the
+ * Dots for each value, and a line through the dots. `dots` is false for long series, for example the habit strength. `decimals` are the decimals of the axis labels and the tooltips. `range` fixes the
  * scale, for example [0, 100] for percentages. Null: from the lowest to the highest value. Each dot has a tooltip with
  * its day and its value.
  * @param {object} props
@@ -259,45 +258,40 @@ export function Legend({ parts }) {
  * @param {string} props.description
  * @param {Day[]} props.days
  * @param {(number | null)[]} props.values One value for each day.
- * @param {(number | null)[] | null} [props.trend] Default: null.
  * @param {boolean} [props.dots] Default: true.
  * @param {number} [props.decimals] Default: 2.
  * @param {[number, number] | null} [props.range] Default: null.
  * @returns {JSX.Element}
  */
-export function LineChart({ title, description, days, values, trend = null, dots = true, decimals = 2, range = null }) {
+export function LineChart({ title, description, days, values, dots = true, decimals = 2, range = null }) {
   const dayText = useDayText();
-  const present = values.filter((v) => v != null);
-  const all = [...present, ...(trend ?? []).filter((v) => v != null)];
-  if (all.length === 0) {
+  const present = /** @type {number[]} */ (values.filter((v) => v != null));
+  if (present.length === 0) {
     return (
       <ChartCard title={title} description={description}>
         <NoValues />
       </ChartCard>
     );
   }
-  const high = range?.[1] ?? Math.max(...all);
-  const low = range?.[0] ?? Math.min(...all);
+  const high = range?.[1] ?? Math.max(...present);
+  const low = range?.[0] ?? Math.min(...present);
   const y = yScale(high, low);
-  const series = trend ?? values;
-  const fromSeries = series.filter((v) => v != null);
-  const shown = fromSeries.length === 0 ? all : fromSeries;
   /**
    * @param {number} value
    * @returns {string}
    */
   const format = (value) => formatNumber(value, decimals);
   const spoken =
-    `${title}: from ${format(shown[0])} on ${dayText(days[0])} to ` +
-    `${format(shown[shown.length - 1])} on ${dayText(days[days.length - 1])}, lowest ` +
-    `${format(Math.min(...shown))}, highest ${format(Math.max(...shown))}`;
+    `${title}: from ${format(present[0])} on ${dayText(days[0])} to ` +
+    `${format(present[present.length - 1])} on ${dayText(days[days.length - 1])}, lowest ` +
+    `${format(Math.min(...present))}, highest ${format(Math.max(...present))}`;
   const width = Math.max(1, values.length - 1);
   /**
    * @param {number} i
    * @returns {number}
    */
   const x = (i) => (values.length === 1 ? width / 2 : i);
-  const path = series
+  const path = values
     .flatMap((v, i) => (v == null ? [] : [`${coordinate(x(i))} ${coordinate(y(v))}`]))
     .map((point, n) => `${n === 0 ? 'M' : 'L'}${point}`)
     .join(' ');
@@ -324,7 +318,7 @@ export function LineChart({ title, description, days, values, trend = null, dots
                 v == null ? null : (
                   <circle
                     key={i}
-                    class={trend == null ? 'line-chart-dot' : 'line-chart-dot line-chart-dot-value'}
+                    class="line-chart-dot"
                     cx={percent(x(i), width)}
                     cy={coordinate(y(v) * PLOT_SCALE)}
                     r={values.length > 60 ? '1.5' : '2.5'}

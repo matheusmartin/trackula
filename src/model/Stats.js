@@ -262,14 +262,13 @@ export function countStats(values, days) {
  * @property {DayValue | null} low
  * @property {DayValue | null} high
  * @property {(number | null)[]} values
- * @property {(number | null)[]} trend
  * @property {Bin[]} histogram
  */
 
 /** The numbers and charts of a number metric in a period. */
 export class NumberStats {
   /** @param {NumberStatsFields} fields */
-  constructor({ latest, change, low, high, values, trend, histogram }) {
+  constructor({ latest, change, low, high, values, histogram }) {
     /** The last value of the period. Null if no day has a value. */
     this.latest = latest;
     /** The last value minus the first value of the period. Null with fewer than 2 values. */
@@ -280,10 +279,6 @@ export class NumberStats {
     this.high = high;
     /** The value of each day of the period. Null if the day has no value. */
     this.values = values;
-    /**
-     * The trend of each day, also from the values before the period. Null before the first value. See {@link trend}.
-     */
-    this.trend = trend;
     /** The values in {@link HISTOGRAM_BINS} ranges of the same width, from the lowest value. */
     this.histogram = histogram;
     Object.freeze(this);
@@ -304,31 +299,6 @@ export class NumberStats {
   }
 }
 
-/** The weight of each new value in the trend: a 7-day smoothing, as in the Libra weight app (2 / (7 + 1)). */
-export const TREND_WEIGHT = 0.25;
-
-/**
- * The trend of `values` on each day of `values`, oldest first: an exponential moving average. The trend of the first
- * day is its value. Each later value moves the trend {@link TREND_WEIGHT} of the way to it. The number charts show it
- * as a line, and a goal with `trend` gives its points from it (see `NumberGoal.usesTrend`).
- *
- * Example: the trend 82.4 and the next value 82.0 give 82.3.
- * @param {Map<Day, number>} values
- * @returns {Map<Day, number>}
- */
-export function trend(values) {
-  /** @type {Map<Day, number>} */
-  const result = new Map();
-  /** @type {number | null} */
-  let current = null;
-  for (const day of [...values.keys()].sort(Day.compare)) {
-    const value = /** @type {number} */ (values.get(day));
-    current = current === null ? value : current + TREND_WEIGHT * (value - current);
-    result.set(day, current);
-  }
-  return result;
-}
-
 /** The number of ranges in {@link NumberStats#histogram}. */
 export const HISTOGRAM_BINS = 8;
 
@@ -346,25 +316,7 @@ export function numberStats(values, days) {
     low: lowest(present),
     high: highest(present),
     values: days.map((d) => values.get(d) ?? null),
-    trend: trendOfDays(values, days),
     histogram: histogram(present),
-  });
-}
-
-/**
- * The trend of each day of `days`: the {@link trend} of the last day with a value. See {@link NumberStats#trend}.
- * @param {Map<Day, number>} values
- * @param {Day[]} days
- * @returns {(number | null)[]}
- */
-function trendOfDays(values, days) {
-  const trends = [...trend(values)];
-  let next = 0;
-  /** @type {number | null} */
-  let current = null;
-  return days.map((day) => {
-    while (next < trends.length && !trends[next][0].isAfter(day)) current = trends[next++][1];
-    return current;
   });
 }
 

@@ -4,7 +4,6 @@ import { applyCountSteps, metricDayKey, parseMetricDay, withoutFloatNoise } from
 import { CheckMetric, NumberMetric, metricsOf } from './Metric.js';
 import { roundHalfAwayFromZero } from './Numbers.js';
 import { cellText, logDate, parseLog } from './Parse.js';
-import { trend } from './Stats.js';
 import { metricValues } from './Summary.js';
 
 /** @import { Day } from './Day.js' */
@@ -30,8 +29,7 @@ function countsEachDay(metric) {
  * The points of `metric` for `value`, from 0 to 1. See docs/data-model.md.
  *
  * - Check: 1 for `x` (1) and the goal `yes`, or for no value (0) and the goal `no`. Else 0.
- * - Number and count: the points of the goal. See {@link NumberGoal#points}. For a goal with a trend, `value` is the
- *   trend of the day. Example: `at least 8` and 6 give 0.75.
+ * - Number and count: the points of the goal. See {@link NumberGoal#points}. Example: `at least 8` and 6 give 0.75.
  * @param {Metric} metric
  * @param {number} value
  * @returns {number}
@@ -50,8 +48,7 @@ export function metricPoints(metric, value) {
  *   `today`, and on each later day with a row. This is also true before the first value of the metric, and for a
  *   metric without values. A day without a value, also a day without a row, has the value 0: no `x`, or a count of 0.
  *   Without `today`, it counts only on the days with a row, as in the `Score` column.
- * - A number metric counts only on the days with a value. With a trend goal, its points come from the
- *   {@link trend}.
+ * - A number metric counts only on the days with a value.
  *
  * Examples: a weight on Oct 1, water `at least 8` with 6 glasses on Oct 2, and today Oct 3 without a value give
  * `water` → (Oct 1 → 0, Oct 2 → 0.75, Oct 3 → 0). Coffee `no` gives 1 on each day without `x`.
@@ -67,10 +64,9 @@ export function pointsByMetric(metrics, log, today = null, pending = new Map()) 
   const byMetric = new Map();
   for (const metric of metrics) {
     const values = metricValues(metric, log, pending);
-    const usesTrend = metric instanceof NumberMetric && metric.goal.usesTrend;
     /** @type {Map<Day, number>} */
     const points = new Map();
-    for (const [day, value] of usesTrend ? trend(values) : values) points.set(day, metricPoints(metric, value));
+    for (const [day, value] of values) points.set(day, metricPoints(metric, value));
     byMetric.set(
       metric.id,
       countsEachDay(metric) ? withEmptyDays(points, metricPoints(metric, 0), log, first, today) : points,
@@ -224,8 +220,8 @@ export function scoreColumn(header) {
  * Each row has the score of its day: see {@link dayScores}. If a day has more than one row, each of these rows has the
  * score of the day, from its last row. A row without a valid date, or of a day without a score, has no score.
  *
- * A changed value can also change the score of other days. Examples: the later days of a trend, and all days after
- * a new first value of the `Log` tab.
+ * A changed value can also change the score of other days. Example: all days after a new first value of the `Log`
+ * tab.
  * @param {Cell[][]} rows
  * @param {Metric[]} metrics
  * @param {number} column

@@ -108,7 +108,7 @@ export function TodayTiles({ metrics, log, today, busy, onRecord, onCount, pendi
     }
     const near = nearestDay(dayValuesOfMetric.keys(), today);
     return (
-      // A number is a measurement: its tile has no mark. A trend goal does not use the value of the day.
+      // A number is a measurement: its tile has no mark.
       <div key={m.id} class={value == null ? 'tile tile-number' : 'tile tile-number tile-number-filled'}>
         <div class="tile-head">
           <MetricIcon icon={m.icon} />

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { goalText } from '../../model/MetricCells.js';
 import { DraftField, GoalDirection, MetricKind, canChangeKind, goalExamples } from '../../model/MetricDraft.js';
 import { newMetricId } from '../../model/MetricId.js';
@@ -11,8 +11,6 @@ import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { FilterChip, groupLabel } from '../components/GroupChips.jsx';
 import { MetricIcon } from '../components/MetricIcon.jsx';
 import { Notice, NoticeKind } from '../components/Notice.jsx';
-import { outset } from '../components/Outset.js';
-import { Symbol } from '../components/Symbol.jsx';
 import { TextField } from '../components/TextField.jsx';
 import './MetricForm.css';
 
@@ -299,8 +297,8 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
 }
 
 /**
- * The goal: yes or no for a check metric. For the other kinds: the direction, the target, the start, the trend and
- * the points of the goal.
+ * The goal: yes or no for a check metric. For the other kinds: the direction, the target, the start and the points of
+ * the goal.
  * @param {object} props
  * @param {MetricDraft} props.draft
  * @param {Map<DraftField, string>} props.errors
@@ -357,51 +355,11 @@ function Goal({ draft, errors, onChange }) {
             />
           </div>
           <Help text="The start gives 0 points. A value between the start and the target gives a part of 1 point." />
-          <Trend draft={draft} onChange={onChange} />
           {preview != null && <GoalPreview goal={preview} unit={draft.unit.trim() || null} />}
         </>
       )}
       <Help text="A new goal also changes the score of past days." />
     </Section>
-  );
-}
-
-/**
- * The trend checkbox. Only a number metric can use the trend. The highlight goes 8 px past the checkbox and the text,
- * and the checkbox stays aligned with the fields.
- * @param {object} props
- * @param {MetricDraft} props.draft
- * @param {(draft: MetricDraft) => void} props.onChange
- * @returns {JSX.Element}
- */
-function Trend({ draft, onChange }) {
-  const id = useId();
-  const enabled = draft.kind === MetricKind.NUMBER;
-  const checked = enabled && draft.usesTrend;
-  return (
-    <label class={enabled ? 'metric-form-trend' : 'metric-form-trend metric-form-trend-disabled'} style={outset(8, 4)}>
-      <span class="metric-form-checkbox">
-        <input
-          type="checkbox"
-          checked={checked}
-          disabled={!enabled}
-          aria-labelledby={`${id}-label`}
-          aria-describedby={`${id}-help`}
-          onChange={() => onChange(draft.copy({ usesTrend: !draft.usesTrend }))}
-        />
-        {checked && <Symbol name="check" size={18} />}
-      </span>
-      <span class="metric-form-trend-text">
-        <span id={`${id}-label`} class="body-large">
-          Use the trend
-        </span>
-        <span id={`${id}-help`} class="metric-form-help body-small">
-          {enabled
-            ? 'The points come from the trend of the values, not from the value of the day.'
-            : 'Only for a number metric.'}
-        </span>
-      </span>
-    </label>
   );
 }
 

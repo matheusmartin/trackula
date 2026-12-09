@@ -31,12 +31,12 @@ const GOAL_RULE_NUMBER = '-?[0-9]+([.][0-9]+)?';
 
 /**
  * The text of a valid goal in the Sheets rule of the `goal` column, in lowercase: `yes` or `no` for check metrics. For
- * number and count metrics: an optional direction, the target, an optional start after `from`, and an optional
- * `trend`. Example: `at most 80 from 83 trend`. It accepts the same goals as the parser, but it does not compare the
- * goal with the kind, or the start with the target.
+ * number and count metrics: an optional direction, the target and an optional start after `from`. Example:
+ * `at most 80 from 83`. It accepts the same goals as the parser, but it does not compare the goal with the kind, or the
+ * start with the target.
  */
 export const goalRulePattern =
-  `^ *(yes|no|(at +least|at +most|<=|>=)? *${GOAL_RULE_NUMBER}` + `( +from +${GOAL_RULE_NUMBER})?( +trend)?) *$`;
+  `^ *(yes|no|(at +least|at +most|<=|>=)? *${GOAL_RULE_NUMBER}` + `( +from +${GOAL_RULE_NUMBER})?) *$`;
 
 /**
  * A tab of the spreadsheet: its ID in the Sheets API, and its number of columns and rows.
