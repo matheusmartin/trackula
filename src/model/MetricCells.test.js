@@ -11,7 +11,7 @@ describe('MetricCells', () => {
       icon: 'monitor_weight',
       unit: 'kg',
       step: 0.1,
-      goal: new NumberGoal({ target: 80, isMaximum: true, from: 84, usesTrend: true }),
+      goal: new NumberGoal({ target: 80, isMaximum: true, from: 84 }),
       group: 'Health',
     }),
     new NumberMetric({
@@ -38,9 +38,7 @@ describe('MetricCells', () => {
     expect(goalText(new NumberGoal({ target: 8 }))).toBe('at least 8');
     expect(goalText(new NumberGoal({ target: 7, from: 5 }))).toBe('at least 7 from 5');
     expect(goalText(new NumberGoal({ target: 75.5, isMaximum: true }))).toBe('at most 75.5');
-    expect(goalText(new NumberGoal({ target: 80, isMaximum: true, from: 83, usesTrend: true }))).toBe(
-      'at most 80 from 83 trend',
-    );
+    expect(goalText(new NumberGoal({ target: 80, isMaximum: true, from: 83 }))).toBe('at most 80 from 83');
   });
 
   test('the parser reads the cells of each metric back as the same metric', () => {

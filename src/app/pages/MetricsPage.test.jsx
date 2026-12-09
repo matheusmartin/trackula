@@ -367,9 +367,7 @@ describe('MetricsPage', () => {
     });
     click('Fix');
     expect(screen.getByRole('heading', { name: 'Fix row 11' })).toBeTruthy();
-    expect(
-      screen.getByText('No goal. Use for example at least 8, at most 80, or at most 80 from 83 trend.'),
-    ).toBeTruthy();
+    expect(screen.getByText('No goal. Use for example at least 8, at most 80, or at most 80 from 83.')).toBeTruthy();
 
     click('Save');
     expect(screen.getByText('Enter a number.')).toBeTruthy();

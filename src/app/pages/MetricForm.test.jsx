@@ -95,18 +95,12 @@ describe('MetricForm', () => {
     expect(saved.map((m) => m.icon)).toEqual(['⚖️']);
   });
 
-  test('the form shows the points of the goal, and the trend only for a number metric', () => {
+  test('the form shows the goal as in the sheet and the points of the goal', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
     expect(screen.getByText('In the sheet: at most 80 from 84')).toBeTruthy();
     expect(screen.getByText('• 82 kg: 0.5 points')).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Use the trend' }));
-    expect(screen.getByText('In the sheet: at most 80 from 84 trend')).toBeTruthy();
 
     click('Count');
-    const trend = /** @type {HTMLInputElement} */ (screen.getByRole('checkbox', { name: 'Use the trend' }));
-    expect(trend.disabled).toBe(true);
-    expect(trend.checked).toBe(false);
-    expect(screen.getByText('Only for a number metric.')).toBeTruthy();
     expect(screen.getByText('In the sheet: at most 80 from 84')).toBeTruthy();
   });
 

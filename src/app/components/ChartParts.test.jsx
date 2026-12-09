@@ -33,7 +33,9 @@ describe('ChartParts', () => {
      */
     const item = (key, wide) => ({ key, wide, content: () => <p>{key}</p> });
     render(
-      <ChartGrid items={[item('trend', true), item('donut', false), item('weekdays', false), item('streaks', true)]} />,
+      <ChartGrid
+        items={[item('values', true), item('donut', false), item('weekdays', false), item('streaks', true)]}
+      />,
     );
     const card = (/** @type {string} */ key) => /** @type {HTMLElement} */ (screen.getByText(key).parentElement);
     expect(card('donut').className).toBe('chart-grid-item');

@@ -121,7 +121,7 @@ describe('MetricDetail', () => {
     await showPage();
     await openDetail('Weight');
     expect(screen.getByText('Averages and range')).toBeTruthy();
-    expect(screen.getByText('Values and trend')).toBeTruthy();
+    expect(screen.getByText('Values')).toBeTruthy();
     fireEvent.click(button('Back'));
     await openDetail('Water');
     expect(screen.getByText('Totals')).toBeTruthy();

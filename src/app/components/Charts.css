@@ -252,11 +252,6 @@
   fill: var(--cell);
 }
 
-/* The dots below a trend line: the cell color. */
-.line-chart-dot-value {
-  fill: var(--cell);
-}
-
 /* RangeBars: a bar with round ends from the lowest to the highest value, and the average as a dot. */
 .range-bar {
   stroke: var(--cell);

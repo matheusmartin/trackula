@@ -40,7 +40,6 @@ function showCell(metric, value, day = today, onClick = () => {}) {
       day={day}
       today={today}
       value={value}
-      points={null}
       selected={false}
       enabled
       countInput={null}
@@ -92,7 +91,6 @@ describe('DayCell', () => {
         day={Day.of(2026, 9, 26)}
         today={today}
         value={5}
-        points={null}
         selected={false}
         enabled
         countInput={null}

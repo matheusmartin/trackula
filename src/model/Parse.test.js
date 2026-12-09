@@ -125,7 +125,7 @@ describe('Parse', () => {
         ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000'],
         ['coffee', 'Coffee', 'count', '', '', '', 'coffee', 'At  most 2 from 4'],
         ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', '>= 7 from 5'],
-        ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', 'at most 80 from 83.5 trend'],
+        ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', 'at most 80 from 83.5'],
         ['fat', 'Body fat', 'number', '%', '', '', 'percent', '<=20'],
       ),
     );
@@ -138,7 +138,7 @@ describe('Parse', () => {
       new NumberGoal({ target: 8000 }),
       new NumberGoal({ target: 2, isMaximum: true, from: 4 }),
       new NumberGoal({ target: 7, from: 5 }),
-      new NumberGoal({ target: 80, isMaximum: true, from: 83.5, usesTrend: true }),
+      new NumberGoal({ target: 80, isMaximum: true, from: 83.5 }),
       new NumberGoal({ target: 20, isMaximum: true }),
     ]);
   });
@@ -159,17 +159,17 @@ describe('Parse', () => {
         ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', '< 75'],
         ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten', 'at most 90 from 88'],
         ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'at least 7 from 7'],
-        ['water', 'Water', 'count', '', '', '', 'water_drop', 'at least 8 trend'],
+        ['fat', 'Body fat', 'number', '%', '', '', 'percent', 'at most 20 from 25 trend'],
         ['steps', 'Steps', 'count', '', '', '', 'footprint', 'trend'],
       ),
     );
     expect(p.items).toEqual([]);
     expect(p.warnings.length).toBe(6);
     expect(p.warnings[0]).toContain('use yes or no');
-    expect(p.warnings[1]).toContain('at most 80 from 83 trend');
+    expect(p.warnings[1]).toContain('at most 80 from 83.');
     expect(p.warnings[2]).toContain('must be above the target');
     expect(p.warnings[3]).toContain('must be below the target');
-    expect(p.warnings[4]).toContain('Only a number metric can have a trend');
+    expect(p.warnings[4]).toContain('invalid goal "at most 20 from 25 trend"');
     expect(p.warnings[5]).toContain('invalid goal "trend"');
   });
 
@@ -185,7 +185,7 @@ describe('Parse', () => {
     expect(p.items).toEqual([]);
     expect(p.invalid.map((r) => r.row)).toEqual([2, 3, 4]);
     expect(p.invalid[0].problem).toBe('no goal. For a check metric, use yes or no.');
-    const numberProblem = 'no goal. Use for example at least 8, at most 80, or at most 80 from 83 trend.';
+    const numberProblem = 'no goal. Use for example at least 8, at most 80, or at most 80 from 83.';
     expect(p.invalid.slice(1).map((r) => r.problem)).toEqual([numberProblem, numberProblem]);
   });
 

@@ -107,7 +107,6 @@ const goalNumber = /^-?\d+([.,]\d+)?$/;
  * @property {GoalDirection} [direction] `AT_LEAST` by default.
  * @property {string} [target] Empty by default.
  * @property {string} [start] Empty by default.
- * @property {boolean} [usesTrend] False by default.
  */
 
 /**
@@ -131,7 +130,6 @@ export class MetricDraft {
     direction = GoalDirection.AT_LEAST,
     target = '',
     start = '',
-    usesTrend = false,
   } = {}) {
     this.name = name;
     this.icon = icon;
@@ -145,8 +143,6 @@ export class MetricDraft {
     this.target = target;
     /** The value of 0 points of a number goal. Empty: no start. See `NumberGoal.from`. */
     this.start = start;
-    /** True if the points of a `number` metric come from the trend. See `NumberGoal.usesTrend`. */
-    this.usesTrend = usesTrend;
     Object.freeze(this);
   }
 
@@ -234,7 +230,6 @@ export class MetricDraft {
       target: targetValue,
       isMaximum: this.direction === GoalDirection.AT_MOST,
       from,
-      usesTrend: this.usesTrend && this.kind === MetricKind.NUMBER,
     });
     return from !== null && goal.isReachedBy(from) ? null : goal;
   }
@@ -258,7 +253,6 @@ function numberGoal(draft, errors) {
     target: targetValue,
     isMaximum: draft.direction === GoalDirection.AT_MOST,
     from,
-    usesTrend: draft.usesTrend && draft.kind === MetricKind.NUMBER,
   });
   if (from !== null && goal.isReachedBy(from)) {
     const side = goal.isMaximum ? 'above' : 'below';
@@ -317,7 +311,6 @@ function draftOfMetric(metric) {
     direction: goal.isMaximum ? GoalDirection.AT_MOST : GoalDirection.AT_LEAST,
     target: formatTrimmed(goal.target),
     start: goal.from === null ? '' : formatTrimmed(goal.from),
-    usesTrend: goal.usesTrend,
   });
 }
 

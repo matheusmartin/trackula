@@ -1,6 +1,6 @@
-/* TrendChart.jsx: the Y axis labels on the left, the plot, and the first and last day below it. The chart color is
-   the text color of .trend-chart: the data color, or the color of the color prop. */
-.trend-chart {
+/* MiniChart.jsx: the Y axis labels on the left, the plot, and the first and last day below it. The chart color is
+   the text color of .mini-chart: the data color, or the color of the color prop. */
+.mini-chart {
   display: flex;
   gap: var(--space-2);
   padding-block-start: var(--space-3);
@@ -9,7 +9,7 @@
 
 /* The labels of the axes: the smallest text of the app. The chart texts have no space above and below:
    14 px is the natural height of Roboto at 12 px. */
-.trend-chart-label {
+.mini-chart-label {
   font-size: var(--small-text);
   line-height: 14px;
   letter-spacing: 0;
@@ -17,7 +17,7 @@
   color: var(--on-surface-variant);
 }
 
-.trend-chart-y {
+.mini-chart-y {
   flex: none;
   display: flex;
   flex-direction: column;
@@ -26,28 +26,28 @@
   block-size: 72px;
 }
 
-.trend-chart-y-bottom {
+.mini-chart-y-bottom {
   justify-content: flex-end;
 }
 
-.trend-chart-plot {
+.mini-chart-plot {
   flex: 1;
   min-inline-size: 0;
 }
 
 /* The box of the SVG. The value labels are HTML on top of it, so that the stretched SVG does not stretch the text. */
-.trend-chart-canvas {
+.mini-chart-canvas {
   position: relative;
   block-size: 72px;
 }
 
 /* Room at the sides for the labels of the first and the last dot. The X axis gets the same room, so that the days stay
    below the dots. */
-.trend-chart-side-padding :is(.trend-chart-canvas, .trend-chart-x) {
+.mini-chart-side-padding :is(.mini-chart-canvas, .mini-chart-x) {
   margin-inline: var(--space-3);
 }
 
-.trend-chart-svg {
+.mini-chart-svg {
   position: absolute;
   inset: 0;
   display: block;
@@ -56,11 +56,11 @@
   overflow: visible;
 }
 
-.trend-chart-bar {
+.mini-chart-bar {
   fill: currentColor;
 }
 
-.trend-chart-line {
+.mini-chart-line {
   fill: none;
   stroke: currentColor;
   stroke-width: 2px;
@@ -69,7 +69,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.trend-chart-dot {
+.mini-chart-dot {
   fill: none;
   stroke: currentColor;
   stroke-width: 6px;
@@ -78,7 +78,7 @@
 }
 
 /* The value of a dot, above it. */
-.trend-chart-value {
+.mini-chart-value {
   position: absolute;
   transform: translate(-50%, -150%);
   font-size: var(--small-text);
@@ -90,11 +90,11 @@
 }
 
 /* The value of a bar, above it. */
-.trend-chart-bar-value {
+.mini-chart-bar-value {
   transform: translate(-50%, -120%);
 }
 
-.trend-chart-x {
+.mini-chart-x {
   display: flex;
   justify-content: space-between;
   padding-block-start: var(--space-1);

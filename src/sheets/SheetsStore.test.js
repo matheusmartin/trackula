@@ -112,10 +112,11 @@ describe('SheetsStore', () => {
       'At  Most 2 from 4',
       '>= 7 from 5',
       '<=75.5',
-      'at most 80 from 83.5 trend',
+      'at most 80 from 83.5',
       'maybe',
       '< 75',
       'trend',
+      'at most 80 from 83 trend',
       'at least',
       '8 from',
       'at most 80 trend from 83',
@@ -434,7 +435,7 @@ describe('SheetsRequests', () => {
       7,
       formula(
         '=OR(ISNUMBER(H2), REGEXMATCH(LOWER(TO_TEXT(H2)), "^ *(yes|no|(at +least|at +most|<=|>=)? *' +
-          '-?[0-9]+([.][0-9]+)?( +from +-?[0-9]+([.][0-9]+)?)?( +trend)?) *$"))',
+          '-?[0-9]+([.][0-9]+)?( +from +-?[0-9]+([.][0-9]+)?)?) *$"))',
       ),
     ),
   ];

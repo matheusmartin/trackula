@@ -54,7 +54,6 @@ that the app must not use for the same thing.
 | Limit | A goal that you must not go over: `no` and `at most`. | — |
 | Points | 0 to 1, from the goal of a metric on a day. | — |
 | Score | The average of the points of a day, from 0 to 100%. | — |
-| Trend | The smooth line of a number metric. Each new value moves it 25% of the way to that value. | 7-day trend, smooth average |
 | Strength | A slow average of the score, or of the days of a check metric that reach its goal. | habit strength |
 | Group | A set of metrics, from the `group` column. | category |
 | Period | The days that a screen or a chart shows. | window, range |
@@ -169,7 +168,7 @@ The charts of the metric detail and of the Score screen:
 |---|---|---|---|
 | check | checked days, rate, current streak, longest streak (goal `no`: "without x") | check rate, strength, weekday pattern, streak lengths | month calendar |
 | count | total, per day, best day, days recorded | totals, running total, weekday averages, distribution | month calendar |
-| number | latest, change, lowest, highest, average, days recorded | averages and range, values and trend, distribution | month calendar |
+| number | latest, change, lowest, highest, average, days recorded | averages and range, values, distribution | month calendar |
 | score | per day, change, best day, best weekday | average per day, strength, score by group (a Week and Month switch), weekday averages | month calendar |
 
 The streaks and the strength of a check metric follow its goal. They count the days that reach the goal: the days with
