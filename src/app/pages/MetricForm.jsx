@@ -116,7 +116,8 @@ export function MetricForm({ setup, takenIds, groups, busy, error, onSave, onDel
       {setup.note != null && <Notice text={setup.note} kind={NoticeKind.ERROR} />}
 
       <NameAndIcon draft={draft} errors={errors} onChange={setDraft} />
-      <KindUnitAndGroup draft={draft} errors={errors} valueKind={setup.valueKind} groups={groups} onChange={setDraft} />
+      <Group draft={draft} groups={groups} onChange={setDraft} />
+      <KindAndUnit draft={draft} errors={errors} valueKind={setup.valueKind} onChange={setDraft} />
       <Goal draft={draft} errors={errors} onChange={setDraft} />
 
       {/* The fields with errors can be out of view: this text is next to the Save button. */}
@@ -232,6 +233,41 @@ function NameAndIcon({ draft, errors, onChange }) {
   );
 }
 
+/**
+ * The group: a chip for each group of the other metrics, and a field for a new group. For a check metric, the group
+ * field is the last field of the form: its kind and its goal have no fields.
+ * @param {object} props
+ * @param {MetricDraft} props.draft
+ * @param {string[]} props.groups
+ * @param {(draft: MetricDraft) => void} props.onChange
+ * @returns {JSX.Element}
+ */
+function Group({ draft, groups, onChange }) {
+  return (
+    <Section title="Group">
+      {groups.length > 0 && (
+        <Choices label="Groups">
+          {groups.map((group) => (
+            <FilterChip
+              key={group}
+              label={groupLabel(group)}
+              selected={draft.group.trim() === group}
+              onClick={() => onChange(draft.copy({ group }))}
+            />
+          ))}
+        </Choices>
+      )}
+      <TextField
+        label="Group"
+        value={draft.group}
+        isLast={draft.kind === MetricKind.CHECK}
+        onChange={(group) => onChange(draft.copy({ group }))}
+      />
+      <Help text="Optional. The group chips of Today, Days and Score show the metrics of one group." />
+    </Section>
+  );
+}
+
 /** The help text of each kind. */
 const kindHelp = new Map([
   [MetricKind.CHECK, 'Check: a tap writes x on the day. A second tap clears it.'],
@@ -240,19 +276,18 @@ const kindHelp = new Map([
 ]);
 
 /**
- * The kind, the unit, the step and the group.
+ * The kind, the unit and the step. A check metric has no unit and no step.
  * @param {object} props
  * @param {MetricDraft} props.draft
  * @param {Map<DraftField, string>} props.errors
  * @param {MetricKind | null} props.valueKind
- * @param {string[]} props.groups
  * @param {(draft: MetricDraft) => void} props.onChange
  * @returns {JSX.Element}
  */
-function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
+function KindAndUnit({ draft, errors, valueKind, onChange }) {
   const isCheck = draft.kind === MetricKind.CHECK;
   return (
-    <Section title="Kind, unit and group">
+    <Section title={isCheck ? 'Kind' : 'Kind and unit'}>
       <Choices label="Kind">
         {MetricKind.entries.map((kind) => (
           <FilterChip
@@ -279,25 +314,6 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
             onChange={(step) => onChange(draft.copy({ step }))}
           />
         </div>
-      )}
-      {/* The last field of a check metric: its goal has no fields. */}
-      <TextField
-        label="Group"
-        value={draft.group}
-        isLast={isCheck}
-        onChange={(group) => onChange(draft.copy({ group }))}
-      />
-      {groups.length > 0 && (
-        <Choices label="Groups">
-          {groups.map((group) => (
-            <FilterChip
-              key={group}
-              label={groupLabel(group)}
-              selected={draft.group.trim() === group}
-              onClick={() => onChange(draft.copy({ group }))}
-            />
-          ))}
-        </Choices>
       )}
     </Section>
   );
