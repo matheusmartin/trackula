@@ -16,10 +16,10 @@ describe('SheetsStore', () => {
   const d3 = Day.of(2026, 10, 1);
 
   /**
-   * A sheet with goals and a `Log` tab without the `Score` column. The `Log` tab has no free column.
+   * A sheet with goals. The `Log` tab has no free column.
    * @returns {FakeSheets}
    */
-  const sheetWithoutScore = () =>
+  const sheet = () =>
     new FakeSheets({
       metrics: [
         [...metricsHeader],
@@ -67,23 +67,28 @@ describe('SheetsStore', () => {
    */
   const listOfNotNull = (write) => (write === null ? [] : [write]);
 
-  test('adds a missing score column with its rule and writes the scores', async () => {
-    const fake = sheetWithoutScore();
-    const snapshot = await fake.store.load();
+  test('the app does not add a Score column, and does not change or read an old one', async () => {
+    const fake = sheet();
+    await fake.store.load();
+    expect(fake.log[0]).toEqual(['date', 'weight', 'meditate', 'water']);
+    expect(fake.numberRuleColumns).toEqual([]);
 
+    // An old Score column of an older app version.
+    fake.log[0].push('Score');
+    fake.log[1].push(12);
+    fake.columnCounts.set(LOG_TITLE, 5);
+    fake.calls.length = 0;
+    const snapshot = await fake.store.load();
+    expect(fake.calls).toEqual(['GET values:batchGet']);
+    expect(fake.logColumn('Score')).toEqual([12, null, null]);
     expect(snapshot.warnings).toEqual([]);
-    expect(fake.log[0]).toEqual(['date', 'weight', 'meditate', 'water', 'Score']);
-    expect(fake.logColumn('Score')).toEqual([83.3, 0, 0]);
-    expect(fake.columnCounts.get(LOG_TITLE)).toBe(5);
-    // Only the new Score column gets a rule when the app adds it.
-    expect(fake.numberRuleColumns).toEqual(['E']);
-    // The Score column is not a metric.
+    // The Score column is not a metric, and not a deleted metric.
     expect([...snapshot.log.columns.keys()]).toEqual(['weight', 'meditate', 'water']);
-    expect(fake.scoreWrites.length).toBe(1);
+    expect(snapshot.deleted).toEqual([]);
   });
 
   test('the load gives the metric rows and the log columns of deleted metrics', async () => {
-    const fake = sheetWithoutScore();
+    const fake = sheet();
     fake.metrics.splice(2, 1);
     const snapshot = await fake.store.load();
 
@@ -138,7 +143,7 @@ describe('SheetsStore', () => {
   });
 
   test('the load changes the old yes and no values of a check metric to x and an empty cell', async () => {
-    const fake = sheetWithoutScore();
+    const fake = sheet();
     fake.log[1][2] = 'yes';
     fake.log[2][2] = 'no';
     fake.log[3].push(null, true);
@@ -147,196 +152,79 @@ describe('SheetsStore', () => {
     expect(fake.logColumn('meditate')).toEqual(['x', null, 'x']);
     expect(snapshot.log.valueAt('meditate', d3)).toBe(1);
     expect(snapshot.warnings).toEqual([]);
-    // Meditate 1 on d3, and water 0: 50.
-    expect(fake.logColumn('Score')).toEqual([83.3, 0, 50]);
   });
 
-  test('a second load writes nothing', async () => {
-    const fake = sheetWithoutScore();
+  test('a load only reads the sheet, also after a goal change', async () => {
+    const fake = sheet();
     await fake.store.load();
     fake.calls.length = 0;
-    fake.scoreWrites.length = 0;
 
-    await fake.store.load();
-    expect(fake.scoreWrites).toEqual([]);
-    expect(fake.calls).toEqual(['GET values:batchGet']);
-  });
-
-  test('writes only the stale score cells and clears the score of a row before the first value', async () => {
-    const fake = sheetWithoutScore();
-    fake.log[0].push('Score');
-    fake.log[1].push(83.3);
-    fake.log[2].push(null, 7);
-    fake.log[3].push(null, null, null, 0);
-    fake.log.push([Day.of(2026, 9, 28).serial, null, null, null, 4]);
-    fake.columnCounts.set(LOG_TITLE, 5);
-
-    await fake.store.load();
-    expect(fake.scoreWrites).toEqual([['Log!E3', 'Log!E5']]);
-    expect(fake.logColumn('Score')).toEqual([83.3, 0, 0, null]);
-  });
-
-  test('after a goal change in the Metrics tab the next load writes the new scores', async () => {
-    const fake = sheetWithoutScore();
-    await fake.store.load();
-    fake.scoreWrites.length = 0;
-
-    // Goal `no` for meditate: row 2 loses 1 point, rows 3 and 4 get 1 point: they have no x.
     fake.metrics[2][7] = 'no';
-    await fake.store.load();
-    expect(fake.logColumn('Score')).toEqual([50, 33.3, 50]);
-    expect(fake.scoreWrites).toEqual([['Log!E2', 'Log!E3', 'Log!E4']]);
-
-    // A maximum of 85 for weight: 82 kg reaches it.
-    fake.metrics[1][7] = 'at most 85';
-    await fake.store.load();
-    expect(fake.logColumn('Score')).toEqual([50, 66.7, 50]);
-
-    // Between 81 and 85: 79.5 kg is the first value and is out of the range: 0 points. 82 kg reaches it.
-    fake.metrics[1][7] = 'between 81 and 85';
-    await fake.store.load();
-    expect(fake.logColumn('Score')).toEqual([16.7, 66.7, 50]);
-
-    // No goal for weight: the row is invalid, so weight does not count.
-    fake.metrics[1][7] = '';
-    const warnings = (await fake.store.load()).warnings;
-    expect(warnings.length).toBe(1);
-    expect(warnings[0]).toContain('no goal');
-    expect(fake.logColumn('Score')).toEqual([25, 50, 50]);
-  });
-
-  test('after a change of a past value in the sheet the next load writes only that score', async () => {
-    const fake = sheetWithoutScore();
-    await fake.store.load();
-    fake.scoreWrites.length = 0;
-
-    fake.log[1][3] = 6;
-    await fake.store.load();
-    expect(fake.scoreWrites).toEqual([['Log!E2']]);
-    expect(fake.logColumn('Score')).toEqual([100, 0, 0]);
-  });
-
-  test('a deleted metric row or an invalid goal removes the points of that metric', async () => {
-    const fake = sheetWithoutScore();
-    await fake.store.load();
-
-    fake.metrics[3][7] = 'lots';
     const snapshot = await fake.store.load();
-    expect(snapshot.warnings.length).toBe(1);
-    expect(snapshot.warnings[0]).toContain('invalid goal');
-    expect(fake.logColumn('Score')).toEqual([100, 0, 0]);
+    expect(fake.calls).toEqual(['GET values:batchGet']);
+    expect((await checkMetric(fake, 'meditate')).goalIsYes).toBe(false);
+    expect(snapshot.log.valueAt('meditate', d1)).toBe(1);
   });
 
-  test('a write in the app also writes the score of its row', async () => {
-    const fake = sheetWithoutScore();
+  test('a write in the app writes a new row or one cell', async () => {
+    const fake = sheet();
     const water = await numberMetric(fake, 'water');
-
-    // A new row for d3 + 1 day.
     const d4 = Day.of(2026, 10, 2);
-    const snapshot = await fake.store.change((log) => planCount(water, d4, [{ delta: 1 }, { delta: 1 }], log));
-    expect(snapshot.log.valueAt('water', d4)).toBe(2);
-    // Meditate 0 and water 0.5: 25.
-    expect(fake.logColumn('Score')).toEqual([83.3, 0, 0, 25]);
 
-    // A change in a past row.
+    const added = await fake.store.change((log) => planCount(water, d4, [{ delta: 1 }, { delta: 1 }], log));
+    expect(added.log.valueAt('water', d4)).toBe(2);
+    expect(fake.logColumn('water')).toEqual([2, null, null, 2]);
+
+    fake.calls.length = 0;
     await fake.store.change((log) => planCount(water, d2, [{ delta: 1 }], log));
-    expect(fake.logColumn('Score')).toEqual([83.3, 8.3, 0, 25]);
+    expect(fake.logColumn('water')).toEqual([2, 1, null, 2]);
+    expect(fake.calls.filter((c) => !c.startsWith('GET'))).toEqual(['PUT Log!D3']);
   });
 
-  test('a sheet without the goal column has no valid metric and no scores', async () => {
-    const fake = sheetWithoutScore();
+  test('a sheet without the goal column has no valid metric', async () => {
+    const fake = sheet();
     for (const row of fake.metrics) row.pop();
     const snapshot = await fake.store.load();
-    // Without the goal column, no row has a goal: each row is invalid, and no metric counts.
+    // Without the goal column, no row has a goal: each row is invalid.
     expect(snapshot.metrics.map((m) => m.id)).toEqual([]);
     expect(snapshot.warnings.filter((w) => w.includes('no goal')).length).toBe(3);
-    expect(fake.logColumn('Score')).toEqual([null, null, null]);
   });
 
-  test('a Log tab with only the date header gets the metric columns and the score column in one change', async () => {
-    const fake = sheetWithoutScore();
+  test('a Log tab with only the date header gets the metric columns in one change', async () => {
+    const fake = sheet();
     fake.log.length = 0;
     fake.log.push(['date']);
     fake.columnCounts.set(LOG_TITLE, 26);
     await fake.store.load();
-    expect(fake.log[0]).toEqual(['date', 'weight', 'meditate', 'water', 'Score']);
-    // Weight (B), water (D) and Score (E). Meditate (C) gets the x dropdown.
-    expect(fake.numberRuleColumns).toEqual(['B', 'D', 'E']);
+    expect(fake.log[0]).toEqual(['date', 'weight', 'meditate', 'water']);
+    // Weight (B) and water (D). Meditate (C) gets the x dropdown.
+    expect(fake.numberRuleColumns).toEqual(['B', 'D']);
     expect(fake.calls.filter((c) => c === 'PUT Log!B1').length).toBe(1);
-    expect(fake.scoreWrites).toEqual([]);
   });
 
-  test('refreshRules gives the score column the number rule', async () => {
-    const fake = sheetWithoutScore();
-    await fake.store.load();
-    fake.numberRuleColumns.length = 0;
-
-    await fake.store.refreshRules();
-    expect(fake.numberRuleColumns).toEqual(['B', 'D', 'E']);
-  });
-
-  test('changeAll writes the scores once after the last write', async () => {
-    const fake = sheetWithoutScore();
+  test('changeAll runs each plan on the data after the write before it', async () => {
+    const fake = sheet();
     const water = await numberMetric(fake, 'water');
     const meditate = await checkMetric(fake, 'meditate');
-    fake.scoreWrites.length = 0;
+    const d4 = Day.of(2026, 10, 2);
+    fake.calls.length = 0;
 
-    await fake.store.changeAll([
-      (log) => planCount(water, d3, [{ delta: 2 }], log),
-      (log) => planValue(meditate, d3, 1, log),
-    ]);
-    expect(fake.scoreWrites).toEqual([['Log!E4']]);
-    // Meditate 1 and water 0.5: 75.
-    expect(fake.logColumn('Score')).toEqual([83.3, 0, 75]);
-  });
-
-  test('changeAll writes the scores also if its last plan writes nothing', async () => {
-    const fake = sheetWithoutScore();
-    const water = await numberMetric(fake, 'water');
-    const meditate = await checkMetric(fake, 'meditate');
-
-    await fake.store.changeAll([
-      (log) => planCount(water, d2, [{ delta: 4 }], log),
+    const snapshot = await fake.store.changeAll([
+      (log) => planCount(water, d4, [{ delta: 2 }], log),
+      (log) => planValue(meditate, d4, 1, log),
       // Row 3 has no x already: no write.
       (log) => planValue(meditate, d2, null, log),
     ]);
-    expect(fake.logColumn('Score')).toEqual([83.3, 33.3, 0]);
-  });
-
-  test('a failed score write gives a warning and does not stop the load or the change', async () => {
-    const fake = sheetWithoutScore();
-    const water = await numberMetric(fake, 'water');
-    fake.failsScoreWrites = true;
-
-    const snapshot = await fake.store.change((log) => planCount(water, d1, [{ delta: 1 }], log));
-    expect(snapshot.log.valueAt('water', d1)).toBe(3);
-    expect(snapshot.warnings.length).toBe(1);
-    expect(snapshot.warnings[0]).toContain('could not write 1 scores');
-    expect(snapshot.warnings[0]).toContain('The caller does not have permission');
-    expect(fake.logColumn('Score')).toEqual([83.3, 0, 0]);
-
-    // The next load tries again.
-    fake.failsScoreWrites = false;
-    const next = await fake.store.load();
-    expect(next.warnings).toEqual([]);
-    expect(fake.logColumn('Score')).toEqual([91.7, 0, 0]);
-  });
-
-  test('no endless loop if the score cells do not keep the written values', async () => {
-    const fake = sheetWithoutScore();
-    fake.keepsScores = false;
-    await fake.store.load();
-    expect(fake.scoreWrites.length).toBe(1);
-
-    // Each load writes the scores again, but only once.
-    fake.scoreWrites.length = 0;
-    await fake.store.load();
-    expect(fake.scoreWrites.length).toBe(1);
-    expect(fake.logColumn('Score')).toEqual([null, null, null]);
+    // The second plan writes in the row that the first plan added.
+    expect(fake.log.length).toBe(5);
+    expect(snapshot.log.valueAt('water', d4)).toBe(2);
+    expect(snapshot.log.valueAt('meditate', d4)).toBe(1);
+    // A load before the first plan, and one after each write.
+    expect(fake.calls.filter((c) => c === 'GET values:batchGet').length).toBe(3);
   });
 
   test('changeMetrics adds a metric row and its Log column with its rule', async () => {
-    const fake = sheetWithoutScore();
+    const fake = sheet();
     await fake.store.load();
     fake.numberRuleColumns.length = 0;
     const read = new CheckMetric({ id: 'read', name: '=Read', icon: 'menu_book', group: 'habits' });
@@ -344,13 +232,13 @@ describe('SheetsStore', () => {
     const snapshot = await fake.store.changeMetrics((table) => planSaveMetric(table, read));
     expect(fake.metrics[4]).toEqual(['read', '=Read', 'check', '', '', 'habits', 'menu_book', 'yes']);
     expect(snapshot.metrics.at(-1)).toEqual(read);
-    expect(fake.log[0][5]).toBe('read');
-    expect(snapshot.log.columns.get('read')).toBe(5);
+    expect(fake.log[0][4]).toBe('read');
+    expect(snapshot.log.columns.get('read')).toBe(4);
     expect(snapshot.warnings).toEqual([]);
   });
 
-  test('changeMetrics writes a new kind and goal and the new scores and rules', async () => {
-    const fake = sheetWithoutScore();
+  test('changeMetrics writes a new kind and goal and sets the rules again', async () => {
+    const fake = sheet();
     await fake.store.load();
     fake.numberRuleColumns.length = 0;
     const weight = await numberMetric(fake, 'weight');
@@ -363,12 +251,10 @@ describe('SheetsStore', () => {
     expect(snapshot.metrics[0]).toEqual(weight.copy({ isCount: true, goal }));
     // The rules are set again: the weight column of the Log tab keeps its number rule.
     expect(fake.numberRuleColumns).toContain('B');
-    // At least 2: 79.5 and 82 give 1 point, and the day without weight is a count of 0. Before, 82 gave 0.
-    expect(fake.logColumn('Score')).toEqual([83.3, 33.3, 0]);
   });
 
   test('changeMetrics deletes and moves rows but the Log keeps the values', async () => {
-    const fake = sheetWithoutScore();
+    const fake = sheet();
     await fake.store.load();
 
     const moved = await fake.store.changeMetrics((table) => listOfNotNull(planMoveMetric(table, 'water', true)));
@@ -383,7 +269,7 @@ describe('SheetsStore', () => {
   });
 
   test('changeMetrics adds rows to a full tab and the goal column to an older tab', async () => {
-    const fake = sheetWithoutScore();
+    const fake = sheet();
     for (const row of fake.metrics) row.pop();
     fake.rowCounts.set(METRICS_TITLE, 4);
     fake.columnCounts.set(METRICS_TITLE, 7);
@@ -504,8 +390,7 @@ describe('SheetsRequests', () => {
         ...dateRules,
         rule(2, 1, check),
         rule(2, 2, formula('=ISNUMBER(C2)')),
-        // Column D has no metric: no rule.
-        rule(2, 4, formula('=ISNUMBER(E2)')),
+        // Column D has no metric, and E is an old Score column: no rule.
       ].map(json),
     );
   });
@@ -520,9 +405,8 @@ describe('SheetsRequests', () => {
 
     expect(fake.requests).toEqual(
       [
-        '{"appendDimension": {"sheetId": 2, "dimension": "COLUMNS", "length": 2}}',
+        '{"appendDimension": {"sheetId": 2, "dimension": "COLUMNS", "length": 1}}',
         rule(2, 1, formula('=ISNUMBER(B2)')),
-        rule(2, 2, formula('=ISNUMBER(C2)')),
       ].map(json),
     );
   });

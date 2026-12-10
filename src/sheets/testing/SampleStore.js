@@ -38,12 +38,10 @@ export class SampleStore extends Store {
   async refreshRules() {}
 
   /**
-   * Reads the sample data. The sample data has no `Score` column, so `writesScores` does nothing. As in
-   * `SheetsStore`, a metric without a `Log` column gets one at the end.
-   * @param {boolean} [_writesScores]
+   * Reads the sample data. As in `SheetsStore`, a metric without a `Log` column gets one at the end.
    * @returns {Promise<Snapshot>}
    */
-  async load(_writesScores = true) {
+  async load() {
     const metrics = parseMetrics(this.#metricRows);
     const header = this.#log[0];
     header.push(...metrics.items.map((m) => m.id).filter((id) => !header.includes(id)));

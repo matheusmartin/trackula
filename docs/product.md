@@ -159,8 +159,7 @@ top of the Days screen.
 - "Days": month calendars with the score of each day, read-only. Today has no score until a metric has a value on
   today. The card shows the month of the end of the period, and its arrows show the other months.
 - The group filter also applies to the score. With a group selected, the score bars and the Score screen show the
-  score of the metrics of that group only, and the title shows the group, for example "Score · Habits". The `Score`
-  column of the sheet always has the score of all metrics.
+  score of the metrics of that group only, and the title shows the group, for example "Score · Habits".
 
 ### Charts
 

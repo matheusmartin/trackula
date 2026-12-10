@@ -48,20 +48,11 @@ export class FakeSheets {
       [METRICS_TITLE, 1000],
       [LOG_TITLE, 1000],
     ]);
-    /** False: the `Score` column does not keep a written value, as if something in the sheet changes it back. */
-    this.keepsScores = true;
-    /** True: a write to the `Score` column fails with HTTP 403, as on a view-only sheet. */
-    this.failsScoreWrites = false;
     /**
      * The method and the last part of the path of each call. Example: `GET values:batchGet`.
      * @type {string[]}
      */
     this.calls = [];
-    /**
-     * The ranges of each `values:batchUpdate` call that writes to the `Score` column.
-     * @type {string[][]}
-     */
-    this.scoreWrites = [];
     /**
      * Each request of each `:batchUpdate` call, as JSON, in order.
      * @type {JsonObject[]}
@@ -83,11 +74,6 @@ export class FakeSheets {
   logColumn(header) {
     const c = this.log[0].indexOf(header);
     return this.log.slice(1).map((row) => /** @type {number | null} */ (orNull(row[c] ?? null)));
-  }
-
-  /** @returns {number} The 0-based index of the `Score` column of the `Log` tab. -1 if there is none. */
-  get #scoreColumn() {
-    return this.log.length === 0 ? -1 : this.log[0].indexOf('Score');
   }
 
   /**
@@ -114,12 +100,7 @@ export class FakeSheets {
     /** @type {JsonObject} */
     const body = text === '' ? {} : JSON.parse(text);
     this.calls.push(`${method} ${path.split('/').at(-1)}`);
-    try {
-      return json(this.#response(method, path, parsed.searchParams, body));
-    } catch (e) {
-      if (!(e instanceof Forbidden)) throw e;
-      return json({ error: { code: 403, message: 'The caller does not have permission' } }, 403);
-    }
+    return json(this.#response(method, path, parsed.searchParams, body));
   }
 
   /**
@@ -251,12 +232,6 @@ export class FakeSheets {
    */
   #valuesBatchUpdate(body) {
     const data = /** @type {JsonObject[]} */ (body.data);
-    const ranges = data.map((d) => /** @type {string} */ (d.range));
-    const scoreLetter = this.#scoreColumn < 0 ? null : columnLetter(this.#scoreColumn);
-    if (scoreLetter !== null && ranges.some((r) => r.startsWith(`${LOG_TITLE}!${scoreLetter}`))) {
-      if (this.failsScoreWrites) throw new Forbidden();
-      this.scoreWrites.push(ranges);
-    }
     const isUserEntered = body.valueInputOption === 'USER_ENTERED';
     for (const d of data) this.#write(d.range, d.values, isUserEntered);
     return {};
@@ -274,11 +249,8 @@ export class FakeSheets {
     const rows = this.#tab(title);
     values.forEach((cells, i) => {
       cells.forEach((element, j) => {
-        const c = column + j;
-        if (this.keepsScores || title !== LOG_TITLE || row + i === 0 || c !== this.#scoreColumn) {
-          const value = cellOf(element);
-          set(rows, row + i, c, isUserEntered ? userEntered(value) : value);
-        }
+        const value = cellOf(element);
+        set(rows, row + i, column + j, isUserEntered ? userEntered(value) : value);
       });
     });
     return {};
@@ -306,18 +278,13 @@ export class FakeSheets {
   }
 }
 
-/** Thrown by a call that the sheet does not allow: the answer is HTTP 403. */
-class Forbidden extends Error {}
-
 /**
  * A JSON answer.
  * @param {JsonObject} body
- * @param {number} [status]
  * @returns {Response}
  */
-function json(body, status = 200) {
+function json(body) {
   return new Response(JSON.stringify(body), {
-    status,
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 }

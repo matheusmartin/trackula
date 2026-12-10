@@ -75,9 +75,10 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 
 ## Data flow
 
-- A load reads the two tabs (`Store.load`), parses them (`parseMetrics`, `parseLog`) and calculates the scores. It
-  writes the scores that changed to the `Score` column. The result is a `Snapshot`: the metrics, the log and the
-  warnings.
+- A load reads the two tabs (`Store.load`) and parses them (`parseMetrics`, `parseLog`). The result is a `Snapshot`:
+  the metrics, the log and the warnings.
+- The screens calculate the scores from the snapshot and the count taps that wait for a write (`pointsByMetric` and
+  `dayScores` in `Score.js`). The sheet does not keep them.
 - A write starts as a plan of the model, for example `planValue` or `planSaveMetric`. The store reads the data again,
   makes the write from the plan and the latest rows, sends it, then loads again (`Store.change`,
   `Store.changeMetrics`). So manual edits in the sheet do not break a write.

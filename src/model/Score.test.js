@@ -2,22 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
 import { metricDayKey } from './LogEntry.js';
 import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
-import { metricsHeader, parseLog, parseMetrics } from './Parse.js';
-import {
-  SCORE_HEADER,
-  dayScores,
-  groupParts,
-  groupScores,
-  metricPoints,
-  pointsByMetric,
-  pointsOf,
-  scoreColumn,
-  staleScoreCells,
-  valueBefore,
-} from './Score.js';
+import { parseLog } from './Parse.js';
+import { dayScores, groupParts, groupScores, metricPoints, pointsByMetric, pointsOf, valueBefore } from './Score.js';
 import { byId, meditate, rows } from './testing/Fixtures.js';
-
-/** @import { Cell } from './Parse.js' */
 
 describe('Score', () => {
   const weight = new NumberMetric({
@@ -340,95 +327,5 @@ describe('Score', () => {
       ]),
     );
     expect([...parts.values()].reduce((sum, days) => sum + /** @type {number} */ (days.get(d30)), 0)).toBe(50);
-  });
-
-  test('staleScoreCells finds the score cells that do not show the score of their day', () => {
-    const cells = staleScoreCells(
-      rows(
-        ['date', 'water', 'meditate', 'Score'],
-        ['2026-09-26', '', '', ''],
-        ['2026-09-27', 4, 'x', 75],
-        ['2026-09-28', 8, 'x', 3],
-        ['2026-09-29', 2, ''],
-        ['2026-09-30', '', '', 5],
-        ['2026-10-01', '', '', ''],
-        ['2026-10-02', 4, '', 'x'],
-        ['bad date', 1, 'x', 2],
-        ['2026-10-03'],
-      ),
-      [water, meditate],
-      3,
-    );
-    // Sep 26 is before the first value: no score. Sep 30 and Oct 3 have only a date: 0.
-    expect(cells).toEqual([
-      { row: 4, score: 100 },
-      { row: 5, score: 12.5 },
-      { row: 6, score: 0 },
-      { row: 7, score: 0 },
-      { row: 8, score: 25 },
-      { row: 9, score: null },
-      { row: 10, score: 0 },
-    ]);
-  });
-
-  test('a past value or a goal change in the sheet makes the score stale', () => {
-    const metrics = [water, meditate];
-    const header = ['date', 'water', 'meditate', 'Score'];
-    const sheet = rows(header, ['2026-09-29', 4, 'x', 75]);
-    expect(staleScoreCells(sheet, metrics, 3)).toEqual([]);
-
-    const edited = rows(header, ['2026-09-29', 8, 'x', 75]);
-    expect(staleScoreCells(edited, metrics, 3)).toEqual([{ row: 2, score: 100 }]);
-
-    expect(staleScoreCells(sheet, [water, meditateNo], 3)).toEqual([{ row: 2, score: 25 }]);
-  });
-
-  test('a changed number value changes only the score of its own day', () => {
-    /** @type {Cell[][]} */
-    const sheet = [
-      ['date', 'weight', 'Score'],
-      ['2026-09-28', 83, 0],
-      ['2026-09-29', 78, 100],
-    ];
-    expect(staleScoreCells(sheet, [weight], 2)).toEqual([]);
-    sheet[1] = ['2026-09-28', 79, 0];
-    expect(staleScoreCells(sheet, [weight], 2)).toEqual([{ row: 2, score: 100 }]);
-  });
-
-  test('each row of a day with more than one row gets the score of the day', () => {
-    expect(
-      staleScoreCells(rows(['date', 'water', 'Score'], ['2026-09-29', 8, ''], ['2026-09-29', 4, '']), [water], 2),
-    ).toEqual([
-      { row: 2, score: 50 },
-      { row: 3, score: 50 },
-    ]);
-  });
-
-  test('staleScoreCells replaces a score stored as text with the number', () => {
-    expect(
-      staleScoreCells(rows(['date', 'water', 'Score'], ['2026-09-29', 4, '50'], ['2026-09-30', '', ' ']), [water], 2),
-    ).toEqual([
-      { row: 2, score: 50 },
-      { row: 3, score: 0 },
-    ]);
-  });
-
-  test('staleScoreCells replaces a checkbox value with the score', () => {
-    expect(
-      staleScoreCells(rows(['date', 'water', 'Score'], ['2026-09-29', '', false], ['2026-09-30', 4, true]), [water], 2),
-    ).toEqual([
-      { row: 2, score: null },
-      { row: 3, score: 50 },
-    ]);
-  });
-
-  test('scoreColumn finds the score header, not a metric id', () => {
-    expect(scoreColumn(['date', 'score', ' Score '])).toBe(2);
-    expect(scoreColumn(['date', 'water'])).toBeNull();
-  });
-
-  test('a metric row with the score header is not a valid metric, so no metric can be the score', () => {
-    const p = parseMetrics(rows(metricsHeader, [SCORE_HEADER, 'Score', 'count', '', '', '', 'star']));
-    expect(p.items).toEqual([]);
   });
 });
