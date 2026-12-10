@@ -402,97 +402,29 @@ function Goal({ draft, errors, onChange }) {
 }
 
 /**
- * The goal text as in the sheet, a chart of the points of each value, and examples. See `goalExamples`.
+ * The goal text as in the sheet, and a table of examples: each row has a value and its points. See `goalExamples`.
  * @param {object} props
  * @param {NumberGoal} props.goal
  * @param {string | null} props.unit
  * @returns {JSX.Element}
  */
 function GoalPreview({ goal, unit }) {
-  const examples = goalExamples(goal, unit);
   return (
-    <div class="metric-form-preview">
-      <p class="body-medium">In the sheet: {goalText(goal)}</p>
-      <PointsChart goal={goal} description={examples.join('. ')} />
-      {examples.map((example) => (
-        <p key={example} class="body-medium">
-          • {example}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-/** The width of the coordinates of {@link PointsChart}. The chart stretches them to its width. */
-const CHART_WIDTH = 1000;
-
-/** The height of {@link PointsChart}, in CSS pixels. */
-const CHART_HEIGHT = 96;
-
-/** The number of steps of the line of {@link PointsChart}. */
-const SAMPLES = 120;
-
-/**
- * A line of the points of each value, from 0 (bottom) to 1 (top), with a dashed line at each number of the goal. The
- * values go from a little before the lowest number to a little after the highest. For `at least` above 0, the lowest
- * number is 0: the value of 0 points. A goal with one such number shows the values around it. For `between`, the line
- * shows the points of a value with no value before it: 1 in the range, else 0.
- * @param {object} props
- * @param {NumberGoal} props.goal
- * @param {string} props.description The text for screen readers and the tooltip: the examples.
- * @returns {JSX.Element}
- */
-function PointsChart({ goal, description }) {
-  const marks = [goal.atLeast, goal.atMost].filter((v) => v !== null);
-  const numbers = goal.atLeast !== null && goal.atLeast > 0 && !goal.isRange ? [0, ...marks] : marks;
-  let low = Math.min(...numbers);
-  let high = Math.max(...numbers);
-  if (low === high) {
-    const span = Math.max(Math.abs(low) / 2, 1);
-    low -= span;
-    high += span;
-  } else {
-    const pad = (high - low) / 4;
-    low -= pad;
-    high += pad;
-  }
-  /**
-   * @param {number} value
-   * @returns {number}
-   */
-  const x = (value) => ((value - low) / (high - low)) * CHART_WIDTH;
-  /**
-   * @param {number} points
-   * @returns {number}
-   */
-  const y = (points) => (1 - points) * (CHART_HEIGHT - 8) + 4;
-  const line = Array.from({ length: SAMPLES + 1 }, (_, i) => {
-    const value = low + ((high - low) * i) / SAMPLES;
-    return `${i === 0 ? 'M' : 'L'}${x(value)} ${y(goal.points(value))}`;
-  }).join(' ');
-  return (
-    <svg
-      class="metric-form-chart"
-      viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-      preserveAspectRatio="none"
-      role="img"
-      aria-label={description}
-    >
-      <title>{description}</title>
-      <line class="metric-form-chart-grid" x1={0} y1={y(0)} x2={CHART_WIDTH} y2={y(0)} />
-      <line class="metric-form-chart-grid metric-form-chart-dash" x1={0} y1={y(1)} x2={CHART_WIDTH} y2={y(1)} />
-      {marks.map((mark) => (
-        <line
-          key={mark}
-          class="metric-form-chart-grid metric-form-chart-dash"
-          x1={x(mark)}
-          y1={0}
-          x2={x(mark)}
-          y2={CHART_HEIGHT}
-        />
-      ))}
-      <path class="metric-form-chart-line" d={line} />
-    </svg>
+    <>
+      <Help text={`In the sheet: ${goalText(goal)}`} />
+      <h4 class="metric-form-points-title title-small">Points</h4>
+      <dl class="metric-form-points">
+        {goalExamples(goal, unit).map(({ value, points, note }) => (
+          <div key={value} class="metric-form-points-row">
+            <dt class="body-medium">
+              {value}
+              {note !== null && <span class="metric-form-help body-small">{note}</span>}
+            </dt>
+            <dd class="label-large">{points}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }
 

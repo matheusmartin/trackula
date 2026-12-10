@@ -98,8 +98,16 @@ describe('MetricForm', () => {
   test('the form shows the goal as in the sheet and the points of the goal', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
     expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();
-    expect(screen.getByText('• 75 kg to 80 kg: 1 point')).toBeTruthy();
-    expect(screen.getByText('• 82.5 kg after 85 kg: 1 point, nearer to the range')).toBeTruthy();
+    const terms = screen.getAllByRole('term').map((term) => term.textContent);
+    const points = screen.getAllByRole('definition').map((definition) => definition.textContent);
+    expect(terms).toEqual([
+      '75 kg to 80 kg',
+      '82.5 kg after 85 kgnearer to the range',
+      '85 kg after 82.5 kg',
+      'Out of the range with no value before',
+    ]);
+    expect(points).toEqual(['1 point', '1 point', '0 points', '0 points']);
+    expect(screen.queryByRole('img')).toBeNull();
 
     click('Count');
     expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();

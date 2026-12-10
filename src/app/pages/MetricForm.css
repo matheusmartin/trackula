@@ -73,40 +73,38 @@
   margin-block: var(--space-2);
 }
 
-/* The goal text, the chart of the points and the examples. */
-.metric-form-preview {
+/* The table of the points of the goal: a value on the left, its points on the right, a line between the rows. */
+.metric-form .metric-form-points-title {
+  margin: var(--space-1) 0 0;
+}
+
+.metric-form-points {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-m);
-  background-color: var(--surface-container-lowest);
+  margin: 0;
 }
 
-.metric-form-chart {
-  display: block;
-  inline-size: 100%;
-  block-size: 96px;
-  overflow: visible;
+.metric-form-points-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--outline-variant);
 }
 
-.metric-form-chart-grid {
-  stroke: var(--outline-variant);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+.metric-form-points-row:last-child {
+  border-block-end: 1px solid var(--outline-variant);
 }
 
-.metric-form-chart-dash {
-  stroke-dasharray: 6 6;
+.metric-form-points-row dt {
+  display: flex;
+  flex-direction: column;
 }
 
-.metric-form-chart-line {
-  fill: none;
-  stroke: var(--cell);
-  stroke-width: 2.5px;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.metric-form-points-row dd {
+  margin: 0;
+  white-space: nowrap;
 }
 
 .metric-form > hr {
