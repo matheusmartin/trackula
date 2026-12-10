@@ -83,6 +83,7 @@ describe('HabitTable', () => {
     expect(scoreRow.querySelectorAll('td')).toHaveLength(days.length);
     // The table has no legend of the cell colors.
     expect(screen.queryByRole('list', { name: 'Cell colors' })).toBeNull();
+    expect(screen.getByText(/A full cell is an x or a number\./)).toBeTruthy();
   });
 
   test('a click on a check cell writes x, and a click on an x clears the day', () => {

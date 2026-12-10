@@ -202,7 +202,7 @@ export function HabitTable({
         <div class="habit-table-head">
           <h2 class="title-medium">{`Last ${formatNumber(days.length)} days`}</h2>
           <p class="habit-table-text body-small">
-            The bars show the score of each day. Tap a cell to change its value. A full cell is a yes or a number.
+            The bars show the score of each day. Tap a cell to change its value. A full cell is an x or a number.
           </p>
         </div>
         <div class="habit-table-scroll">
