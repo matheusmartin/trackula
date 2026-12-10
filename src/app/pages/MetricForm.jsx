@@ -116,8 +116,9 @@ export function MetricForm({ setup, takenIds, groups, busy, error, onSave, onDel
       {setup.note != null && <Notice text={setup.note} kind={NoticeKind.ERROR} />}
 
       <NameAndIcon draft={draft} errors={errors} onChange={setDraft} />
-      <KindUnitAndGroup draft={draft} errors={errors} valueKind={setup.valueKind} groups={groups} onChange={setDraft} />
+      <KindAndUnit draft={draft} errors={errors} valueKind={setup.valueKind} onChange={setDraft} />
       <Goal draft={draft} errors={errors} onChange={setDraft} />
+      <Group draft={draft} groups={groups} onChange={setDraft} />
 
       {/* The fields with errors can be out of view: this text is next to the Save button. */}
       {errors.size > 0 && <Notice text={errorSummary(errors, draft.direction)} kind={NoticeKind.ERROR} />}
@@ -240,19 +241,18 @@ const kindHelp = new Map([
 ]);
 
 /**
- * The kind, the unit, the step and the group.
+ * The kind, the unit and the step. A check metric has no unit and no step.
  * @param {object} props
  * @param {MetricDraft} props.draft
  * @param {Map<DraftField, string>} props.errors
  * @param {MetricKind | null} props.valueKind
- * @param {string[]} props.groups
  * @param {(draft: MetricDraft) => void} props.onChange
  * @returns {JSX.Element}
  */
-function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
+function KindAndUnit({ draft, errors, valueKind, onChange }) {
   const isCheck = draft.kind === MetricKind.CHECK;
   return (
-    <Section title="Kind, unit and group">
+    <Section title={isCheck ? 'Kind' : 'Kind and unit'}>
       <Choices label="Kind">
         {MetricKind.entries.map((kind) => (
           <FilterChip
@@ -280,13 +280,22 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
           />
         </div>
       )}
-      {/* The last field of a check metric: its goal has no fields. */}
-      <TextField
-        label="Group"
-        value={draft.group}
-        isLast={isCheck}
-        onChange={(group) => onChange(draft.copy({ group }))}
-      />
+    </Section>
+  );
+}
+
+/**
+ * The group: a chip for each group of the other metrics, and a field for a new group. The group field is the last
+ * field of the form.
+ * @param {object} props
+ * @param {MetricDraft} props.draft
+ * @param {string[]} props.groups
+ * @param {(draft: MetricDraft) => void} props.onChange
+ * @returns {JSX.Element}
+ */
+function Group({ draft, groups, onChange }) {
+  return (
+    <Section title="Group">
       {groups.length > 0 && (
         <Choices label="Groups">
           {groups.map((group) => (
@@ -299,6 +308,8 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
           ))}
         </Choices>
       )}
+      <TextField label="Group" value={draft.group} isLast onChange={(group) => onChange(draft.copy({ group }))} />
+      <Help text="Optional. The group chips of Today, Days and Score show the metrics of one group." />
     </Section>
   );
 }
@@ -362,7 +373,6 @@ function Goal({ draft, errors, onChange }) {
               value={draft.target}
               error={errors.get(DraftField.TARGET) ?? null}
               isNumber
-              isLast={!isBetween}
               onChange={(target) => onChange(draft.copy({ target }))}
             />
             {isBetween && (
@@ -371,7 +381,6 @@ function Goal({ draft, errors, onChange }) {
                 value={draft.highest}
                 error={errors.get(DraftField.HIGHEST) ?? null}
                 isNumber
-                isLast
                 onChange={(highest) => onChange(draft.copy({ highest }))}
               />
             )}

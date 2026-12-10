@@ -166,6 +166,14 @@ describe('MetricForm', () => {
     expect(closes).toBe(1);
   });
 
+  test('the group has its own panel, after the goal', () => {
+    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    const titles = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(titles()).toEqual(['Name and icon', 'Kind and unit', 'Goal', 'Group']);
+    click('Check');
+    expect(titles()).toEqual(['Name and icon', 'Kind', 'Goal', 'Group']);
+  });
+
   test('a group chip sets the group, and Save gives the metric', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
     click('Health');
@@ -225,8 +233,11 @@ describe('MetricForm', () => {
 
     field('Lowest').focus();
     fireEvent.keyDown(field('Lowest'), { key: 'Enter' });
-
     expect(document.activeElement).toBe(field('Highest'));
+    fireEvent.keyDown(field('Highest'), { key: 'Enter' });
+    expect(document.activeElement).toBe(field('Group'));
+    expect(field('Highest').getAttribute('enterkeyhint')).toBe('next');
+    expect(field('Group').getAttribute('enterkeyhint')).toBe('done');
     click('At least');
     expect(field('Target').inputMode).toBe('decimal');
   });

@@ -50,7 +50,7 @@
   color: var(--on-surface-variant);
 }
 
-/* Two fields side by side: the target and the start, or the unit (twice as wide) and the step. */
+/* Two fields side by side: the lowest and the highest of the goal, or the unit (twice as wide) and the step. */
 .metric-form-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
