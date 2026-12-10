@@ -93,7 +93,7 @@ export function tableLayout(width, days) {
  * The days of all metrics, in a table or in calendars. See "Days" in docs/design.md.
  *
  * - Table: one card. Its first row has the score bars, each bar above the cells of its day. Then the day headers, and
- *   one row for each metric, today on the right. A legend tells the cell colors.
+ *   one row for each metric, today on the right.
  * - Calendars: the score bars of the days first, in one card, then one calendar card for each metric, in the card
  *   grid. On a wide screen, all calendar cards have the same size.
  *
@@ -257,7 +257,6 @@ export function HabitTable({
             </tbody>
           </table>
         </div>
-        <CellLegend />
       </AppCard>
     </div>
   );
