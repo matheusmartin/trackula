@@ -11,34 +11,34 @@ describe('MetricCells', () => {
       icon: 'monitor_weight',
       unit: 'kg',
       step: 0.1,
-      goal: new NumberGoal({ target: 80, isMaximum: true, from: 84 }),
+      goal: new NumberGoal({ atMost: 80 }),
       group: 'Health',
     }),
     new NumberMetric({
       id: 'waist',
       name: 'Waist',
       icon: 'straighten',
-      goal: new NumberGoal({ target: 90, isMaximum: true }),
+      goal: new NumberGoal({ atMost: 90 }),
       unit: 'cm',
       step: 0.5,
     }),
-    new NumberMetric({ id: 'water', name: 'Water', icon: '💧', isCount: true, goal: new NumberGoal({ target: 8 }) }),
+    new NumberMetric({ id: 'water', name: 'Water', icon: '💧', isCount: true, goal: new NumberGoal({ atLeast: 8 }) }),
     new NumberMetric({
       id: 'sugar',
       name: 'Sugar',
       icon: 'cake',
       isCount: true,
-      goal: new NumberGoal({ target: -2.5, isMaximum: true, from: -1 }),
+      goal: new NumberGoal({ atLeast: -2.5, atMost: 1.5 }),
     }),
     new CheckMetric({ id: 'teeth', name: 'Morning teeth', icon: 'dentistry', group: 'Hygiene' }),
     new CheckMetric({ id: 'smoke', name: '=1+1', icon: 'smoking_rooms', goalIsYes: false }),
   ];
 
   test('goalText gives the words of the goal', () => {
-    expect(goalText(new NumberGoal({ target: 8 }))).toBe('at least 8');
-    expect(goalText(new NumberGoal({ target: 7, from: 5 }))).toBe('at least 7 from 5');
-    expect(goalText(new NumberGoal({ target: 75.5, isMaximum: true }))).toBe('at most 75.5');
-    expect(goalText(new NumberGoal({ target: 80, isMaximum: true, from: 83 }))).toBe('at most 80 from 83');
+    expect(goalText(new NumberGoal({ atLeast: 8 }))).toBe('at least 8');
+    expect(goalText(new NumberGoal({ atMost: 75.5 }))).toBe('at most 75.5');
+    expect(goalText(new NumberGoal({ atLeast: 7, atMost: 9 }))).toBe('between 7 and 9');
+    expect(goalText(new NumberGoal({ atLeast: -2.5, atMost: 0 }))).toBe('between -2.5 and 0');
   });
 
   test('the parser reads the cells of each metric back as the same metric', () => {

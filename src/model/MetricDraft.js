@@ -69,14 +69,15 @@ export class GoalDirection {
 
   static AT_LEAST = new GoalDirection('AT_LEAST', 'At least');
   static AT_MOST = new GoalDirection('AT_MOST', 'At most');
+  static BETWEEN = new GoalDirection('BETWEEN', 'Between');
 
   /** All directions, in the order of the metrics form. */
-  static entries = [GoalDirection.AT_LEAST, GoalDirection.AT_MOST];
+  static entries = [GoalDirection.AT_LEAST, GoalDirection.AT_MOST, GoalDirection.BETWEEN];
 }
 
 /**
- * The fields of the metrics form that can show an error.
- * @typedef {'NAME' | 'ICON' | 'STEP' | 'TARGET' | 'START'} DraftField
+ * The fields of the metrics form that can show an error. `TARGET` is the lowest value of the direction `BETWEEN`.
+ * @typedef {'NAME' | 'ICON' | 'STEP' | 'TARGET' | 'HIGHEST'} DraftField
  */
 
 /** The fields of the metrics form that can show an error. */
@@ -85,7 +86,7 @@ export const DraftField = Object.freeze({
   ICON: 'ICON',
   STEP: 'STEP',
   TARGET: 'TARGET',
-  START: 'START',
+  HIGHEST: 'HIGHEST',
 });
 
 /** A Material Symbols name: lowercase letters, digits and `_`. */
@@ -106,7 +107,7 @@ const goalNumber = /^-?\d+([.,]\d+)?$/;
  * @property {boolean} [goalIsYes] True by default.
  * @property {GoalDirection} [direction] `AT_LEAST` by default.
  * @property {string} [target] Empty by default.
- * @property {string} [start] Empty by default.
+ * @property {string} [highest] Empty by default.
  */
 
 /**
@@ -129,7 +130,7 @@ export class MetricDraft {
     goalIsYes = true,
     direction = GoalDirection.AT_LEAST,
     target = '',
-    start = '',
+    highest = '',
   } = {}) {
     this.name = name;
     this.icon = icon;
@@ -140,9 +141,10 @@ export class MetricDraft {
     /** True if the goal of a `check` metric is `yes`. False for a habit to stop, for example smoking. */
     this.goalIsYes = goalIsYes;
     this.direction = direction;
+    /** The number of the goal: the target of `at least` and `at most`, and the lowest value of `between`. */
     this.target = target;
-    /** The value of 0 points of a number goal. Empty: no start. See `NumberGoal.from`. */
-    this.start = start;
+    /** The highest value of the direction `between`. The other directions do not use it. */
+    this.highest = highest;
     Object.freeze(this);
   }
 
@@ -190,7 +192,7 @@ export class MetricDraft {
     const stepValue = parsedStep !== null && parsedStep > 0 ? parsedStep : null;
     if (stepValue === null) errors.set(DraftField.STEP, 'Enter a number above 0.');
     let goal;
-    if (isNumber) goal = numberGoal(this, errors);
+    if (isNumber) goal = goalTextOrEmpty(numberGoal(this, errors));
     else goal = this.goalIsYes ? 'yes' : 'no';
     if (errors.size > 0) return { metric: null, errors };
 
@@ -213,52 +215,45 @@ export class MetricDraft {
   }
 
   /**
-   * The number goal of the form, for the preview of its points. Null for a `check` metric, or if the target or the
-   * start is not valid.
+   * The number goal of the form, for the preview of its points. Null for a `check` metric, or if a number of the goal
+   * is not valid.
    * @returns {NumberGoal | null}
    */
   previewGoal() {
     if (this.kind === MetricKind.CHECK) return null;
-    const targetValue = goalNumberOf(this.target);
-    if (targetValue === null) return null;
-    let from = null;
-    if (this.start.trim() !== '') {
-      from = goalNumberOf(this.start);
-      if (from === null) return null;
-    }
-    const goal = new NumberGoal({
-      target: targetValue,
-      isMaximum: this.direction === GoalDirection.AT_MOST,
-      from,
-    });
-    return from !== null && goal.isReachedBy(from) ? null : goal;
+    return numberGoal(this, new Map());
   }
 }
 
 /**
- * The text of the goal cell of the `number` or `count` metric of `draft`. Adds an error to `errors` for each invalid
- * field.
+ * The goal of the `number` or `count` metric of `draft`. Null if a number of the goal is not valid: then it adds an
+ * error to `errors` for each invalid field. Example: the direction between, the lowest 7 and the highest 7 give the
+ * error "Enter a number above the lowest." for `DraftField.HIGHEST`.
  * @param {MetricDraft} draft
  * @param {Map<DraftField, string>} errors
- * @returns {string}
+ * @returns {NumberGoal | null}
  */
 function numberGoal(draft, errors) {
-  const targetValue = goalNumberOf(draft.target);
-  if (targetValue === null) errors.set(DraftField.TARGET, 'Enter a number.');
-  const hasStart = draft.start.trim() !== '';
-  const from = hasStart ? goalNumberOf(draft.start) : null;
-  if (hasStart && from === null) errors.set(DraftField.START, 'Enter a number, or leave it empty.');
-  if (targetValue === null || errors.has(DraftField.START)) return '';
-  const goal = new NumberGoal({
-    target: targetValue,
-    isMaximum: draft.direction === GoalDirection.AT_MOST,
-    from,
-  });
-  if (from !== null && goal.isReachedBy(from)) {
-    const side = goal.isMaximum ? 'above' : 'below';
-    errors.set(DraftField.START, `The start must be ${side} the target.`);
+  const value = goalNumberOf(draft.target);
+  if (value === null) errors.set(DraftField.TARGET, 'Enter a number.');
+  if (draft.direction !== GoalDirection.BETWEEN) {
+    if (value === null) return null;
+    return new NumberGoal(draft.direction === GoalDirection.AT_MOST ? { atMost: value } : { atLeast: value });
   }
-  return goalText(goal);
+  const highest = goalNumberOf(draft.highest);
+  if (highest === null) errors.set(DraftField.HIGHEST, 'Enter a number.');
+  else if (value !== null && highest <= value) errors.set(DraftField.HIGHEST, 'Enter a number above the lowest.');
+  if (value === null || highest === null || highest <= value) return null;
+  return new NumberGoal({ atLeast: value, atMost: highest });
+}
+
+/**
+ * The text of `goal` in the goal cell. Empty for no goal.
+ * @param {NumberGoal | null} goal
+ * @returns {string}
+ */
+function goalTextOrEmpty(goal) {
+  return goal === null ? '' : goalText(goal);
 }
 
 /**
@@ -304,13 +299,21 @@ function draftOfMetric(metric) {
     group: metric.group ?? '',
   });
   if (metric instanceof CheckMetric) return base.copy({ goalIsYes: metric.goalIsYes });
-  const goal = metric.goal;
+  const { atLeast, atMost } = metric.goal;
+  const fields = { unit: metric.unit ?? '', step: formatTrimmed(metric.step) };
+  if (atLeast !== null && atMost !== null) {
+    return base.copy({
+      ...fields,
+      direction: GoalDirection.BETWEEN,
+      target: formatTrimmed(atLeast),
+      highest: formatTrimmed(atMost),
+    });
+  }
+  if (atMost !== null) return base.copy({ ...fields, direction: GoalDirection.AT_MOST, target: formatTrimmed(atMost) });
   return base.copy({
-    unit: metric.unit ?? '',
-    step: formatTrimmed(metric.step),
-    direction: goal.isMaximum ? GoalDirection.AT_MOST : GoalDirection.AT_LEAST,
-    target: formatTrimmed(goal.target),
-    start: goal.from === null ? '' : formatTrimmed(goal.from),
+    ...fields,
+    direction: GoalDirection.AT_LEAST,
+    target: formatTrimmed(/** @type {number} */ (atLeast)),
   });
 }
 
@@ -387,8 +390,12 @@ export function detailSummary(metric) {
 }
 
 /**
- * Examples of the points of `goal`, for the metrics form. `unit` goes after each value. Examples for `at least 8`
- * (from 0) with the unit glasses: "8 glasses or more: 1 point", "4 glasses: 0.5 points", "0 glasses: 0 points".
+ * Examples of the points of `goal`, for the metrics form. `unit` goes after each value.
+ *
+ * Examples: `at least 8` with the unit glasses gives "8 glasses or more: 1 point", "4 glasses: 0.5 points" and
+ * "0 glasses: 0 points". `at most 2` gives "2 or less: 1 point" and "More than 2: 0 points". `between 80 and 90` with
+ * the unit kg gives "80 kg to 90 kg: 1 point", "95 kg after 100 kg: 1 point, nearer to the range",
+ * "100 kg after 95 kg: 0 points" and "Out of the range with no value before: 0 points".
  * @param {NumberGoal} goal
  * @param {string | null} unit
  * @returns {string[]}
@@ -399,11 +406,24 @@ export function goalExamples(goal, unit) {
    * @returns {string} The value with 2 decimals at most, and the unit.
    */
   const value = (x) => withUnit(formatNumber(x, 2), unit);
-  const reached = `${value(goal.target)} or ${goal.isMaximum ? 'less' : 'more'}: 1 point`;
-  const start = goal.start;
-  if (start === null) return [reached, 'Other values: 0 points'];
-  const middle = (start + goal.target) / 2;
-  return [reached, `${value(middle)}: 0.5 points`, `${value(start)}: 0 points`];
+  const { atLeast, atMost } = goal;
+  if (atLeast !== null && atMost !== null) {
+    const nearer = atMost + (atMost - atLeast) / 2;
+    const farther = atMost + (atMost - atLeast);
+    return [
+      `${value(atLeast)} to ${value(atMost)}: 1 point`,
+      `${value(nearer)} after ${value(farther)}: 1 point, nearer to the range`,
+      `${value(farther)} after ${value(nearer)}: 0 points`,
+      'Out of the range with no value before: 0 points',
+    ];
+  }
+  if (atMost !== null) return [`${value(atMost)} or less: 1 point`, `More than ${value(atMost)}: 0 points`];
+  if (atLeast === null) return [];
+  const below =
+    atLeast > 0
+      ? [`${value(atLeast / 2)}: 0.5 points`, `${value(0)}: 0 points`]
+      : [`Less than ${value(atLeast)}: 0 points`];
+  return [`${value(atLeast)} or more: 1 point`, ...below];
 }
 
 /**

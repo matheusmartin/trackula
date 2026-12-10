@@ -198,7 +198,7 @@ describe('MainPage', () => {
   });
 
   test('a count tile reaches the target of at least', async () => {
-    await changeMetric('water', (m) => m.copy({ goal: new NumberGoal({ target: 2 }) }));
+    await changeMetric('water', (m) => m.copy({ goal: new NumberGoal({ atLeast: 2 }) }));
     await showPage();
     const tile = button('Water');
     mouseClick(tile);
@@ -210,7 +210,7 @@ describe('MainPage', () => {
   });
 
   test('a count tile above the target of at most is over the limit', async () => {
-    await changeMetric('water', (m) => m.copy({ goal: new NumberGoal({ target: 2, isMaximum: true }) }));
+    await changeMetric('water', (m) => m.copy({ goal: new NumberGoal({ atMost: 2 }) }));
     await showPage();
     const tile = button('Water');
     mouseClick(tile);

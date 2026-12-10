@@ -28,6 +28,8 @@ import './DayCell.css';
  * @param {Day} props.day
  * @param {Day} props.today
  * @param {number | null} props.value For a check metric: 1 for `x`. Null: no value.
+ * @param {number | null} props.previous The last value before `day`. Null: no value before it. The goal `between`
+ *   uses it for the points.
  * @param {boolean} props.selected
  * @param {boolean} props.enabled
  * @param {CountInput<MetricDay> | null} props.countInput
@@ -41,6 +43,7 @@ export function DayCell({
   day,
   today,
   value,
+  previous,
   selected,
   enabled,
   countInput,
@@ -49,7 +52,7 @@ export function DayCell({
   showsDay = false,
 }) {
   if (day.isAfter(today)) return <span class="day-cell day-cell-after" aria-hidden="true" />;
-  const points = value == null ? null : metricPoints(metric, value);
+  const points = value == null ? null : metricPoints(metric, value, previous);
   const description = `${metric.name}, ${dayText(day, today)}: ${valueText(metric, value, points)}${hint(metric)}`;
   const filled = isFilled(value);
   const classes = [
@@ -125,8 +128,8 @@ function scoreClasses(score) {
 }
 
 /**
- * The value and the points in the cell description. Examples: "5 glasses, 0.6 points", "3 cups, over the limit",
- * "checked, 1 point", "no value".
+ * The value and the points in the cell description. Examples: "5 glasses, 0.6 points", "3 cups, over the limit,
+ * 0 points", "checked, 1 point", "no value".
  * @param {Metric} metric
  * @param {number | null} value
  * @param {number | null} points
@@ -135,9 +138,8 @@ function scoreClasses(score) {
 function valueText(metric, value, points) {
   if (value == null || points == null) return 'no value';
   const text = metric instanceof CheckMetric ? CHECKED : formatValue(value, metric.step, metric.unit);
-  return goalMark(metric, value) === GoalMark.OVER_LIMIT
-    ? `${text}, over the limit`
-    : `${text}, ${formatPoints(points)}`;
+  const limit = goalMark(metric, value) === GoalMark.OVER_LIMIT ? ', over the limit' : '';
+  return `${text}${limit}, ${formatPoints(points)}`;
 }
 
 /**

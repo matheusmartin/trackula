@@ -71,7 +71,7 @@ describe('LogEntry', () => {
       id: 'steps',
       name: 'Steps',
       icon: 'footprint',
-      goal: new NumberGoal({ target: 8000 }),
+      goal: new NumberGoal({ atLeast: 8000 }),
     });
     expect(() => planNumber(steps, d30, 1, log)).toThrow(MissingColumnException);
   });

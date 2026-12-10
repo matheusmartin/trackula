@@ -18,8 +18,8 @@ The app is for one person, on a phone and on a desktop. It has no server.
 - **Metric detail:** a tap on a metric name shows its numbers and charts for a period, and a calendar to change any
   day.
 - **Metrics:** add, change, move, delete and restore metrics, and fix the rows with problems, without the sheet.
-- **Goals:** in words, for example `yes`, `at least 8` or `at most 80 from 83`. A goal gives 0 to 1 point on a
-  day, and the score is the average of the points.
+- **Goals:** in words, for example `yes`, `at least 8`, `at most 80` or `between 7 and 9`. A goal gives 0 to 1
+  point on a day, and the score is the average of the points.
 - **Groups:** a `group` column groups the metrics. The group chips filter the screens and the score.
 - **Install and offline:** you can install the app. It opens without a network.
 

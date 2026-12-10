@@ -120,7 +120,7 @@ export function MetricForm({ setup, takenIds, groups, busy, error, onSave, onDel
       <Goal draft={draft} errors={errors} onChange={setDraft} />
 
       {/* The fields with errors can be out of view: this text is next to the Save button. */}
-      {errors.size > 0 && <Notice text={errorSummary(errors)} kind={NoticeKind.ERROR} />}
+      {errors.size > 0 && <Notice text={errorSummary(errors, draft.direction)} kind={NoticeKind.ERROR} />}
       {error != null && <Notice text={error} kind={NoticeKind.ERROR} />}
       <Button variant="main" text={busy ? 'Saving…' : 'Save'} onClick={save} enabled={!busy} class="fill-width" />
       <Button text="Cancel" size="large" onClick={close} class="fill-width" />
@@ -169,23 +169,30 @@ export function MetricForm({ setup, takenIds, groups, busy, error, onSave, onDel
   );
 }
 
-/** The names of the form fields in the error summary, in the order of the form. */
-const fieldNames = new Map([
-  [DraftField.NAME, 'Name'],
-  [DraftField.ICON, 'Icon'],
-  [DraftField.STEP, 'Step'],
-  [DraftField.TARGET, 'Target'],
-  [DraftField.START, 'Start'],
-]);
+/**
+ * The names of the form fields, in the order of the form. The target field of the direction between is "Lowest".
+ * @param {GoalDirection} direction
+ * @returns {Map<DraftField, string>}
+ */
+function fieldNames(direction) {
+  return new Map([
+    [DraftField.NAME, 'Name'],
+    [DraftField.ICON, 'Icon'],
+    [DraftField.STEP, 'Step'],
+    [DraftField.TARGET, direction === GoalDirection.BETWEEN ? 'Lowest' : 'Target'],
+    [DraftField.HIGHEST, 'Highest'],
+  ]);
+}
 
 /**
  * The error summary of the fields of `errors`, in the order of the form. Example: "Correct these fields: Name,
  * Target."
  * @param {Map<DraftField, string>} errors
+ * @param {GoalDirection} direction The goal direction of the form. It gives the name of the target field.
  * @returns {string}
  */
-function errorSummary(errors) {
-  const names = [...fieldNames].filter(([field]) => errors.has(field)).map(([, name]) => name);
+function errorSummary(errors, direction) {
+  const names = [...fieldNames(direction)].filter(([field]) => errors.has(field)).map(([, name]) => name);
   return names.length === 1 ? `Correct this field: ${names[0]}.` : `Correct these fields: ${names.join(', ')}.`;
 }
 
@@ -296,9 +303,19 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
   );
 }
 
+/** The help text of each goal direction. */
+const directionHelp = new Map([
+  [GoalDirection.AT_LEAST, 'A value below the target gives a part of 1 point. Example: half the target gives 0.5.'],
+  [GoalDirection.AT_MOST, 'A value above the target gives 0 points.'],
+  [
+    GoalDirection.BETWEEN,
+    'A value out of the range gives 1 point if it is nearer to the range than the value before it. Else it gives 0.',
+  ],
+]);
+
 /**
- * The goal: yes or no for a check metric. For the other kinds: the direction, the target, the start and the points of
- * the goal.
+ * The goal: yes or no for a check metric. For the other kinds: the direction, its numbers and the points of the goal.
+ * The direction between has 2 numbers: the lowest and the highest.
  * @param {object} props
  * @param {MetricDraft} props.draft
  * @param {Map<DraftField, string>} props.errors
@@ -307,6 +324,7 @@ function KindUnitAndGroup({ draft, errors, valueKind, groups, onChange }) {
  */
 function Goal({ draft, errors, onChange }) {
   const preview = draft.previewGoal();
+  const isBetween = draft.direction === GoalDirection.BETWEEN;
   return (
     <Section title="Goal">
       {draft.kind === MetricKind.CHECK ? (
@@ -337,24 +355,28 @@ function Goal({ draft, errors, onChange }) {
               />
             ))}
           </Choices>
+          {/* One number takes the first half of the row, as the lowest of between: it does not change its width. */}
           <div class="metric-form-pair">
             <TextField
-              label="Target"
+              label={isBetween ? 'Lowest' : 'Target'}
               value={draft.target}
               error={errors.get(DraftField.TARGET) ?? null}
               isNumber
+              isLast={!isBetween}
               onChange={(target) => onChange(draft.copy({ target }))}
             />
-            <TextField
-              label="Start (optional)"
-              value={draft.start}
-              error={errors.get(DraftField.START) ?? null}
-              isNumber
-              isLast
-              onChange={(start) => onChange(draft.copy({ start }))}
-            />
+            {isBetween && (
+              <TextField
+                label="Highest"
+                value={draft.highest}
+                error={errors.get(DraftField.HIGHEST) ?? null}
+                isNumber
+                isLast
+                onChange={(highest) => onChange(draft.copy({ highest }))}
+              />
+            )}
           </div>
-          <Help text="The start gives 0 points. A value between the start and the target gives a part of 1 point." />
+          <Help text={directionHelp.get(draft.direction) ?? ''} />
           {preview != null && <GoalPreview goal={preview} unit={draft.unit.trim() || null} />}
         </>
       )}
@@ -364,7 +386,7 @@ function Goal({ draft, errors, onChange }) {
 }
 
 /**
- * The goal text as in the sheet, a chart of the points of each value, and 3 examples.
+ * The goal text as in the sheet, a chart of the points of each value, and examples. See `goalExamples`.
  * @param {object} props
  * @param {NumberGoal} props.goal
  * @param {string | null} props.unit
@@ -395,25 +417,28 @@ const CHART_HEIGHT = 96;
 const SAMPLES = 120;
 
 /**
- * A line of the points of each value, from 0 (bottom) to 1 (top), with a dashed line at the target. The values go from
- * a little before the start to a little after the target. Without a start, around the target.
+ * A line of the points of each value, from 0 (bottom) to 1 (top), with a dashed line at each number of the goal. The
+ * values go from a little before the lowest number to a little after the highest. For `at least` above 0, the lowest
+ * number is 0: the value of 0 points. A goal with one such number shows the values around it. For `between`, the line
+ * shows the points of a value with no value before it: 1 in the range, else 0.
  * @param {object} props
  * @param {NumberGoal} props.goal
  * @param {string} props.description The text for screen readers and the tooltip: the examples.
  * @returns {JSX.Element}
  */
 function PointsChart({ goal, description }) {
-  const start = goal.start;
-  let low;
-  let high;
-  if (start != null) {
-    const pad = Math.abs(goal.target - start) / 4;
-    low = Math.min(start, goal.target) - pad;
-    high = Math.max(start, goal.target) + pad;
+  const marks = [goal.atLeast, goal.atMost].filter((v) => v !== null);
+  const numbers = goal.atLeast !== null && goal.atLeast > 0 && !goal.isRange ? [0, ...marks] : marks;
+  let low = Math.min(...numbers);
+  let high = Math.max(...numbers);
+  if (low === high) {
+    const span = Math.max(Math.abs(low) / 2, 1);
+    low -= span;
+    high += span;
   } else {
-    const span = Math.max(Math.abs(goal.target) / 2, 1);
-    low = goal.target - span;
-    high = goal.target + span;
+    const pad = (high - low) / 4;
+    low -= pad;
+    high += pad;
   }
   /**
    * @param {number} value
@@ -440,13 +465,16 @@ function PointsChart({ goal, description }) {
       <title>{description}</title>
       <line class="metric-form-chart-grid" x1={0} y1={y(0)} x2={CHART_WIDTH} y2={y(0)} />
       <line class="metric-form-chart-grid metric-form-chart-dash" x1={0} y1={y(1)} x2={CHART_WIDTH} y2={y(1)} />
-      <line
-        class="metric-form-chart-grid metric-form-chart-dash"
-        x1={x(goal.target)}
-        y1={0}
-        x2={x(goal.target)}
-        y2={CHART_HEIGHT}
-      />
+      {marks.map((mark) => (
+        <line
+          key={mark}
+          class="metric-form-chart-grid metric-form-chart-dash"
+          x1={x(mark)}
+          y1={0}
+          x2={x(mark)}
+          y2={CHART_HEIGHT}
+        />
+      ))}
       <path class="metric-form-chart-line" d={line} />
     </svg>
   );

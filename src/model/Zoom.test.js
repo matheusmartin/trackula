@@ -99,14 +99,14 @@ describe('Zoom', () => {
       id: 'weight',
       name: 'Weight',
       icon: 'monitor_weight',
-      goal: new NumberGoal({ target: 80, isMaximum: true }),
+      goal: new NumberGoal({ atMost: 80 }),
     });
     expect(defaultStepIndex(number, steps)).toBe(steps.length - 1);
     const count = new NumberMetric({
       id: 'water',
       name: 'Water',
       icon: 'water_drop',
-      goal: new NumberGoal({ target: 8 }),
+      goal: new NumberGoal({ atLeast: 8 }),
       isCount: true,
     });
     expect(defaultStepIndex(count, steps)).toBe(month3Index);

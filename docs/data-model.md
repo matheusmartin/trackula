@@ -27,7 +27,7 @@ One row for each metric. The row order is the display order in the app.
 | `step`    | number  | No       | > 0                     | Input step for `number` and `count`. Example: `0.1` for weight. Default: `1`. |
 | `group`   | text    | No       | any                     | Groups metrics on the screen. Example: `habits`, `body`. |
 | `icon`    | text    | Yes      | Material Symbols name or emoji | Icon next to the name, and in the title of the detail screen. A lowercase name (`a-z`, `0-9`, `_`) is a [Material Symbols](https://fonts.google.com/icons) icon, for example `water_drop`. Other text shows as it is, for example `💧`. A row without icon is invalid: the app shows a warning and does not show the metric. |
-| `goal`    | text or number | Yes | `check`: `yes`, `no`. `number`, `count`: for example `at least 8`, `at most 80 from 83` | The goal. It gives the points of the metric in the [score](#score). See [Goal](#goal). Each metric must have a goal. A row without goal or with an invalid goal is invalid: the app shows a warning and does not show the metric. |
+| `goal`    | text    | Yes      | `check`: `yes`, `no`. `number`, `count`: for example `at least 8`, `at most 80`, `between 7 and 9` | The goal. It gives the points of the metric in the [score](#score). See [Goal](#goal). Each metric must have a goal. A row without goal or with an invalid goal is invalid: the app shows a warning and does not show the metric. |
 
 Rules:
 
@@ -42,8 +42,8 @@ Example:
 
 | id       | name     | kind   | unit    | step | group  | icon             | goal               |
 |----------|----------|--------|---------|------|--------|------------------|--------------------|
-| weight   | Weight   | number | kg      | 0.1  | body   | monitor_weight   | at most 80 from 83 |
-| waist    | Waist    | number | cm      | 0.5  | body   | straighten       | at most 90 from 95 |
+| weight   | Weight   | number | kg      | 0.1  | body   | monitor_weight   | between 75 and 80  |
+| waist    | Waist    | number | cm      | 0.5  | body   | straighten       | at most 90         |
 | meditate | Meditate | check  |         |      | habits | self_improvement | yes                |
 | water    | Water    | count  | glasses | 1    | habits | 💧               | at least 8         |
 | reading  | Reading  | count  | min     | 5    | habits | menu_book        | at least 20        |
@@ -61,8 +61,8 @@ to the tab:
   a `Log` column has this id, a number goes after it: `morning_teeth_2`. So a new metric does not get the values of a
   deleted metric. The `id` does not change after that.
 - Save writes only the columns of the table above. The other columns of the row do not change. The app writes text
-  as it is, so a name such as `=1+1` stays text. The goal is in words: `at least 8`, `at most 80 from 83`. So
-  an older goal such as `>= 8` becomes `at least 8` after a save.
+  as it is, so a name such as `=1+1` stays text. The goal is in words: `at least 8`, `at most 80`,
+  `between 7 and 9`.
 - A metric with values cannot change between `check` and the other kinds: its values would become invalid. `number`
   and `count` use the same values, so a change between them is always possible.
 - Delete removes the row of the metric. Its `Log` column and values stay. "Deleted metrics" lists the `Log` columns
@@ -88,33 +88,44 @@ The `goal` cell of a `check` metric is `yes` or `no`. Case does not matter.
 - `no`: stop it. A day without `x` gives 1 point, a day with `x` 0 points. Example: coffee. The `x` still means that
   the thing occurred: the goal does not change what you record.
 
-The `goal` cell of a `number` or `count` metric has up to 3 parts, in this order. Case does not matter.
+The `goal` cell of a `number` or `count` metric has one of these 3 forms. Case does not matter. Use a period for
+decimals: `at most 75.5`.
 
-| Part      | Required | Values                         | Description |
-|-----------|----------|--------------------------------|-------------|
-| Direction | No       | `at least`, `at most`          | `at least`: a higher value is better. `at most`: a lower value is better. Empty means `at least`. |
-| Target    | Yes      | a number                       | The value of the goal. A value at the target or better gives 1 point. Use a period for decimals: `at most 75.5`. |
-| Start     | No       | `from` and a number            | The value of 0 points. A value between the start and the target gives a part of 1 point. The start is below the target for `at least`, and above it for `at most`. |
-
-Without a start, `at least` starts at 0, and `at most` gives 1 or 0 points. If the target of `at least` is 0 or less, it also gives 1 or 0 points.
+| Goal                 | Meaning | Points |
+|----------------------|---------|--------|
+| `at least` a number  | A higher value is better. The number is the target. | 1 at the target or above it. Below the target, the part of the way from 0 to the target. If the target is 0 or less, 0 below it. |
+| `at most` a number   | A lower value is better. The number is a limit. | 1 at the limit or below it. 0 above it. |
+| `between` a number `and` a higher number | A value from the first number to the second is best. | 1 from the first number to the second. Out of this range: 1 if the value is nearer to the range than the value before it, else 0. See below. |
 
 Examples:
 
-| Goal                       | Meaning | Points |
-|----------------------------|---------|--------|
-| `at least 8`               | 8 or more, from 0. | 6 gives 0.75. 12 gives 1. |
-| `at least 7 from 5`        | 7 or more, from 5. | 6 gives 0.5. 4 gives 0. |
-| `at most 2`                | 2 or less. | 2 gives 1. 3 gives 0. |
-| `at most 2 from 4`         | 2 or less, from 4. | 3 gives 0.5. |
-| `at most 80 from 83`       | 80 or less, from 83. | 82.1 gives 0.3. 84 gives 0. |
+| Goal              | Points |
+|-------------------|--------|
+| `at least 8`      | 6 gives 0.75. 0 gives 0. 12 gives 1. |
+| `at most 2`       | 2 gives 1. 3 gives 0. |
+| `at most 80`      | 79.5 gives 1. 82.1 gives 0. |
+| `between 7 and 9` | 7, 8 and 9 give 1. 6 after 5 gives 1. 10 after 9.5 gives 0. 6 as the first value gives 0. |
+| `between 80 and 90` | 112.6 after 112.75 gives 1: it is nearer to 90. 113.4 after 112.6 gives 0. |
 
-- A number cell, for example `8`, means `at least 8`.
-- Older app versions wrote `>=` and `<=`. They are the same as `at least` and `at most`. Example: `<= 80` is `at most 80`.
-- Older app versions also had a last part `trend`. The app does not accept it now: a goal with `trend` is invalid.
-  Remove `trend` from the cell, or fix the row in the metrics screen.
-- When you reach a goal, set a new goal with a new start. Example: change `at most 80 from 83` to `at most 78 from 80`.
-- The goals `yes` and `at least` are targets. The goals `no` and `at most` are limits. "Today tiles" in
-  `docs/product.md` tells how the app marks them.
+- A cell with only a number, for example `8`, is invalid. Older app versions read it as `at least 8`. Write
+  `at least` or `at most` before the number, or fix the row in the metrics screen: "Fix" opens the row with
+  "At least" and the number, so Save writes `at least 8`.
+- The first number of `between` must be below the second. Example: `between 9 and 7` is invalid.
+- `between` compares a value out of the range with the value before it: the value of the metric on the last day
+  before it in the `Log` tab. A day without a value does not change it. The distance to the range is the distance to
+  the nearer number of the range. Examples for `between 80 and 90`: 93 has the distance 3, 78 has the distance 2.
+  - A smaller distance than the value before gives 1. A value that moves into the range also gives 1: it is in the
+    range.
+  - The same distance or a larger distance gives 0.
+  - The first value of the metric gives 0 if it is out of the range: no value is before it.
+  - A change of a past value also changes the points of the next value.
+  - `at least` and `at most` do not use the value before.
+- Older app versions wrote `>=` and `<=`, for example `<= 80`. The app does not accept them now: such a goal is
+  invalid. Write `at least` in place of `>=`, and `at most` in place of `<=`: `at most 80`.
+- Older app versions also had a start after `from`, for example `at most 80 from 83`, and a last part `trend`. The app
+  does not accept them now: such a goal is invalid. Remove them from the cell, or fix the row in the metrics screen.
+- The goals `yes` and `at least` are targets. The goals `no` and `at most` are limits. The goal `between` is a target
+  and a limit. "Today tiles" in `docs/product.md` tells how the app marks them.
 
 ## Tab `Log`
 
@@ -146,10 +157,10 @@ Example:
 
 | date       | weight | meditate | water | reading | Score |
 |------------|--------|----------|-------|---------|-------|
-| 2026-09-29 | 82.4   |          | 8     | 20      | 55    |
-| 2026-09-30 | 82.1   | x        | 5     | 25      | 73.1  |
+| 2026-09-29 | 79.8   |          | 8     | 20      | 75    |
+| 2026-09-30 | 80.4   | x        | 5     | 25      | 65.6  |
 
-Result in the app for 2026-09-30: weight 82.1 kg, meditate checked, water 5 glasses, reading 25 min, score 73.1%.
+Result in the app for 2026-09-30: weight 80.4 kg, meditate checked, water 5 glasses, reading 25 min, score 65.6%.
 
 ## Score
 
@@ -174,14 +185,14 @@ Which metrics count on a day:
 | Kind     | Points | Example |
 |----------|--------|---------|
 | `check`  | 1 for `x` with the goal `yes`, or for no `x` with the goal `no`. Else 0. | Goal `yes`: `x` gives 1, no `x` gives 0. Goal `no`: no `x` gives 1, `x` gives 0. |
-| `count`  | 1 if the value reaches the goal. Else the part of the way from the start to the target. See [Goal](#goal). No value is 0. | `at least 8`: 5 gives 0.625, 10 gives 1, no value gives 0. `at most 2`: no value gives 1. |
-| `number` | The same as `count`, but only on the days with a value. | `at most 80 from 83`: 82.1 gives 0.3. 79.5 gives 1. |
+| `count`  | The points of the goal: see [Goal](#goal). No value is 0. | `at least 8`: 5 gives 0.625, 10 gives 1, no value gives 0. `at most 2`: no value gives 1. `between 1 and 2`: no value gives 0, because 0 is not nearer to the range than a count before it. |
+| `number` | The same as `count`, but only on the days with a value. | `between 75 and 80`: 79.8 gives 1. 80.4 after 79.8 gives 0. 80.2 after 80.4 gives 1. |
 
-Example, with the metrics above, for 2026-09-30: weight 82.1 is 0.3 of the way from 83 to 80 (0.3), meditate `x`
-(1), water 5 of 8 (0.625), reading 25 for at least 20 (1). The average is (0.3 + 1 + 0.625 + 1) / 4 = 0.73125, so
-the score is 73.1. On 2026-09-29, meditate has no `x` (0), but it counts: 2026-09-29 is the first value of the `Log`
-tab. Weight 82.4 gives 0.2, water 1 and reading 1: (0.2 + 0 + 1 + 1) / 4 = 0.55, so the score is 55. Waist has no
-value: it is a `number` metric, so it does not count.
+Example, with the metrics above, for 2026-09-30: weight 80.4 is above 80 and farther from the range than 79.8 the day
+before (0), meditate `x` (1), water 5 of 8 (0.625), reading 25 for at least 20 (1). The average is
+(0 + 1 + 0.625 + 1) / 4 = 0.65625, so the score is 65.6. On 2026-09-29, meditate has no `x` (0), but it counts: 2026-09-29 is the first value
+of the `Log` tab. Weight 79.8 gives 1, water 1 and reading 1: (1 + 0 + 1 + 1) / 4 = 0.75, so the score is 75. Waist has
+no value: it is a `number` metric, so it does not count.
 
 Rules:
 
@@ -233,15 +244,17 @@ The app adds these rules when it adds a missing tab or a missing `Log` column, a
 | `Log` `check` column  | Dropdown: `x`                                                                      | Enum                  |
 | `Metrics` column `kind`    | Dropdown: `check`, `number`, `count`                                          | Enum                  |
 | `Metrics` column `icon`    | Custom formula: `=OR(REGEXMATCH(I2, "^[a-z0-9_]+$"), LEN(I2) <= 16)`          | Check constraint      |
-| `Metrics` column `goal`    | Custom formula: `=OR(ISNUMBER(J2), REGEXMATCH(LOWER(TO_TEXT(J2)), "^ *(yes\|no\|(at +least\|at +most\|<=\|>=)? *-?[0-9]+([.][0-9]+)?( +from +-?[0-9]+([.][0-9]+)?)?) *$"))` | Check constraint |
+| `Metrics` column `goal`    | Custom formula: `=REGEXMATCH(LOWER(TO_TEXT(J2)), "^ *(yes\|no\|(at +least\|at +most) *-?[0-9]+([.][0-9]+)?\|between +-?[0-9]+([.][0-9]+)? +and +-?[0-9]+([.][0-9]+)?) *$")` | Check constraint |
 
 The `Metrics` rules:
 
 - The app finds the columns by header name. The column letters can change. The `icon` example uses column `I`, the
   `goal` example column `J`.
-- The `goal` rule does not compare the goal with the `kind`, and it does not compare the start with the target.
-  Examples: it accepts `yes` for a `number` metric and `at most 80 from 78`. Then the app shows a warning when it reads
+- The `goal` rule does not compare the goal with the `kind`, and it does not compare the 2 numbers of `between`.
+  Examples: it accepts `yes` for a `number` metric and `between 9 and 7`. Then the app shows a warning when it reads
   the row.
+- The `goal` rule does not accept a number alone, such as `8`: `TO_TEXT` makes it the text `8`, and the text needs
+  `at least`, `at most` or `between`.
 - Sheets does not check empty cells, so the `goal` rule accepts an empty goal. Then the app shows a warning when it
   reads the row.
 - The app sets the rules again each time it opens the sheet. So a sheet from an older app version accepts new values, for example `count`, and a new column gets its rule, for example `icon`.

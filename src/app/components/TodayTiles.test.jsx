@@ -17,14 +17,14 @@ const water = new NumberMetric({
   id: 'water',
   name: 'Water',
   icon: 'water_drop',
-  goal: new NumberGoal({ target: 8 }),
+  goal: new NumberGoal({ atLeast: 8 }),
   unit: 'glasses',
   isCount: true,
 });
 const coffee = water.copy({
   id: 'coffee',
   name: 'Coffee',
-  goal: new NumberGoal({ target: 2.5, isMaximum: true }),
+  goal: new NumberGoal({ atMost: 2.5 }),
   unit: null,
 });
 

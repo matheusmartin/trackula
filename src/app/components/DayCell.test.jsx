@@ -13,17 +13,25 @@ const water = new NumberMetric({
   id: 'water',
   name: 'Water',
   icon: 'water_drop',
-  goal: new NumberGoal({ target: 8 }),
+  goal: new NumberGoal({ atLeast: 8 }),
   unit: 'glasses',
 });
 const coffee = new NumberMetric({
   id: 'coffee',
   name: 'Coffee',
   icon: 'coffee',
-  goal: new NumberGoal({ target: 2, isMaximum: true }),
+  goal: new NumberGoal({ atMost: 2 }),
   unit: 'cups',
 });
 const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
+const weight = new NumberMetric({
+  id: 'weight',
+  name: 'Weight',
+  icon: 'monitor_weight',
+  goal: new NumberGoal({ atLeast: 80, atMost: 90 }),
+  unit: 'kg',
+  step: 0.1,
+});
 
 /**
  * Shows the cell of `metric` on `day` with `value`, and returns it.
@@ -31,15 +39,17 @@ const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
  * @param {number | null} value
  * @param {Day} [day] Default: today.
  * @param {() => void} [onClick]
+ * @param {number | null} [previous] The value before `day`. Default: null.
  * @returns {HTMLElement}
  */
-function showCell(metric, value, day = today, onClick = () => {}) {
+function showCell(metric, value, day = today, onClick = () => {}, previous = null) {
   const { container } = render(
     <DayCell
       metric={metric}
       day={day}
       today={today}
       value={value}
+      previous={previous}
       selected={false}
       enabled
       countInput={null}
@@ -68,8 +78,16 @@ describe('DayCell', () => {
 
   test('a value over a limit also has the full gradient, and the name says the limit', () => {
     const cell = showCell(coffee, 3);
-    expect(cell.getAttribute('aria-label')).toBe('Coffee, Oct 3: 3 cups, over the limit');
+    expect(cell.getAttribute('aria-label')).toBe('Coffee, Oct 3: 3 cups, over the limit, 0 points');
     expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
+  });
+
+  test('a value out of the range of between gets 1 point if it is nearer to the range than the value before', () => {
+    const nearer = showCell(weight, 112.6, today, () => {}, 112.75);
+    expect(nearer.getAttribute('aria-label')).toBe('Weight, Oct 3: 112.6 kg, over the limit, 1 point');
+    cleanup();
+    const farther = showCell(weight, 113.4, today, () => {}, 112.6);
+    expect(farther.getAttribute('aria-label')).toBe('Weight, Oct 3: 113.4 kg, over the limit, 0 points');
   });
 
   test('a check cell has no text: an x is full, and a day without x has only a border', () => {
@@ -91,6 +109,7 @@ describe('DayCell', () => {
         day={Day.of(2026, 9, 26)}
         today={today}
         value={5}
+        previous={null}
         selected={false}
         enabled
         countInput={null}

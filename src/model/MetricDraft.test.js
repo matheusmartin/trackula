@@ -38,24 +38,38 @@ describe('MetricDraft', () => {
         icon: 'water_drop',
         unit: 'glasses',
         isCount: true,
-        goal: new NumberGoal({ target: 8 }),
+        goal: new NumberGoal({ atLeast: 8 }),
         group: 'Nutrition',
       }),
     );
   });
 
   test('a draft with empty and invalid fields gives an error for each field', () => {
-    const check = new MetricDraft({ kind: MetricKind.NUMBER, step: '0', target: 'lots', start: 'x' }).check('w');
+    const draft = new MetricDraft({ kind: MetricKind.NUMBER, step: '0', target: 'lots', highest: 'x' });
+    const check = draft.copy({ direction: GoalDirection.BETWEEN }).check('w');
     expect(check.metric).toBeNull();
     expect(new Set(check.errors.keys())).toEqual(
-      new Set([DraftField.NAME, DraftField.ICON, DraftField.STEP, DraftField.TARGET, DraftField.START]),
+      new Set([DraftField.NAME, DraftField.ICON, DraftField.STEP, DraftField.TARGET, DraftField.HIGHEST]),
     );
     expect(check.errors.get(DraftField.TARGET)).toBe('Enter a number.');
+    // Only between uses the highest value.
+    expect(draft.check('w').errors.has(DraftField.HIGHEST)).toBe(false);
   });
 
-  test('the start must be on the other side of the target', () => {
-    const check = water.copy({ direction: GoalDirection.AT_MOST, target: '80', start: '78' }).check('w');
-    expect(check.errors.get(DraftField.START)).toBe('The start must be above the target.');
+  test('a between goal gives the metric, and its highest value must be above the lowest', () => {
+    const sleep = water.copy({ direction: GoalDirection.BETWEEN, target: '7', highest: '9' });
+    expect(/** @type {NumberMetric} */ (sleep.check('w').metric).goal).toStrictEqual(
+      new NumberGoal({ atLeast: 7, atMost: 9 }),
+    );
+    for (const highest of ['7', '6.5']) {
+      const check = sleep.copy({ highest }).check('w');
+      expect(check.errors).toEqual(new Map([[DraftField.HIGHEST, 'Enter a number above the lowest.']]));
+    }
+  });
+
+  test('at most gives a goal with only a highest value', () => {
+    const coffee = water.copy({ direction: GoalDirection.AT_MOST, target: '2', highest: '9' });
+    expect(/** @type {NumberMetric} */ (coffee.check('w').metric).goal).toStrictEqual(new NumberGoal({ atMost: 2 }));
   });
 
   test('a long text is not an icon', () => {
@@ -66,7 +80,7 @@ describe('MetricDraft', () => {
   test('a decimal in a goal can have a comma', () => {
     const count = water.copy({ target: '7,5' }).check('w').metric;
     expect(count).toBeInstanceOf(NumberMetric);
-    expect(/** @type {NumberMetric} */ (count).goal).toStrictEqual(new NumberGoal({ target: 7.5 }));
+    expect(/** @type {NumberMetric} */ (count).goal).toStrictEqual(new NumberGoal({ atLeast: 7.5 }));
   });
 
   test('a check draft has no unit, no step and no number goal', () => {
@@ -82,7 +96,7 @@ describe('MetricDraft', () => {
         id: 'weight',
         name: 'Weight',
         icon: 'monitor_weight',
-        goal: new NumberGoal({ target: 80, isMaximum: true, from: 84 }),
+        goal: new NumberGoal({ atLeast: 75, atMost: 80 }),
         unit: 'kg',
         step: 0.1,
       }),
@@ -90,7 +104,7 @@ describe('MetricDraft', () => {
         id: 'waist',
         name: 'Waist',
         icon: 'straighten',
-        goal: new NumberGoal({ target: 90, isMaximum: true }),
+        goal: new NumberGoal({ atMost: 90 }),
         unit: 'cm',
         step: 0.5,
       }),
@@ -105,6 +119,7 @@ describe('MetricDraft', () => {
         metricsHeader,
         ['walk', 'Walk', 'count', 'min', 10, 'Activities', '', 'at least 30'],
         ['run', 'Run', 'count', 'km', '', '', 'directions_run', 'lots'],
+        ['fruit', 'Fruit', 'count', '', '', '', 'nutrition', 2],
       ),
     );
     const walk = draftOf(table.invalid[0]);
@@ -121,6 +136,12 @@ describe('MetricDraft', () => {
     const run = draftOf(table.invalid[1]);
     expect(run.target).toBe('lots');
     expect(run.icon).toBe('directions_run');
+    // A number alone was at least in older app versions: the form saves it as at least.
+    const fruit = draftOf(table.invalid[2]);
+    expect(fruit.direction).toBe(GoalDirection.AT_LEAST);
+    expect(/** @type {NumberMetric} */ (fruit.check('fruit').metric).goal).toStrictEqual(
+      new NumberGoal({ atLeast: 2 }),
+    );
   });
 
   test('the draft of a row without goal asks for the goal', () => {
@@ -162,7 +183,7 @@ describe('MetricDraft', () => {
   });
 
   test('the summaries show the kind, the unit and the group, but not the goal', () => {
-    const goal = new NumberGoal({ target: 80, isMaximum: true, from: 83 });
+    const goal = new NumberGoal({ atMost: 80 });
     const weight = new NumberMetric({
       id: 'weight',
       name: 'Weight',
@@ -177,27 +198,36 @@ describe('MetricDraft', () => {
     expect(metricSummary(new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' }))).toBe('Check');
   });
 
-  test('the goal examples give the points of three values', () => {
-    expect(goalExamples(new NumberGoal({ target: 8 }), 'glasses')).toEqual([
+  test('the goal examples give the points of the values of each part of the goal', () => {
+    expect(goalExamples(new NumberGoal({ atLeast: 8 }), 'glasses')).toEqual([
       '8 glasses or more: 1 point',
       '4 glasses: 0.5 points',
       '0 glasses: 0 points',
     ]);
-    expect(goalExamples(new NumberGoal({ target: 80, isMaximum: true, from: 83 }), 'kg')).toEqual([
-      '80 kg or less: 1 point',
-      '81.5 kg: 0.5 points',
-      '83 kg: 0 points',
+    expect(goalExamples(new NumberGoal({ atMost: 2 }), null)).toEqual(['2 or less: 1 point', 'More than 2: 0 points']);
+    expect(goalExamples(new NumberGoal({ atLeast: 80, atMost: 90 }), 'kg')).toEqual([
+      '80 kg to 90 kg: 1 point',
+      '95 kg after 100 kg: 1 point, nearer to the range',
+      '100 kg after 95 kg: 0 points',
+      'Out of the range with no value before: 0 points',
     ]);
-    expect(goalExamples(new NumberGoal({ target: 2, isMaximum: true }), null)).toEqual([
-      '2 or less: 1 point',
-      'Other values: 0 points',
+    expect(goalExamples(new NumberGoal({ atLeast: -2, atMost: 3 }), null)).toEqual([
+      '−2 to 3: 1 point',
+      '5.5 after 8: 1 point, nearer to the range',
+      '8 after 5.5: 0 points',
+      'Out of the range with no value before: 0 points',
+    ]);
+    expect(goalExamples(new NumberGoal({ atLeast: -2 }), null)).toEqual([
+      '−2 or more: 1 point',
+      'Less than −2: 0 points',
     ]);
   });
 
-  test('the preview goal is the goal of a valid target and start', () => {
-    expect(water.previewGoal()).toStrictEqual(new NumberGoal({ target: 8 }));
-    expect(water.copy({ start: '2' }).previewGoal()).toStrictEqual(new NumberGoal({ target: 8, from: 2 }));
-    expect(water.copy({ start: '9' }).previewGoal()).toBeNull();
+  test('the preview goal is the goal of valid numbers', () => {
+    expect(water.previewGoal()).toStrictEqual(new NumberGoal({ atLeast: 8 }));
+    const between = water.copy({ direction: GoalDirection.BETWEEN, highest: '10' });
+    expect(between.previewGoal()).toStrictEqual(new NumberGoal({ atLeast: 8, atMost: 10 }));
+    expect(between.copy({ highest: '8' }).previewGoal()).toBeNull();
     expect(water.copy({ target: '' }).previewGoal()).toBeNull();
     expect(water.copy({ kind: MetricKind.CHECK }).previewGoal()).toBeNull();
   });
@@ -206,7 +236,7 @@ describe('MetricDraft', () => {
     expect(water.copy({ name: 'Tea' }).copy({ name: ' Water ' }).equals(water)).toBe(true);
     expect(new MetricDraft().equals(new MetricDraft())).toBe(true);
     expect(water.copy({ kind: MetricKind.NUMBER }).equals(water)).toBe(false);
-    expect(water.copy({ start: '2' }).equals(water)).toBe(false);
+    expect(water.copy({ highest: '2' }).equals(water)).toBe(false);
   });
 
   test('the deleted summary gives the number of values and the last day, with its year if it is another year', () => {
