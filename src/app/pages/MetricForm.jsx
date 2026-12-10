@@ -116,9 +116,9 @@ export function MetricForm({ setup, takenIds, groups, busy, error, onSave, onDel
       {setup.note != null && <Notice text={setup.note} kind={NoticeKind.ERROR} />}
 
       <NameAndIcon draft={draft} errors={errors} onChange={setDraft} />
+      <Group draft={draft} groups={groups} onChange={setDraft} />
       <KindAndUnit draft={draft} errors={errors} valueKind={setup.valueKind} onChange={setDraft} />
       <Goal draft={draft} errors={errors} onChange={setDraft} />
-      <Group draft={draft} groups={groups} onChange={setDraft} />
 
       {/* The fields with errors can be out of view: this text is next to the Save button. */}
       {errors.size > 0 && <Notice text={errorSummary(errors, draft.direction)} kind={NoticeKind.ERROR} />}
@@ -233,6 +233,41 @@ function NameAndIcon({ draft, errors, onChange }) {
   );
 }
 
+/**
+ * The group: a chip for each group of the other metrics, and a field for a new group. For a check metric, the group
+ * field is the last field of the form: its kind and its goal have no fields.
+ * @param {object} props
+ * @param {MetricDraft} props.draft
+ * @param {string[]} props.groups
+ * @param {(draft: MetricDraft) => void} props.onChange
+ * @returns {JSX.Element}
+ */
+function Group({ draft, groups, onChange }) {
+  return (
+    <Section title="Group">
+      {groups.length > 0 && (
+        <Choices label="Groups">
+          {groups.map((group) => (
+            <FilterChip
+              key={group}
+              label={groupLabel(group)}
+              selected={draft.group.trim() === group}
+              onClick={() => onChange(draft.copy({ group }))}
+            />
+          ))}
+        </Choices>
+      )}
+      <TextField
+        label="Group"
+        value={draft.group}
+        isLast={draft.kind === MetricKind.CHECK}
+        onChange={(group) => onChange(draft.copy({ group }))}
+      />
+      <Help text="Optional. The group chips of Today, Days and Score show the metrics of one group." />
+    </Section>
+  );
+}
+
 /** The help text of each kind. */
 const kindHelp = new Map([
   [MetricKind.CHECK, 'Check: a tap writes x on the day. A second tap clears it.'],
@@ -280,36 +315,6 @@ function KindAndUnit({ draft, errors, valueKind, onChange }) {
           />
         </div>
       )}
-    </Section>
-  );
-}
-
-/**
- * The group: a chip for each group of the other metrics, and a field for a new group. The group field is the last
- * field of the form.
- * @param {object} props
- * @param {MetricDraft} props.draft
- * @param {string[]} props.groups
- * @param {(draft: MetricDraft) => void} props.onChange
- * @returns {JSX.Element}
- */
-function Group({ draft, groups, onChange }) {
-  return (
-    <Section title="Group">
-      {groups.length > 0 && (
-        <Choices label="Groups">
-          {groups.map((group) => (
-            <FilterChip
-              key={group}
-              label={groupLabel(group)}
-              selected={draft.group.trim() === group}
-              onClick={() => onChange(draft.copy({ group }))}
-            />
-          ))}
-        </Choices>
-      )}
-      <TextField label="Group" value={draft.group} isLast onChange={(group) => onChange(draft.copy({ group }))} />
-      <Help text="Optional. The group chips of Today, Days and Score show the metrics of one group." />
     </Section>
   );
 }
@@ -373,6 +378,7 @@ function Goal({ draft, errors, onChange }) {
               value={draft.target}
               error={errors.get(DraftField.TARGET) ?? null}
               isNumber
+              isLast={!isBetween}
               onChange={(target) => onChange(draft.copy({ target }))}
             />
             {isBetween && (
@@ -381,6 +387,7 @@ function Goal({ draft, errors, onChange }) {
                 value={draft.highest}
                 error={errors.get(DraftField.HIGHEST) ?? null}
                 isNumber
+                isLast
                 onChange={(highest) => onChange(draft.copy({ highest }))}
               />
             )}

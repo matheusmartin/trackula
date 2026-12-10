@@ -166,12 +166,15 @@ describe('MetricForm', () => {
     expect(closes).toBe(1);
   });
 
-  test('the group has its own panel, after the goal', () => {
+  test('the group has its own panel, after the name and the icon', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
     const titles = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(titles()).toEqual(['Name and icon', 'Kind and unit', 'Goal', 'Group']);
+    expect(titles()).toEqual(['Name and icon', 'Group', 'Kind and unit', 'Goal']);
+    expect(field('Group').getAttribute('enterkeyhint')).toBe('next');
     click('Check');
-    expect(titles()).toEqual(['Name and icon', 'Kind', 'Goal', 'Group']);
+    expect(titles()).toEqual(['Name and icon', 'Group', 'Kind', 'Goal']);
+    // A check metric has no other field after the group.
+    expect(field('Group').getAttribute('enterkeyhint')).toBe('done');
   });
 
   test('a group chip sets the group, and Save gives the metric', () => {
@@ -234,10 +237,11 @@ describe('MetricForm', () => {
     field('Lowest').focus();
     fireEvent.keyDown(field('Lowest'), { key: 'Enter' });
     expect(document.activeElement).toBe(field('Highest'));
-    fireEvent.keyDown(field('Highest'), { key: 'Enter' });
-    expect(document.activeElement).toBe(field('Group'));
-    expect(field('Highest').getAttribute('enterkeyhint')).toBe('next');
-    expect(field('Group').getAttribute('enterkeyhint')).toBe('done');
+    expect(field('Highest').getAttribute('enterkeyhint')).toBe('done');
+
+    field('Group').focus();
+    fireEvent.keyDown(field('Group'), { key: 'Enter' });
+    expect(document.activeElement).toBe(field('Unit'));
     click('At least');
     expect(field('Target').inputMode).toBe('decimal');
   });
