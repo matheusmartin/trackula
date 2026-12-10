@@ -136,15 +136,43 @@ export class NumberGoal {
   }
 
   /**
-   * The points of `value`, from 0 to 1. A value that reaches the goal gives 1. A value above `atMost` gives 0. A value
-   * below `atLeast` gives the part of the way from 0 to `atLeast`. If `atLeast` is 0 or less, it gives 0.
-   *
-   * Examples: `at least 8`: 6 gives 0.75. `at most 80`: 82.1 gives 0. `between 7 and 9`: 6 gives 0.857, 10 gives 0.
+   * True if the goal has a lowest and a highest value, as in the goal cell `between 7 and 9`.
+   * @returns {boolean}
+   */
+  get isRange() {
+    return this.atLeast !== null && this.atMost !== null;
+  }
+
+  /**
+   * The distance from `value` to the values that reach the goal. 0 if `value` reaches the goal. Example:
+   * `between 80 and 90`: 93 gives 3, 78 gives 2, 85 gives 0.
    * @param {number} value
    * @returns {number}
    */
-  points(value) {
+  distanceTo(value) {
+    if (this.atLeast !== null && value < this.atLeast) return this.atLeast - value;
+    if (this.atMost !== null && value > this.atMost) return value - this.atMost;
+    return 0;
+  }
+
+  /**
+   * The points of `value`, from 0 to 1. `previous` is the last value before it, or null if there is none. A value that
+   * reaches the goal gives 1.
+   *
+   * - A range (`between`): a value out of the range gives 1 if it is nearer to the range than `previous`, else 0. So a
+   *   value that moves to the range gives 1. The first value and a value at the same distance give 0.
+   * - Else a value above `atMost` gives 0. A value below `atLeast` gives the part of the way from 0 to `atLeast`. If
+   *   `atLeast` is 0 or less, it gives 0. These goals do not use `previous`.
+   *
+   * Examples: `at least 8`: 6 gives 0.75. `at most 80`: 82.1 gives 0. `between 80 and 90`: 112.6 after 112.75 gives 1,
+   * 113.4 after 112.6 gives 0, 85 gives 1.
+   * @param {number} value
+   * @param {number | null} [previous] Null by default.
+   * @returns {number}
+   */
+  points(value, previous = null) {
     if (this.isReachedBy(value)) return 1;
+    if (this.isRange) return previous !== null && this.distanceTo(value) < this.distanceTo(previous) ? 1 : 0;
     if (this.isOverLimitBy(value) || this.atLeast === null || this.atLeast <= 0) return 0;
     return Math.max(0, value / this.atLeast);
   }

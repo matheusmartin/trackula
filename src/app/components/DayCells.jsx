@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { dayText } from '../../model/Format.js';
 import { metricDayKey, parseMetricDay } from '../../model/LogEntry.js';
 import { CheckMetric, NumberMetric } from '../../model/Metric.js';
+import { valueBefore } from '../../model/Score.js';
 import { metricValues, nearestDay } from '../../model/Summary.js';
 import { useCountInput } from './CountInputModifier.js';
 import { DayCell } from './DayCell.jsx';
@@ -88,6 +89,7 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
       day={d}
       today={today}
       value={valuesOf(m).get(d) ?? null}
+      previous={valueBefore(valuesOf(m), d)}
       selected={editing === metricDayKey(m.id, d)}
       enabled={!(busy && m instanceof CheckMetric)}
       countInput={m instanceof NumberMetric && m.isCount ? countInput : null}

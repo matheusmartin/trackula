@@ -309,7 +309,7 @@ const directionHelp = new Map([
   [GoalDirection.AT_MOST, 'A value above the target gives 0 points.'],
   [
     GoalDirection.BETWEEN,
-    'A value below the lowest gives a part of 1 point, as for at least. A value above the highest gives 0 points.',
+    'A value out of the range gives 1 point if it is nearer to the range than the value before it. Else it gives 0.',
   ],
 ]);
 
@@ -419,7 +419,8 @@ const SAMPLES = 120;
 /**
  * A line of the points of each value, from 0 (bottom) to 1 (top), with a dashed line at each number of the goal. The
  * values go from a little before the lowest number to a little after the highest. For `at least` above 0, the lowest
- * number is 0: the value of 0 points. A goal with one such number shows the values around it.
+ * number is 0: the value of 0 points. A goal with one such number shows the values around it. For `between`, the line
+ * shows the points of a value with no value before it: 1 in the range, else 0.
  * @param {object} props
  * @param {NumberGoal} props.goal
  * @param {string} props.description The text for screen readers and the tooltip: the examples.
@@ -427,7 +428,7 @@ const SAMPLES = 120;
  */
 function PointsChart({ goal, description }) {
   const marks = [goal.atLeast, goal.atMost].filter((v) => v !== null);
-  const numbers = goal.atLeast !== null && goal.atLeast > 0 ? [0, ...marks] : marks;
+  const numbers = goal.atLeast !== null && goal.atLeast > 0 && !goal.isRange ? [0, ...marks] : marks;
   let low = Math.min(...numbers);
   let high = Math.max(...numbers);
   if (low === high) {

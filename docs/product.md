@@ -105,7 +105,7 @@ period.
 | Score | `#/score` | Navigation | The score of a period: the period panel (span chips, dates, a bar for each day), key numbers, 4 charts and tables, and the Days card with the score of each day. A tap on a bar over time shows its month in the Days card. |
 | Metric detail | `#/metric/<id>` | A tap on a metric name | The values of a period: the period panel (span chips, dates, a bar for each day), key numbers, 3 to 5 charts, and the Days card: a month calendar to see and edit the days. A tap on a bar over time shows its month in the calendar. |
 | Metrics | `#/metrics` | `tune` button in the app bar, or Show in the line of the sheet problems | The problems of the sheet first, then the list of metrics, in order. Add, move and delete metrics. Restore deleted metrics. Fix the rows with problems. |
-| Metric form | `#/metrics/new`, `#/metrics/edit/<id>`, `#/metrics/fix/<row>`, `#/metrics/restore/<column>` | A tap on a metric, Add metric, Fix or Restore | Name, icon, kind, unit, step, group and goal. The goal of a number or count metric is "At least" or "At most" with a target, or "Between" with a lowest and a highest number. The form shows the goal as in the sheet, and the points of its values. On a wide screen it shows next to the list. The goal shows only here. |
+| Metric form | `#/metrics/new`, `#/metrics/edit/<id>`, `#/metrics/fix/<row>`, `#/metrics/restore/<column>` | A tap on a metric, Add metric, Fix or Restore | Name, icon, kind, unit, step, group and goal. The goal of a number or count metric is "At least" or "At most" with a target, or "Between" with a lowest and a highest number. The form shows the goal as in the sheet, and the points of its values. For "Between", a value out of the range gets 1 point if it is nearer to the range than the value before it, else 0. On a wide screen it shows next to the list. The goal shows only here. |
 | More menu | — | App bar | Change sheet, Sign out. |
 
 Shared parts: the group chips filter Today, Days and Score. The goal of a metric shows only in the metric form: the
@@ -119,7 +119,9 @@ sheet has problems, the navigation screens show one line with their number and a
 - A check or count tile with a value has a mark: a check mark if the value reaches a target, a warning sign if the
   value is over a limit. A value within a limit has no mark: the day is not over. Examples: Water `at least 8` with 8
   gets a check mark. Coffee `no` with `x`, and Coffee `at most 2` with 3, get a warning sign. Coffee `at most 2`
-  with 1 gets no mark. Coffee `between 1 and 2` with 1 gets a check mark, and with 3 a warning sign.
+  with 1 gets no mark. Coffee `between 1 and 2` with 1 gets a check mark, and with 3 a warning sign. The mark
+  follows the value, not the points: Coffee `between 1 and 2` with 3 after 4 the day before gets 1 point and a
+  warning sign.
 - The tiles do not show the score.
 
 ### Score screen

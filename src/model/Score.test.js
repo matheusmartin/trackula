@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Day } from './Day.js';
-import { metricDayKey, withoutFloatNoise } from './LogEntry.js';
+import { metricDayKey } from './LogEntry.js';
 import { CheckMetric, NumberGoal, NumberMetric } from './Metric.js';
 import { metricsHeader, parseLog, parseMetrics } from './Parse.js';
 import {
@@ -13,6 +13,7 @@ import {
   pointsOf,
   scoreColumn,
   staleScoreCells,
+  valueBefore,
 } from './Score.js';
 import { byId, meditate, rows } from './testing/Fixtures.js';
 
@@ -51,7 +52,42 @@ describe('Score', () => {
 
   test('metricPoints of a number and a count give the points of the goal', () => {
     expect([6, 12, -3].map((v) => metricPoints(water, v))).toEqual([0.75, 1, 0]);
-    expect([82.1, 79.5, 60].map((v) => withoutFloatNoise(metricPoints(weight, v)))).toEqual([0, 1, 0.8]);
+    expect([82.1, 79.5, 60].map((v) => metricPoints(weight, v))).toEqual([0, 1, 0]);
+    expect([81, 83, 70].map((v) => metricPoints(weight, v, 82.1))).toEqual([1, 0, 0]);
+  });
+
+  test('between gives 1 to a value out of the range if it is nearer to the range than the value before', () => {
+    const log = parseLog(
+      rows(
+        ['date', 'weight'],
+        ['2026-09-27', 84],
+        ['2026-09-28', 83],
+        ['2026-09-29'],
+        ['2026-09-30', 83.5],
+        ['2026-10-01', 79],
+        ['2026-10-02', 70],
+      ),
+      byId(weight),
+    ).table;
+    // Sep 27 is the first value: 0. Sep 28 is nearer than 84: 1. Sep 29 has no value: no points, and Sep 30 compares
+    // with Sep 28. Oct 1 is in the range: 1. Oct 2 is farther than 79: 0.
+    expect(pointsByMetric([weight], log, oct2).get('weight')).toEqual(
+      new Map([
+        [Day.of(2026, 9, 27), 0],
+        [d28, 1],
+        [d30, 0],
+        [oct1, 1],
+        [oct2, 0],
+      ]),
+    );
+  });
+
+  test('valueBefore gives the value of the last day before a day', () => {
+    const values = new Map([
+      [oct1, 3],
+      [d29, 5],
+    ]);
+    expect([d29, d30, oct1, oct2].map((d) => valueBefore(values, d))).toEqual([null, 5, 5, 3]);
   });
 
   /** Sep 29: weight 82.1, water 6, meditate x. Sep 30: weight 78. Smoke has no values. */
@@ -144,7 +180,7 @@ describe('Score', () => {
     ]);
     expect(points.get('coffee')).toEqual(expected);
     expect(points.get('smoke')).toEqual(expected);
-    // 0 coffees are below the lowest value of between 1 and 2.
+    // 0 coffees on Sep 29 and 3 coffees on Sep 30 are farther from between 1 and 2 than 1 coffee on Sep 28.
     const between = coffee.copy({ goal: new NumberGoal({ atLeast: 1, atMost: 2 }) });
     expect(pointsByMetric([between], log).get('coffee')).toEqual(
       new Map([

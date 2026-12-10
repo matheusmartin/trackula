@@ -393,8 +393,9 @@ export function detailSummary(metric) {
  * Examples of the points of `goal`, for the metrics form. `unit` goes after each value.
  *
  * Examples: `at least 8` with the unit glasses gives "8 glasses or more: 1 point", "4 glasses: 0.5 points" and
- * "0 glasses: 0 points". `at most 2` gives "2 or less: 1 point" and "More than 2: 0 points". `between 7 and 9` gives
- * "7 to 9: 1 point", "3.5: 0.5 points", "0: 0 points" and "More than 9: 0 points".
+ * "0 glasses: 0 points". `at most 2` gives "2 or less: 1 point" and "More than 2: 0 points". `between 80 and 90` with
+ * the unit kg gives "80 kg to 90 kg: 1 point", "95 kg after 100 kg: 1 point, nearer to the range",
+ * "100 kg after 95 kg: 0 points" and "Out of the range with no value before: 0 points".
  * @param {NumberGoal} goal
  * @param {string | null} unit
  * @returns {string[]}
@@ -406,17 +407,23 @@ export function goalExamples(goal, unit) {
    */
   const value = (x) => withUnit(formatNumber(x, 2), unit);
   const { atLeast, atMost } = goal;
-  /** @type {string[]} */
-  const examples = [];
-  if (atLeast !== null && atMost !== null) examples.push(`${value(atLeast)} to ${value(atMost)}: 1 point`);
-  else if (atMost !== null) examples.push(`${value(atMost)} or less: 1 point`);
-  if (atLeast !== null) {
-    if (atMost === null) examples.push(`${value(atLeast)} or more: 1 point`);
-    if (atLeast > 0) examples.push(`${value(atLeast / 2)}: 0.5 points`, `${value(0)}: 0 points`);
-    else examples.push(`Less than ${value(atLeast)}: 0 points`);
+  if (atLeast !== null && atMost !== null) {
+    const nearer = atMost + (atMost - atLeast) / 2;
+    const farther = atMost + (atMost - atLeast);
+    return [
+      `${value(atLeast)} to ${value(atMost)}: 1 point`,
+      `${value(nearer)} after ${value(farther)}: 1 point, nearer to the range`,
+      `${value(farther)} after ${value(nearer)}: 0 points`,
+      'Out of the range with no value before: 0 points',
+    ];
   }
-  if (atMost !== null) examples.push(`More than ${value(atMost)}: 0 points`);
-  return examples;
+  if (atMost !== null) return [`${value(atMost)} or less: 1 point`, `More than ${value(atMost)}: 0 points`];
+  if (atLeast === null) return [];
+  const below =
+    atLeast > 0
+      ? [`${value(atLeast / 2)}: 0.5 points`, `${value(0)}: 0 points`]
+      : [`Less than ${value(atLeast)}: 0 points`];
+  return [`${value(atLeast)} or more: 1 point`, ...below];
 }
 
 /**

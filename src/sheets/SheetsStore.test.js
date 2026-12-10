@@ -192,10 +192,10 @@ describe('SheetsStore', () => {
     await fake.store.load();
     expect(fake.logColumn('Score')).toEqual([50, 66.7, 50]);
 
-    // Between 81 and 85: 82 kg reaches it, and 79.5 kg is below the lowest: 79.5 / 81 = 0.98 points.
+    // Between 81 and 85: 79.5 kg is the first value and is out of the range: 0 points. 82 kg reaches it.
     fake.metrics[1][7] = 'between 81 and 85';
     await fake.store.load();
-    expect(fake.logColumn('Score')).toEqual([49.4, 66.7, 50]);
+    expect(fake.logColumn('Score')).toEqual([16.7, 66.7, 50]);
 
     // No goal for weight: the row is invalid, so weight does not count.
     fake.metrics[1][7] = '';

@@ -99,7 +99,7 @@ describe('MetricForm', () => {
     showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
     expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();
     expect(screen.getByText('• 75 kg to 80 kg: 1 point')).toBeTruthy();
-    expect(screen.getByText('• More than 80 kg: 0 points')).toBeTruthy();
+    expect(screen.getByText('• 82.5 kg after 85 kg: 1 point, nearer to the range')).toBeTruthy();
 
     click('Count');
     expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();

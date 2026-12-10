@@ -95,7 +95,7 @@ decimals: `at most 75.5`.
 |----------------------|---------|--------|
 | `at least` a number  | A higher value is better. The number is the target. | 1 at the target or above it. Below the target, the part of the way from 0 to the target. If the target is 0 or less, 0 below it. |
 | `at most` a number   | A lower value is better. The number is a limit. | 1 at the limit or below it. 0 above it. |
-| `between` a number `and` a higher number | A value from the first number to the second is best. | 1 from the first number to the second. Below the first number, the same as `at least`. Above the second, 0. |
+| `between` a number `and` a higher number | A value from the first number to the second is best. | 1 from the first number to the second. Out of this range: 1 if the value is nearer to the range than the value before it, else 0. See below. |
 
 Examples:
 
@@ -104,12 +104,22 @@ Examples:
 | `at least 8`      | 6 gives 0.75. 0 gives 0. 12 gives 1. |
 | `at most 2`       | 2 gives 1. 3 gives 0. |
 | `at most 80`      | 79.5 gives 1. 82.1 gives 0. |
-| `between 7 and 9` | 7, 8 and 9 give 1. 6 gives 0.857. 10 gives 0. |
+| `between 7 and 9` | 7, 8 and 9 give 1. 6 after 5 gives 1. 10 after 9.5 gives 0. 6 as the first value gives 0. |
+| `between 80 and 90` | 112.6 after 112.75 gives 1: it is nearer to 90. 113.4 after 112.6 gives 0. |
 
 - A cell with only a number, for example `8`, is invalid. Older app versions read it as `at least 8`. Write
   `at least` or `at most` before the number, or fix the row in the metrics screen: "Fix" opens the row with
   "At least" and the number, so Save writes `at least 8`.
 - The first number of `between` must be below the second. Example: `between 9 and 7` is invalid.
+- `between` compares a value out of the range with the value before it: the value of the metric on the last day
+  before it in the `Log` tab. A day without a value does not change it. The distance to the range is the distance to
+  the nearer number of the range. Examples for `between 80 and 90`: 93 has the distance 3, 78 has the distance 2.
+  - A smaller distance than the value before gives 1. A value that moves into the range also gives 1: it is in the
+    range.
+  - The same distance or a larger distance gives 0.
+  - The first value of the metric gives 0 if it is out of the range: no value is before it.
+  - A change of a past value also changes the points of the next value.
+  - `at least` and `at most` do not use the value before.
 - Older app versions wrote `>=` and `<=`, for example `<= 80`. The app does not accept them now: such a goal is
   invalid. Write `at least` in place of `>=`, and `at most` in place of `<=`: `at most 80`.
 - Older app versions also had a start after `from`, for example `at most 80 from 83`, and a last part `trend`. The app
@@ -175,14 +185,14 @@ Which metrics count on a day:
 | Kind     | Points | Example |
 |----------|--------|---------|
 | `check`  | 1 for `x` with the goal `yes`, or for no `x` with the goal `no`. Else 0. | Goal `yes`: `x` gives 1, no `x` gives 0. Goal `no`: no `x` gives 1, `x` gives 0. |
-| `count`  | The points of the goal: see [Goal](#goal). No value is 0. | `at least 8`: 5 gives 0.625, 10 gives 1, no value gives 0. `at most 2`: no value gives 1. `between 1 and 2`: no value gives 0. |
-| `number` | The same as `count`, but only on the days with a value. | `between 75 and 80`: 79.8 gives 1. 80.4 gives 0. |
+| `count`  | The points of the goal: see [Goal](#goal). No value is 0. | `at least 8`: 5 gives 0.625, 10 gives 1, no value gives 0. `at most 2`: no value gives 1. `between 1 and 2`: no value gives 0, because 0 is not nearer to the range than a count before it. |
+| `number` | The same as `count`, but only on the days with a value. | `between 75 and 80`: 79.8 gives 1. 80.4 after 79.8 gives 0. 80.2 after 80.4 gives 1. |
 
-Example, with the metrics above, for 2026-09-30: weight 80.4 is above 80 (0), meditate `x` (1), water 5 of 8
-(0.625), reading 25 for at least 20 (1). The average is (0 + 1 + 0.625 + 1) / 4 = 0.65625, so the score is 65.6. On
-2026-09-29, meditate has no `x` (0), but it counts: 2026-09-29 is the first value of the `Log` tab. Weight 79.8 gives
-1, water 1 and reading 1: (1 + 0 + 1 + 1) / 4 = 0.75, so the score is 75. Waist has no value: it is a `number` metric,
-so it does not count.
+Example, with the metrics above, for 2026-09-30: weight 80.4 is above 80 and farther from the range than 79.8 the day
+before (0), meditate `x` (1), water 5 of 8 (0.625), reading 25 for at least 20 (1). The average is
+(0 + 1 + 0.625 + 1) / 4 = 0.65625, so the score is 65.6. On 2026-09-29, meditate has no `x` (0), but it counts: 2026-09-29 is the first value
+of the `Log` tab. Weight 79.8 gives 1, water 1 and reading 1: (1 + 0 + 1 + 1) / 4 = 0.75, so the score is 75. Waist has
+no value: it is a `number` metric, so it does not count.
 
 Rules:
 

@@ -87,7 +87,7 @@ are to the goals.
   column. On a phone the card has 4 px of side padding, so that the names have the space. The number of days keeps
   160 px for the names.
 - Tooltip: the metric, the day, the value and the points. Example: "Water, Nov 26: 5 glasses, 0.6 points". Over a
-  limit: "Coffee, Nov 24: 3 cups, over the limit".
+  limit: "Coffee, Nov 24: 3 cups, over the limit, 0 points".
 
 The score cell (the Days card of the Score screen) shows the score of the day on a scale:
 

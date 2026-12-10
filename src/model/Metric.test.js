@@ -37,14 +37,22 @@ describe('Metric', () => {
     expect(new NumberGoal({ atLeast: -5 }).points(-6)).toBe(0);
   });
 
-  test('between gives 1 from the lowest to the highest, a part below, and 0 above', () => {
+  test('between gives 1 in the range, and out of it 1 only if the value is nearer to the range than the value before', () => {
     const sleep = new NumberGoal({ atLeast: 7, atMost: 9 });
     expect([7, 8, 9].map((v) => sleep.points(v))).toEqual([1, 1, 1]);
-    expect(sleep.points(6)).toBeCloseTo(0.857, 3);
-    expect([0, 9.5, 12].map((v) => sleep.points(v))).toEqual([0, 0, 0]);
+    expect([0, 6, 9.5, 12].map((v) => sleep.points(v))).toEqual([0, 0, 0, 0]);
+    expect([5, 6.5, 10.5, 11].map((v) => sleep.points(v, 6))).toEqual([0, 1, 0, 0]);
+    expect([9.5, 10, 11, 6, 6.5].map((v) => sleep.points(v, 10))).toEqual([1, 0, 0, 0, 1]);
+    expect(sleep.points(8, 20)).toBe(1);
     expect([6, 8, 10].map((v) => sleep.isReachedBy(v))).toEqual([false, true, false]);
     expect([6, 8, 10].map((v) => sleep.isOverLimitBy(v))).toEqual([false, false, true]);
-    expect(new NumberGoal({ atLeast: -2, atMost: 3 }).points(-3)).toBe(0);
+    expect([5, 8, 12].map((v) => sleep.distanceTo(v))).toEqual([2, 0, 3]);
+    expect(new NumberGoal({ atLeast: -2, atMost: 3 }).points(-3, -4)).toBe(1);
+  });
+
+  test('at least and at most do not use the value before', () => {
+    expect(new NumberGoal({ atLeast: 8 }).points(6, 2)).toBe(0.75);
+    expect(new NumberGoal({ atMost: 2 }).points(3, 5)).toBe(0);
   });
 
   test('an x day reaches the goal yes and is over the limit no', () => {

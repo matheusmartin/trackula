@@ -205,16 +205,21 @@ describe('MetricDraft', () => {
       '0 glasses: 0 points',
     ]);
     expect(goalExamples(new NumberGoal({ atMost: 2 }), null)).toEqual(['2 or less: 1 point', 'More than 2: 0 points']);
-    expect(goalExamples(new NumberGoal({ atLeast: 7, atMost: 9 }), 'h')).toEqual([
-      '7 h to 9 h: 1 point',
-      '3.5 h: 0.5 points',
-      '0 h: 0 points',
-      'More than 9 h: 0 points',
+    expect(goalExamples(new NumberGoal({ atLeast: 80, atMost: 90 }), 'kg')).toEqual([
+      '80 kg to 90 kg: 1 point',
+      '95 kg after 100 kg: 1 point, nearer to the range',
+      '100 kg after 95 kg: 0 points',
+      'Out of the range with no value before: 0 points',
     ]);
     expect(goalExamples(new NumberGoal({ atLeast: -2, atMost: 3 }), null)).toEqual([
       '−2 to 3: 1 point',
+      '5.5 after 8: 1 point, nearer to the range',
+      '8 after 5.5: 0 points',
+      'Out of the range with no value before: 0 points',
+    ]);
+    expect(goalExamples(new NumberGoal({ atLeast: -2 }), null)).toEqual([
+      '−2 or more: 1 point',
       'Less than −2: 0 points',
-      'More than 3: 0 points',
     ]);
   });
 
