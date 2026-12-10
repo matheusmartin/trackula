@@ -1,7 +1,7 @@
 /* HabitTable.jsx: the table of the last days, the small calendars, the metric names and the day cells. */
 
-/* The table: one card with a title, the score bars, the day headers, one row for each metric and the legend. The
-   table scrolls sideways in its card if the screen is too narrow. */
+/* The table: one card with a title, the score bars, the day headers and one row for each metric. The table scrolls
+   sideways in its card if the screen is too narrow. */
 .habit-table-card {
   gap: var(--space-3);
   padding: var(--space-3);
@@ -13,7 +13,7 @@
   padding-inline: var(--space-1);
 }
 
-.habit-table-card-narrow > :is(.habit-table-head, .cell-legend) {
+.habit-table-card-narrow > .habit-table-head {
   padding-inline: var(--space-3);
 }
 
@@ -149,7 +149,7 @@
   background-color: var(--surface-container);
 }
 
-/* The colors of the cells. */
+/* The colors of the cells, below the Days card of the metric detail and of the Score screen. */
 .cell-legend {
   display: flex;
   flex-wrap: wrap;

@@ -84,5 +84,6 @@ describe('MonthCalendar', () => {
     expect(screen.getAllByRole('button', { name: /^Read, (Aug|Sep|Oct) \d+:/ })).toHaveLength(31 + 30 + 3);
     expect(screen.getByRole('button', { name: /^Read, Sep 12:/ }).textContent).toBe('12');
     expect(screen.getByRole('list', { name: 'Cell colors' })).toBeTruthy();
+    expect(screen.getByText(/A full cell is an x or a number\./)).toBeTruthy();
   });
 });
