@@ -3,15 +3,10 @@ import { Day, daysBetween, earliestDay } from './Day.js';
 import { applyCountSteps, metricDayKey, parseMetricDay, withoutFloatNoise } from './LogEntry.js';
 import { CheckMetric, NumberMetric, metricsOf } from './Metric.js';
 import { roundHalfAwayFromZero } from './Numbers.js';
-import { cellText, logDate, parseLog } from './Parse.js';
 import { metricValues } from './Summary.js';
 
 /** @import { CountStep, LogTable, MetricDay } from './LogEntry.js' */
 /** @import { Metric } from './Metric.js' */
-/** @import { Cell } from './Parse.js' */
-
-/** The header of the score column of the `Log` tab. It starts with a capital letter, so it cannot be a metric id. */
-export const SCORE_HEADER = 'Score';
 
 /**
  * True if `metric` counts on each day from the first value of the `Log` tab: a check or a count metric. A day without a
@@ -63,7 +58,7 @@ export function valueBefore(values, day) {
  * - A check or count metric counts on each day from the first value of the `Log` tab (see {@link firstValueDay}) to
  *   `today`, and on each later day with a row. This is also true before the first value of the metric, and for a
  *   metric without values. A day without a value, also a day without a row, has the value 0: no `x`, or a count of 0.
- *   Without `today`, it counts only on the days with a row, as in the `Score` column.
+ *   Without `today`, it counts only on the days with a row.
  * - A number metric counts only on the days with a value.
  * - The goal `between` compares each value with the last value before it. See {@link metricPoints}.
  *
@@ -213,64 +208,6 @@ export function groupParts(metrics, groups, points) {
       return [group, parts];
     }),
   );
-}
-
-/**
- * The 0-based index of the score column in the `Log` `header`. Null if the tab has no score column.
- * @param {Cell[]} header
- * @returns {number | null}
- */
-export function scoreColumn(header) {
-  for (let c = 1; c < header.length; c++) if (cellText(header[c]).trim() === SCORE_HEADER) return c;
-  return null;
-}
-
-/**
- * A cell of the score column that must change.
- * @typedef {object} ScoreCell
- * @property {number} row The 1-based row of the cell.
- * @property {number | null} score The new score. Null clears the cell.
- */
-
-/**
- * The cells of the score `column` of the `Log` tab that do not show the score of their day. `rows` includes the
- * header row.
- *
- * Each row has the score of its day: see {@link dayScores}. If a day has more than one row, each of these rows has the
- * score of the day, from its last row. A row without a valid date, or of a day without a score, has no score.
- *
- * A changed value can also change the score of other days. Example: all days after a new first value of the `Log`
- * tab.
- * @param {Cell[][]} rows
- * @param {Metric[]} metrics
- * @param {number} column
- * @returns {ScoreCell[]}
- */
-export function staleScoreCells(rows, metrics, column) {
-  const log = parseLog(rows, new Map(metrics.map((m) => [m.id, m]))).table;
-  const scores = dayScores(pointsByMetric(metrics, log));
-  /** @type {ScoreCell[]} */
-  const cells = [];
-  for (let i = 1; i < rows.length; i++) {
-    const date = logDate(rows[i][0] ?? null);
-    const score = date === null ? null : (scores.get(date) ?? null);
-    if (!shows(rows[i][column] ?? null, score)) cells.push({ row: i + 1, score });
-  }
-  return cells;
-}
-
-/**
- * True if the score `cell` shows `score`. An empty cell shows no score. Other text never shows a score, also a number
- * as text, so the app replaces it with a number. The `Score` rule accepts only numbers.
- * @param {Cell} cell
- * @param {number | null} score
- * @returns {boolean}
- */
-function shows(cell, score) {
-  if (typeof cell === 'string') return cell.trim() === '' && score === null;
-  if (typeof cell === 'number') return score !== null && cell === score;
-  if (cell === null) return score === null;
-  return false;
 }
 
 /**

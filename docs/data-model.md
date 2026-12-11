@@ -9,8 +9,7 @@ This file gives the format of the sheet and the rules that the app follows when 
 - The sheet has 2 tabs:
   - `Metrics`: the list of things you track. You edit it in the [metrics screen](#metrics-screen) of the app, or by
     hand.
-  - `Log`: one row for each day, one column for each metric, and the `Score` column. The app writes it. You can edit
-    the metric columns by hand.
+  - `Log`: one row for each day, and one column for each metric. The app writes it. You can edit it by hand.
 - Row 1 of each tab is the header row. Do not change the header names.
 - The tab names are `Metrics` and `Log`, with a capital first letter. Older app versions used `metrics` and `log`: rename these tabs.
 
@@ -78,7 +77,7 @@ to the tab:
   pick an emoji.
 - Each change reads the tab first and finds the row by its `id`, so manual edits in the sheet do not break it. After
   the change, the app sets the rules again and loads the sheet: a new metric gets its `Log` column, and a new goal
-  gives new scores.
+  gives new [scores](#score).
 
 ### Goal
 
@@ -135,13 +134,13 @@ One row for each day, one column for each metric. Rows are not sorted. The app s
 |-----------------|--------|----------|---------------|-------------|
 | A: `date`       | date   | Yes      | a date, shown as `YYYY-MM-DD` | The day. Maximum one row for each day. Can be a past day. |
 | B, C, …: metric `id` | number, or `x` | No | number, `x` | The value of the metric on that day. Empty means no value. For `check`: `x`. |
-| `Score`         | number | No       | 0 to 100      | The [score](#score) of the day of the row. The app writes it. Do not edit it: the app writes it again. |
 
 Rules:
 
 - The header of each metric column is the metric `id`, not the name.
-- The app adds a column at the end when a metric has no column, or when the tab has no `Score` column. The app does
-  this when it loads the sheet.
+- The app adds a column at the end when a metric has no column. The app does this when it loads the sheet.
+- Older app versions wrote the score of each day in a `Score` column. The app does not read, write or add this column
+  now, and its old values do not change. You can delete it. See [Score](#score).
 - The column order does not matter. You can move columns.
 - `check`: `x` means that the thing occurred on the day. Case does not matter. An empty cell means that it did not
   occur: there is no value for "not". The [score](#score) counts the empty cell. A tap in the app writes `x`, and a
@@ -155,10 +154,10 @@ Rules:
 
 Example:
 
-| date       | weight | meditate | water | reading | Score |
-|------------|--------|----------|-------|---------|-------|
-| 2026-09-29 | 79.8   |          | 8     | 20      | 75    |
-| 2026-09-30 | 80.4   | x        | 5     | 25      | 65.6  |
+| date       | weight | meditate | water | reading |
+|------------|--------|----------|-------|---------|
+| 2026-09-29 | 79.8   |          | 8     | 20      |
+| 2026-09-30 | 80.4   | x        | 5     | 25      |
 
 Result in the app for 2026-09-30: weight 80.4 kg, meditate checked, water 5 glasses, reading 25 min, score 65.6%.
 
@@ -196,25 +195,19 @@ no value: it is a `number` metric, so it does not count.
 
 Rules:
 
-- The app writes the score in the `Score` column of each `Log` row. A row of a day without a score has an empty
-  score. A score as text, for example `'3`, changes to the number.
-- If a day has 2 or more rows, each row has the score of the day. The app uses the last row of the day, as it does
-  for the values.
-- A day without a row has a score in the app, for example 0, but no `Score` cell: the app does not add rows for it.
+- The sheet does not keep the scores. The app calculates them from the values and the goals, and shows them.
+- If a day has 2 or more rows, the app uses the last row of the day, as it does for the values.
+- A day without a row also has a score, for example 0. The app does not add rows for it.
 - The app calculates all scores again each time it loads the sheet: when it opens the sheet, after the reload button,
-  and after each write of the app. It writes only the cells that changed. So the scores follow:
+  and after each write of the app. It also calculates them after each tap, also for count taps that it did not write
+  yet. So the scores follow:
   - a new or changed value, also of a past day, in the app or by hand in the sheet,
   - a new goal, a new `kind` or a deleted metric in the `Metrics` tab. A new goal also changes the score of the past
     days.
   - a new first value of the `Log` tab also changes the score of the days after it: each `check` and `count` metric
     counts on them.
 - If you change the sheet by hand while the app is open, the scores change at the next load. Use the reload button.
-- If the app cannot write the scores, for example in a view-only sheet or at the request limit of the Sheets API, it
-  shows a warning and continues. The next load tries again.
-- The app does not read the `Score` column. It shows the scores that it calculates, also for count taps that it did not
-  write yet.
-- The `Score` column always has the score of all metrics. The app can also show the score of one group: see "Score
-  screen" in `docs/product.md`.
+- The app can also show the score of one group: see "Score screen" in `docs/product.md`.
 
 ## Consistency
 
@@ -240,7 +233,6 @@ The app adds these rules when it adds a missing tab or a missing `Log` column, a
 |-----------------------|------------------------------------------------------------------------------------|-----------------------|
 | `Log!A2:A`            | Valid date. Sheets also shows a date picker.                                       | Column type           |
 | `Log` `number` or `count` column | Custom formula: `=ISNUMBER(B2)`                                         | Column type           |
-| `Log` `Score` column  | Custom formula: `=ISNUMBER(G2)`                                                    | Column type           |
 | `Log` `check` column  | Dropdown: `x`                                                                      | Enum                  |
 | `Metrics` column `kind`    | Dropdown: `check`, `number`, `count`                                          | Enum                  |
 | `Metrics` column `icon`    | Custom formula: `=OR(REGEXMATCH(I2, "^[a-z0-9_]+$"), LEN(I2) <= 16)`          | Check constraint      |
@@ -263,7 +255,7 @@ The `Metrics` rules:
 The `Log` rules:
 
 - Each metric column gets the rule of its metric `kind` each time the app opens the sheet. So a changed `kind` also changes the rule, and a sheet from an older app version accepts `x`.
-- The `Score` column gets the number rule.
+- Other columns get no rule from the app. An old `Score` column keeps the number rule of older app versions.
 - Do not add your own rules to the metric columns: the app replaces them.
 
 Other setup:

@@ -15,15 +15,12 @@ import {
   parseMetrics,
   textDateRows,
 } from '../model/Parse.js';
-import { SCORE_HEADER, scoreColumn, staleScoreCells } from '../model/Score.js';
-import { SheetsApiException } from './SheetsClient.js';
 import { Snapshot, Store } from './Store.js';
 
 /** @import { LogWrite } from '../model/LogEntry.js' */
 /** @import { Metric } from '../model/Metric.js' */
 /** @import { MetricsWrite } from '../model/MetricsWrite.js' */
 /** @import { Cell, LegacyCell, TextDateRow } from '../model/Parse.js' */
-/** @import { ScoreCell } from '../model/Score.js' */
 /** @import { JsonObject, SheetsClient } from './SheetsClient.js' */
 
 /** A number in {@link goalRulePattern}: an optional minus sign, digits, and optional decimals after a period. */
@@ -154,76 +151,27 @@ export class SheetsStore extends Store {
   /**
    * Reads both tabs and validates each row.
    *
-   * Before it parses the `Log` tab, it brings the tab up to date (see `#migrate`). With
-   * `writesScores`, it also writes the scores that changed (see `staleScoreCells` in `Score.js`). So each load after a
-   * change in the app or in the sheet, for example a new goal, also updates the scores. {@link Store#changeAll} writes
-   * them after its last write.
-   *
-   * It writes the scores at most once, so a score that does not stay in the sheet cannot cause a loop.
-   * @param {boolean} [writesScores] True by default.
+   * Before it parses the `Log` tab, it brings the tab up to date (see `#migrate`).
    * @returns {Promise<Snapshot>}
    */
-  async load(writesScores = true) {
+  async load() {
     const [metricRows, logRows] = await this.#api.batchGet([METRICS_TITLE, LOG_TITLE]);
     const metrics = parseMetrics(metricRows);
     const byId = new Map(metrics.items.map((m) => [m.id, m]));
-    if (await this.#migrate(logRows, byId)) return this.load(writesScores);
-    /** @type {string[]} */
-    const scoreWarnings = [];
-    if (writesScores && (await this.#writeScores(logRows, metrics.items, scoreWarnings))) return this.load(false);
+    if (await this.#migrate(logRows, byId)) return this.load();
     const log = parseLog(logRows, byId);
-    const warnings = [...metrics.warnings, ...log.warnings, ...scoreWarnings];
+    const warnings = [...metrics.warnings, ...log.warnings];
     const ids = new Set([...byId.keys(), ...metrics.invalid.map((row) => row.id)]);
     return new Snapshot({ metricsTable: metrics, log: log.table, warnings, deleted: deletedMetrics(logRows, ids) });
-  }
-
-  /**
-   * Writes the score cells of `logRows` that do not show the score of their row. Returns true after a write: then
-   * read the data again. `#migrate` adds the score column before.
-   *
-   * The score comes from the other values, so a failed write does not stop the load. Examples: a view-only sheet, or
-   * the request limit of the Sheets API. Then it adds a warning to `warnings` and returns false. The next load tries
-   * again.
-   * @param {Cell[][]} logRows
-   * @param {Metric[]} metrics
-   * @param {string[]} warnings
-   * @returns {Promise<boolean>}
-   */
-  async #writeScores(logRows, metrics, warnings) {
-    const column = scoreColumn(logRows[0] ?? []);
-    if (column === null) return false;
-    const cells = staleScoreCells(logRows, metrics, column);
-    if (cells.length === 0) return false;
-    try {
-      await this.#writeScoreCells(cells, column);
-      return true;
-    } catch (e) {
-      if (!(e instanceof SheetsApiException)) throw e;
-      warnings.push(`The app could not write ${cells.length} scores in the "${SCORE_HEADER}" column: ${e.message}`);
-      return false;
-    }
-  }
-
-  /**
-   * Writes the new score of each of `cells` in the score `column`. An empty string clears a cell.
-   * @param {ScoreCell[]} cells
-   * @param {number} column
-   * @returns {Promise<void>}
-   */
-  #writeScoreCells(cells, column) {
-    return this.#api.batchUpdateValues(
-      'RAW',
-      cells.map((c) => ({ range: cell(c.row, column), values: [[c.score ?? '']] })),
-    );
   }
 
   /**
    * Makes one change to bring the `Log` tab up to date, if it needs one. Returns true after a change: then read the
    * data again.
    *
-   * The changes, in this order: add a column for each metric without one and the score column, change text dates to
-   * real dates (see `textDateRows` in `Parse.js`), and change the check values of old app versions to `x` or to an
-   * empty cell (see `legacyCheckCells` in `Parse.js`).
+   * The changes, in this order: add a column for each metric without one, change text dates to real dates (see
+   * `textDateRows` in `Parse.js`), and change the check values of old app versions to `x` or to an empty cell (see
+   * `legacyCheckCells` in `Parse.js`).
    * @param {Cell[][]} logRows
    * @param {Map<string, Metric>} metrics
    * @returns {Promise<boolean>}
@@ -231,7 +179,7 @@ export class SheetsStore extends Store {
   async #migrate(logRows, metrics) {
     const header = logRows[0] ?? [];
     const present = new Set(header.map((c) => cellText(c).trim()));
-    const missing = [...metrics.keys(), SCORE_HEADER].filter((name) => !present.has(name));
+    const missing = [...metrics.keys()].filter((id) => !present.has(id));
     if (missing.length > 0) {
       await this.#addColumns(missing, header.length, metrics);
       return true;
@@ -326,7 +274,7 @@ export class SheetsStore extends Store {
 
   /**
    * Adds a column with each of `headers` and its validation rule, after `width` columns. A header is a metric id of
-   * `metrics`, or `SCORE_HEADER`.
+   * `metrics`.
    * @param {string[]} headers
    * @param {number} width
    * @param {Map<string, Metric>} metrics
@@ -558,8 +506,7 @@ function dateFormat(tabId) {
 }
 
 /**
- * The rules of the metric columns and of the score column of the `Log` tab `tabId`, from its `header`. Other columns
- * get no rule.
+ * The rules of the metric columns of the `Log` tab `tabId`, from its `header`. Other columns get no rule.
  * @param {number} tabId
  * @param {Cell[]} header
  * @param {Map<string, Metric>} metrics
@@ -577,7 +524,7 @@ function logValueRules(tabId, header, metrics) {
 
 /**
  * The rule for the `Log` column `column` with `header`: a dropdown with `x` for a check metric, a number for number
- * metrics and for the score. Null for other columns, for example of a deleted metric.
+ * and count metrics. Null for other columns, for example of a deleted metric.
  *
  * {@link SheetsStore#refreshRules} sets it again each time the app opens the sheet, so it follows kind changes.
  * @param {number} tabId
@@ -587,11 +534,9 @@ function logValueRules(tabId, header, metrics) {
  * @returns {JsonObject | null}
  */
 function logColumnRule(tabId, column, header, metrics) {
-  const isNumber = formula(`=ISNUMBER(${columnLetter(column)}2)`);
   const metric = metrics.get(header);
   let ruleCondition = null;
   if (metric instanceof CheckMetric) ruleCondition = oneOf([CHECK_VALUE]);
-  else if (metric instanceof NumberMetric) ruleCondition = isNumber;
-  else if (header === SCORE_HEADER) ruleCondition = isNumber;
+  else if (metric instanceof NumberMetric) ruleCondition = formula(`=ISNUMBER(${columnLetter(column)}2)`);
   return ruleCondition === null ? null : rule(columnRange(tabId, column), ruleCondition);
 }

@@ -58,11 +58,9 @@ export class Store {
   /**
    * Reads the metrics and the log, and validates each row.
    * @abstract
-   * @param {boolean} [_writesScores] True if the load also writes the scores that changed in the `Score` column. Only
-   *   `SheetsStore` writes them. See docs/data-model.md. True by default.
    * @returns {Promise<Snapshot>}
    */
-  async load(_writesScores = true) {
+  async load() {
     throw new Error('Not implemented');
   }
 
@@ -90,15 +88,14 @@ export class Store {
 
   /**
    * Reads the latest data, writes the changes of `plan` to the `Metrics` tab, sets the rules again and reads the data
-   * again. The last load adds the `Log` column of a new metric and writes the new scores, for example after a new
-   * goal.
+   * again. The last load adds the `Log` column of a new metric.
    *
    * The rules follow the new kinds and the new columns. See {@link Store#refreshRules}.
    * @param {(metricsTable: MetricsTable) => MetricsWrite[]} plan
    * @returns {Promise<Snapshot>}
    */
   async changeMetrics(plan) {
-    const writes = plan((await this.load(false)).metricsTable);
+    const writes = plan((await this.load()).metricsTable);
     for (const write of writes) await this.applyMetrics(write);
     if (writes.length > 0) await this.refreshRules();
     return this.load();
@@ -118,24 +115,17 @@ export class Store {
   /**
    * Runs `plans` one after the other, each on the latest data. So a plan sees the row that an earlier plan added for
    * the same day.
-   *
-   * It writes the scores once, after the last write: not after each plan. Example: 9 inputs that waited for one write
-   * write the score of today once, not 9 times.
    * @param {LogPlan[]} plans
    * @returns {Promise<Snapshot>}
    */
   async changeAll(plans) {
-    let data = await this.load(false);
-    // True if a write came after the last load that wrote the scores.
-    let scoresStale = false;
-    for (const [i, plan] of plans.entries()) {
+    let data = await this.load();
+    for (const plan of plans) {
       const write = plan(data.log);
       if (write == null) continue;
       await this.apply(write);
-      const isLast = i === plans.length - 1;
-      data = await this.load(isLast);
-      scoresStale = !isLast;
+      data = await this.load();
     }
-    return scoresStale ? this.load() : data;
+    return data;
   }
 }

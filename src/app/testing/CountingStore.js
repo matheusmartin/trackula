@@ -37,14 +37,11 @@ export class CountingStore extends Store {
     return this.inner.refreshRules();
   }
 
-  /**
-   * @param {boolean} [writesScores]
-   * @returns {Promise<Snapshot>}
-   */
-  async load(writesScores = true) {
+  /** @returns {Promise<Snapshot>} */
+  async load() {
     if (this.loadGate != null) await this.loadGate.promise;
     this.loads++;
-    this.last = await this.inner.load(writesScores);
+    this.last = await this.inner.load();
     return this.last;
   }
 
