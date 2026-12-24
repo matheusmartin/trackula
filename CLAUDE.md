@@ -13,8 +13,9 @@ Trackula is a web app that tracks daily habits and body measurements. `README.md
 The repository `matheusmartin/ghostreader` is organized in the same way: the logo, the sections and the pictures of the
 README, `docs/development.md` for the developer detail, one more file in `docs/` for each other subject, the pictures in
 `docs/images/`, `scripts/build-screenshots.js`, and the sections "Keep the documentation true", "README.md" and
-"Pictures" of this file. Keep it so. If you change this pattern here, make the same change in Ghostreader if the session
-has that repository. If not, say in your last message that Ghostreader needs it.
+"Pictures" of this file. Keep it so. One difference: the README of Trackula has no section "How it does it". If you
+change this pattern here, make the same change in Ghostreader if the session has that repository. If not, say in your
+last message that Ghostreader needs it.
 
 ## Keep the documentation true
 
@@ -41,12 +42,11 @@ It is for a person who wants to use the app, not for a developer. Keep these sec
 1. **Logo, title, then what the app does.** The logo is `docs/images/logo.png`, 120 pixels high, above the title. After
    the title, start directly with the text: no introduction, heading, other picture or table of contents before it. Do
    not link to the deployed app or mention it in the README.
-2. **How it does it**: short text and one diagram.
-3. **Use the app**: mostly screenshots. No tables, labels or subheadings: a short paragraph, two to four lines, then its
+2. **Use the app**: mostly screenshots. No tables, labels or subheadings: a short paragraph, two to four lines, then its
    pictures in a centered `<p>`, each with `width="150"`. Put two or four pictures in a `<p>`, never more: a phone then
    shows two in a row, and a computer four. Every picture is 724 × 1324 pixels. The paragraph leads the reader from one
    part to the next. Do not describe each picture.
-4. **Set up your sheet**: what the user needs, the steps, and how to change the sheet by hand.
+3. **Set up your sheet**: what the user needs, the steps, and how to change the sheet by hand.
 
 Developer detail goes in `docs/development.md`, never in the README. Write in short, simple sentences.
 
