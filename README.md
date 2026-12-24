@@ -26,7 +26,7 @@ A goal can also be `no`, for a thing that you want to stop, or a range, such as 
 The app opens on today, with one tile for each metric. Tap a tile to check it or to add to its count, and
 move the ruler to set a number. If you make a mistake, tap Undo, or double-tap a count to subtract.
 
-<p align="centre">
+<p align="center">
   <img src="docs/images/today.png" width="150" alt="The Today screen in the morning: rulers for Weight and Waist, and empty tiles">
   <img src="docs/images/today-recorded.png" width="150" alt="The Today screen later: full tiles for the recorded metrics, and a message with an Undo button">
 </p>
@@ -34,7 +34,7 @@ move the ruler to set a number. If you make a mistake, tap Undo, or double-tap a
 Did you forget a day? The Days screen shows the last days of all metrics, with the score of each day on top.
 Tap a cell to change its value. Select a group to see only its metrics, or change to calendars to see a month.
 
-<p align="centre">
+<p align="center">
   <img src="docs/images/days.png" width="150" alt="A table with one row for each metric and one column for each of the last 5 days">
   <img src="docs/images/days-edit.png" width="150" alt="The ruler to change the weight of a day, open below its row">
   <img src="docs/images/days-group.png" width="150" alt="The table with only the metrics of the group Activities, and their score">
@@ -44,7 +44,7 @@ Tap a cell to change its value. Select a group to see only its metrics, or chang
 Tap the name of a metric to see its history. You select the period, from one week to all days. The charts
 follow the kind: a trend for a number, totals for a count, streaks for a check.
 
-<p align="centre">
+<p align="center">
   <img src="docs/images/number.png" width="150" alt="Weight: the period, and key numbers such as the latest value and the change">
   <img src="docs/images/number-charts.png" width="150" alt="Weight: the range of each week, and a line of all values">
   <img src="docs/images/count.png" width="150" alt="Water: the total of each week, and the running total">
@@ -54,7 +54,7 @@ follow the kind: a trend for a number, totals for a count, streaks for a check.
 The Score screen puts all metrics together. It shows if you improve, which group of metrics goes up or down,
 and which weekdays are difficult.
 
-<p align="centre">
+<p align="center">
   <img src="docs/images/score.png" width="150" alt="The score of a period: average per day, change, best day and best weekday">
   <img src="docs/images/score-groups.png" width="150" alt="A table with the score of each group in the last 5 weeks">
   <img src="docs/images/score-weekdays.png" width="150" alt="The average score of each weekday, with one tone for each group">
@@ -64,7 +64,7 @@ and which weekdays are difficult.
 To change what you track, tap the button with the sliders at the top. Add a metric, move it or delete it. Its
 form sets the name, the icon, the group, the kind and the goal, and shows how many points a value gives.
 
-<p align="centre">
+<p align="center">
   <img src="docs/images/metrics.png" width="150" alt="The list of metrics, with arrows to move them and a button to add one">
   <img src="docs/images/metric-form.png" width="150" alt="The form of the metric Water: its name, and emojis for the icon">
   <img src="docs/images/metric-kind.png" width="150" alt="The form: the group, and the kind and unit">
