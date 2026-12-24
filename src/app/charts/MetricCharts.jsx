@@ -1,6 +1,7 @@
 // The key numbers and the charts of one metric in the time window of the detail screen.
 import { CheckMetric } from '../../model/Metric.js';
 import {
+  dayLabel,
   dayText,
   formatDays,
   formatFixed,
@@ -311,10 +312,8 @@ function CountCharts({ metric, window, days, values, stats, onBar }) {
           ['total', formatValue(stats.total, metric.step, metric.unit)],
           ['per day', average == null ? '–' : withMetricUnit(average, metric)],
           [
-            'best day',
-            best == null
-              ? '–'
-              : `${formatFixed(best.value, stepDecimals(metric.step))} · ${dayText(best.day, window.today)}`,
+            dayLabel('best day', best?.day ?? null, window.today),
+            best == null ? '–' : formatFixed(best.value, stepDecimals(metric.step)),
           ],
           ['days recorded', formatNumber(stats.logged)],
         ]}
@@ -382,17 +381,6 @@ function dayValue(dayValue, metric) {
 }
 
 /**
- * `label` and the day of `dayValue`. Example: "latest · 10 Oct".
- * @param {string} label
- * @param {DayValue | null} dayValue
- * @param {Day} today
- * @returns {string}
- */
-function dayLabel(label, dayValue, today) {
-  return `${label} · ${dayValue == null ? '' : dayText(dayValue.day, today)}`;
-}
-
-/**
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {ZoomWindow} props.window
@@ -408,10 +396,10 @@ function NumberCharts({ metric, window, days, values, stats, onBar }) {
     <>
       <KeyNumbers
         items={[
-          [dayLabel('latest', stats.latest, window.today), dayValue(stats.latest, metric)],
+          [dayLabel('latest', stats.latest?.day ?? null, window.today), dayValue(stats.latest, metric)],
           ['change', stats.change == null ? '–' : formatValueChange(stats.change, metric.step, metric.unit)],
-          [dayLabel('lowest', stats.low, window.today), dayValue(stats.low, metric)],
-          [dayLabel('highest', stats.high, window.today), dayValue(stats.high, metric)],
+          [dayLabel('lowest', stats.low?.day ?? null, window.today), dayValue(stats.low, metric)],
+          [dayLabel('highest', stats.high?.day ?? null, window.today), dayValue(stats.high, metric)],
           ['average', average == null ? '–' : withMetricUnit(average, metric, 2)],
           ['days recorded', formatNumber(stats.logged)],
         ]}

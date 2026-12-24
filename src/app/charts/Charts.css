@@ -106,7 +106,7 @@
   text-overflow: ellipsis;
 }
 
-/* The value can use 12 px of the padding on the right, so that a long value fits. Example: "94.6% · 27 Oct". */
+/* The value can use 12 px of the padding on the right, so that a long value fits. Example: "12,500 steps". */
 .key-number-value {
   margin-inline-end: -12px;
   font-variant-numeric: tabular-nums;

@@ -21,4 +21,21 @@ describe('ScoreCharts', () => {
     expect(screen.getByText('No score yet')).toBeTruthy();
     expect(screen.getByText('Record a day on the Today page. Then the score and its charts show here.')).toBeTruthy();
   });
+
+  test('the best day has its date in the small line, so that a narrow tile does not cut it', () => {
+    const values = new Map([
+      [Day.of(2026, 10, 1), 100],
+      [Day.of(2026, 10, 2), 50],
+    ]);
+    render(
+      <ScoreCharts
+        window={new ZoomWindow(ZoomStep.WEEK1, Day.of(2026, 10, 1), today)}
+        values={values}
+        scoreMetrics={[]}
+        points={new Map()}
+      />,
+    );
+    expect(screen.getByText('best day · 1 Oct')).toBeTruthy();
+    expect(screen.getByTitle('best day · 1 Oct: 100.0%')).toBeTruthy();
+  });
 });

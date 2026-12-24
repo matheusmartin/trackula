@@ -172,6 +172,9 @@ The charts of the metric detail and of the Score screen:
 | number | latest, change, lowest, highest, average, days recorded | averages and range, values, distribution | month calendar |
 | score | per day, change, best day, best weekday | average per day, strength, score by group (a Week and Month switch), weekday averages | month calendar |
 
+The key number of one day has its date in the small line, next to the name. Example: "100.0%", and "best day · 27 Aug"
+under it. So a narrow tile does not cut the date.
+
 The streaks and the strength of a check metric follow its goal. They count the days that reach the goal: the days with
 `x` for the goal `yes`, and the days without `x` for the goal `no`. Example: Coffee with the goal `no` shows "current
 streak without x: 5 days" after 5 days without coffee. A streak of the goal `no` starts at the first value of the

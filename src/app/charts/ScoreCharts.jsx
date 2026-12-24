@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { monthOf } from '../../model/Day.js';
 import {
+  dayLabel,
   dayText,
   formatNumber,
   formatPercent,
@@ -165,7 +166,7 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
         items={[
           ['per day', perDay == null ? '–' : scoreText(perDay)],
           ['change', average != null && previous != null ? formatScoreChange(average - previous) : '–'],
-          ['best day', best == null ? '–' : `${scoreText(best.value)} · ${dayText(best.day, window.today)}`],
+          [dayLabel('best day', best?.day ?? null, window.today), best == null ? '–' : scoreText(best.value)],
           [
             'best weekday',
             weekday == null

@@ -55,6 +55,18 @@ export function dayText(day, today) {
 }
 
 /**
+ * The label of a value and its day, for the small line of a tile. Examples: "latest · 10 Oct", or "latest" without a
+ * day.
+ * @param {string} label
+ * @param {Day | null} day
+ * @param {Day} today
+ * @returns {string}
+ */
+export function dayLabel(label, day, today) {
+  return day === null ? label : `${label} · ${dayText(day, today)}`;
+}
+
+/**
  * `value` without zeros at the end. Examples: 82 → "82", 2.5 → "2.5".
  *
  * This also removes float noise, for example 82.10000000000001 → "82.1" and 82.00000000000001 → "82". For values of
