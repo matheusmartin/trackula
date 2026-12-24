@@ -126,11 +126,11 @@ function fakePlatform() {
   return {
     name: 'trackula-fake-platform',
     enforce: 'pre',
-    resolveId: (source) => (source === './BrowserPlatform.js' ? id : null),
+    resolveId: (source) => (source === './browser_platform.js' ? id : null),
     load: (loaded) =>
       loaded === id
-        ? `import { Day } from '/src/model/Day.js';
-           import { FakePlatform, FakeSession } from '/src/app/testing/FakePlatform.js';
+        ? `import { Day } from '/src/model/day.js';
+           import { FakePlatform, FakeSession } from '/src/app/testing/fake_platform.js';
            export const browserPlatform = new FakePlatform({ savedSpreadsheetId: 'sheet-1', hash: location.hash });
            browserPlatform.todayValue = Day.of(${TODAY.join(', ')});
            browserPlatform.session = new FakeSession(browserPlatform.todayValue);`

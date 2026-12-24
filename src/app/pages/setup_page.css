@@ -1,0 +1,8 @@
+/* setup_page.jsx: the button part below the text of the empty state. */
+.setup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: 384px;
+}

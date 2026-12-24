@@ -1,0 +1,281 @@
+/* The chart cards, the key numbers and the chart kinds of the detail screens (chart_parts.jsx, charts.jsx). The data
+   has the brand colour (--cell) for a metric and for the score. */
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background-color: var(--surface-container);
+}
+
+.chart-card-title {
+  margin: 0;
+}
+
+/* The title and a control in one row. The control goes below the title if the card is narrow. */
+.chart-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-end: var(--space-1);
+}
+
+/* The text of the chart labels: the smallest text of the app, without letter spacing. */
+.chart-label {
+  font-size: var(--small-text);
+  line-height: 16px;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+}
+
+/* A label has no space above its first line and below its last line: one line is 14 px high, the natural height of
+   Roboto at 12 px. A label of one line has a line height of 14 px. A label of more lines has negative margins. */
+.chart-label-trim {
+  margin-block: -1.5px -0.5px;
+}
+
+.chart-card-description {
+  margin-inline: 0;
+  padding-block: var(--space-1) var(--space-3);
+}
+
+.chart-text {
+  margin-inline: 0;
+}
+
+.chart-no-values {
+  margin: 0;
+  padding-block: var(--space-2);
+  color: var(--on-surface-variant);
+}
+
+/* ChartGrid: the cards in rows. ChartGrid sets --chart-columns. The cards of a row have the same height. */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--chart-columns, 1), minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.chart-grid-item {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.chart-grid-item > * {
+  flex: 1;
+}
+
+.chart-grid-wide {
+  grid-column: 1 / -1;
+}
+
+/* The last small card of a row that is not full: it fills the row. ChartGrid sets --chart-span. */
+.chart-grid-fill {
+  grid-column: span var(--chart-span);
+}
+
+/* KeyNumbers: as many columns as fit, each at least 144 px wide. Few tiles stretch to fill the row. */
+.key-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background-color: var(--surface-container);
+}
+
+.key-number-value,
+.key-number-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The value can use 12 px of the padding on the right, so that a long value fits. Example: "12,500 steps". */
+.key-number-value {
+  margin-inline-end: -12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.key-number-label {
+  line-height: 14px;
+}
+
+/* ColumnTexts: one line of texts, each in the centre of its column. The texts are on top of each other in the flow:
+   ColumnTexts sets the left side of each text. */
+.column-texts {
+  position: relative;
+  box-sizing: content-box;
+  block-size: 16px;
+}
+
+.column-text {
+  position: absolute;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.chart-labels {
+  padding-block-start: var(--space-1);
+}
+
+.chart-values {
+  padding-block-end: var(--space-1);
+  color: var(--on-surface);
+}
+
+/* The first and the last label of a chart, at the ends. */
+.chart-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* The columns of a bar chart: at most 56 px each, centred. The element sets max-inline-size. */
+.chart-columns {
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+/* A bar chart with more than 12 columns: at least 41.6 px for each column. It scrolls to the side if the card is too
+   narrow. The content sets its inline size. */
+.chart-scroller {
+  overflow-x: auto;
+  padding-block-end: var(--space-2);
+}
+
+.chart-scroller-content {
+  margin-inline: auto;
+}
+
+/* The plot of a bar or line chart: x in percent of the width, y in pixels. */
+.chart-plot {
+  display: block;
+  inline-size: 100%;
+  block-size: 96px;
+  overflow: visible;
+}
+
+.chart-bar {
+  fill: var(--cell);
+}
+
+.chart-bar-negative {
+  fill: var(--data-contrast);
+}
+
+/* The click area of a column: see ColumnTarget in charts.jsx. A click on a column of a chart with taps does more than
+   its tooltip. */
+.chart-column-target {
+  fill: transparent;
+}
+
+.chart-plot-taps :is(.chart-column-target, .chart-bar, .range-bar, .range-dot) {
+  cursor: pointer;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  list-style: none;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-swatch {
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+}
+
+/* LineChart: the Y axis labels on the left, the plot, and the first and last day below it. */
+.line-chart {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.line-chart-y {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  block-size: 96px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.line-chart-plot {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.line-chart-lines {
+  overflow: visible;
+}
+
+.line-chart-line {
+  fill: none;
+  stroke: var(--cell);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.line-chart-dot {
+  fill: var(--cell);
+}
+
+/* RangeBars: a bar with round ends from the lowest to the highest value, and the average as a dot. */
+.range-bar {
+  stroke: var(--cell);
+  stroke-width: 10px;
+  stroke-linecap: round;
+}
+
+.range-dot {
+  fill: var(--surface-container-lowest);
+}
+
+/*
+ * The text on a cell with the fill --fill: DARK_INK (#1a1e24) or LIGHT_INK (#f4f6f9), the one with the higher
+ * contrast. The relative luminance Y of the fill is 0.2126 r + 0.7152 g + 0.0722 b of its linear sRGB channels. The
+ * dark ink has the higher contrast if Y is 0.196704 or more: (Y + 0.05)² ≥ (0.012755 + 0.05) × (0.919842 + 0.05). The
+ * step goes from 0 (light ink) to 1 (dark ink). The channels of the inks are linear sRGB. A browser without relative
+ * colours shows the text colour.
+ */
+.chart-ink {
+  color: var(--on-surface);
+  color: color(
+    from var(--fill) srgb-linear
+      calc(0.904661 - 0.894331 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 0.196704) * 100000, 1))
+      calc(0.921582 - 0.908599 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 0.196704) * 100000, 1))
+      calc(0.947307 - 0.929665 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 0.196704) * 100000, 1))
+  );
+}

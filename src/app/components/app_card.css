@@ -1,0 +1,9 @@
+/* app_card.jsx: a card of Material 3, on the surface-container-low colour. */
+.app-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-m);
+  color: var(--on-surface);
+  background-color: var(--surface-container-low);
+  box-shadow: var(--elevate1);
+}

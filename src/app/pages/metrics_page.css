@@ -1,0 +1,83 @@
+/* metrics_page.jsx: one column, at most --form-width wide, in the middle. With 2 panes: the list on the left and the
+   form on the right, both at the top. */
+.metrics-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: var(--form-width);
+  margin-inline: auto;
+}
+
+.metrics-panes {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, var(--form-width));
+  justify-content: center;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.metrics-panes .metrics-page,
+.metrics-form-pane > .metric-form {
+  max-inline-size: none;
+  margin-inline: 0;
+}
+
+.metrics-form-pane {
+  min-inline-size: 0;
+}
+
+.metrics-title-row {
+  display: flex;
+  align-items: center;
+}
+
+.metrics-title {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline-start: var(--space-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The rows with problems and the deleted metrics. */
+.metrics-other {
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+/* 28 px high, as a symbol of 24 px. */
+.metrics-other-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 28px;
+}
+
+.metrics-other-title > h3 {
+  margin: 0;
+}
+
+.metrics-other-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.metrics-other-texts {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The other problems of the sheet: one line each, with a bullet. */
+.metrics-problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}

@@ -28,7 +28,7 @@
   --elevate1: 0 0 1px rgb(0 0 0 / 0.16), 0 1px 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.05);
   --elevate2: 0 1px 3px rgb(0 0 0 / 0.16), 0 3px 6px rgb(0 0 0 / 0.1);
 
-  /* The sizes of Sizes.js, for the CSS files. */
+  /* The sizes of sizes.js, for the CSS files. */
   --small-text: 12px;
   --button-text: 16px;
   --touch-target: 48px;

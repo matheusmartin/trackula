@@ -178,21 +178,21 @@ The shared components, in `src/app/components/`, and the charts, in `src/app/cha
 
 | Component | File | Variants and use |
 |---|---|---|
-| `Button` | `Button.jsx` | `main` (the main action, the gradient), `filled`, `outlined`, `text`; 40 or 48 px high; tones primary, error, neutral, inverse, inherit. |
-| `AppIconButton` | `AppIconButton.jsx` | An icon button with a tooltip. |
-| `FilterChip` | `GroupChips.jsx` | One or more selected. The group chips, the span chips of the period panel, the kind and goal chips of the form. |
-| `SegmentedButtons` | `SegmentedButtons.jsx` | One selected. The layouts of the Days screen, the Week and Month switch. |
-| `AppCard`, `ChartCard` | `AppCard.jsx`, `ChartParts.jsx` | A card. `ChartCard` has a title, one sentence and an action. |
-| `KeyNumbers` | `ChartParts.jsx` | The key numbers of a period. |
-| `DayCell`, `ScoreCell` | `DayCell.jsx` | See "Day cell". `useDayCells` (`DayCells.jsx`) gives the cells and the inputs of the metrics. |
-| `MonthsCard` | `MonthCalendar.jsx` | The Days card: 1 to 3 months of day cells. `MonthCalendar` (editable) and `ScoreCalendar` (read-only) use it. |
-| `PeriodBar` | `Period.jsx` | The period panel and its thin row, with `DayStrip`. |
-| `Notice` | `Notice.jsx` | Info, warning, error. |
-| `Snackbar` | `Snackbar.jsx` | The message after a write, with Undo or Try again. |
-| `ConfirmDialog` | `Dialog.jsx` | A question before a delete, or before a form with changes closes. |
-| `TextField` | `TextField.jsx` | The text and number fields of the form. |
-| `NumberEditor` | `NumberEditor.jsx` | The ruler and the value field of a number metric. The value field is not a `TextField`: it has no label, it shows a large value next to the unit, and Enter writes the value. |
-| `EmptyState` | `EmptyState.jsx` | A screen without content: the Today screen without metrics, the metrics screen without a form, the setup screen. |
+| `Button` | `button.jsx` | `main` (the main action, the gradient), `filled`, `outlined`, `text`; 40 or 48 px high; tones primary, error, neutral, inverse, inherit. |
+| `AppIconButton` | `app_icon_button.jsx` | An icon button with a tooltip. |
+| `FilterChip` | `group_chips.jsx` | One or more selected. The group chips, the span chips of the period panel, the kind and goal chips of the form. |
+| `SegmentedButtons` | `segmented_buttons.jsx` | One selected. The layouts of the Days screen, the Week and Month switch. |
+| `AppCard`, `ChartCard` | `app_card.jsx`, `chart_parts.jsx` | A card. `ChartCard` has a title, one sentence and an action. |
+| `KeyNumbers` | `chart_parts.jsx` | The key numbers of a period. |
+| `DayCell`, `ScoreCell` | `day_cell.jsx` | See "Day cell". `useDayCells` (`day_cells.jsx`) gives the cells and the inputs of the metrics. |
+| `MonthsCard` | `month_calendar.jsx` | The Days card: 1 to 3 months of day cells. `MonthCalendar` (editable) and `ScoreCalendar` (read-only) use it. |
+| `PeriodBar` | `period.jsx` | The period panel and its thin row, with `DayStrip`. |
+| `Notice` | `notice.jsx` | Info, warning, error. |
+| `Snackbar` | `snackbar.jsx` | The message after a write, with Undo or Try again. |
+| `ConfirmDialog` | `dialog.jsx` | A question before a delete, or before a form with changes closes. |
+| `TextField` | `text_field.jsx` | The text and number fields of the form. |
+| `NumberEditor` | `number_editor.jsx` | The ruler and the value field of a number metric. The value field is not a `TextField`: it has no label, it shows a large value next to the unit, and Enter writes the value. |
+| `EmptyState` | `empty_state.jsx` | A screen without content: the Today screen without metrics, the metrics screen without a form, the setup screen. |
 
 The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`, `ChangeTable`) use the Data role
 (`--cell`) for a metric and for the score. The `ChangeTable` tints a better cell with `--cell` and a worse cell with
@@ -200,7 +200,7 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 
 ## Numbers and dates
 
-`Format.js` gives each format.
+`format.js` gives each format.
 
 | Kind | Rule | Example |
 |---|---|---|

@@ -3,8 +3,8 @@ import { render } from 'preact';
 import './tokens.css';
 import './themes.css';
 import './base.css';
-import { App } from './App.jsx';
-import { browserPlatform } from './BrowserPlatform.js';
+import { App } from './app.jsx';
+import { browserPlatform } from './browser_platform.js';
 
 /** The longest wait for the icon font, in milliseconds. After it, the app shows without the font. */
 const FONT_TIMEOUT = 3000;
