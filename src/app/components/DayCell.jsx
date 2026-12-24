@@ -84,7 +84,7 @@ export function DayCell({
 }
 
 /**
- * The read-only day cell of the score: its fill shows the score of the day (0 to 100), the grey cell color with the
+ * The read-only day cell of the score: its fill shows the score of the day (0 to 100), the grey cell colour with the
  * brand gradient on it. A higher score gives a stronger gradient, and only 100 gives the full gradient. See
  * `scoreFill`. It shows the score. A day without a score has only a border. A day after today has no cell. With `showsDay`, the day number
  * is above the score, for a month calendar.

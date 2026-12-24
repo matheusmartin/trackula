@@ -81,8 +81,8 @@ describe('HabitTable', () => {
     expect(bars.map((b) => b.getAttribute('aria-label'))).toEqual(['Sep 30: score 100%', 'Oct 1: score 0%']);
     // The score row has one cell for each day, as the day rows.
     expect(scoreRow.querySelectorAll('td')).toHaveLength(days.length);
-    // The table has no legend of the cell colors.
-    expect(screen.queryByRole('list', { name: 'Cell colors' })).toBeNull();
+    // The table has no legend of the cell colours.
+    expect(screen.queryByRole('list', { name: 'Cell colours' })).toBeNull();
     expect(screen.getByText(/A full cell is an x or a number\./)).toBeTruthy();
   });
 

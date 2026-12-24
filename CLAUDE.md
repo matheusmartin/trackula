@@ -3,14 +3,14 @@
 Trackula is a web app that tracks daily habits and body measurements. `README.md` tells what it does.
 
 - `docs/development.md` gives the commands, the configuration and the deploy.
-- `docs/product.md` gives the behavior of the app and its words.
-- `docs/design.md` gives the look: the color roles, the tokens, the layout, the components and the number formats.
+- `docs/product.md` gives the behaviour of the app and its words.
+- `docs/design.md` gives the look: the colour roles, the tokens, the layout, the components and the number formats.
 - `docs/data-model.md` gives the sheet format and the score rules.
 - `docs/architecture.md` gives the technology, the layers, the project structure and the code conventions.
 
 ## The same pattern as Ghostreader
 
-The repository `matheusmartin/ghostreader` is organized in the same way: the logo, the sections and the pictures of the
+The repository `matheusmartin/ghostreader` is organised in the same way: the logo, the sections and the pictures of the
 README, `docs/development.md` for the developer detail, `docs/architecture.md` for the code, one more file in `docs/` for
 each other subject, the pictures in `docs/images/`, `scripts/build-screenshots.js`, the names of the npm scripts, the
 checks (ESLint, Prettier, the type check, the tests next to the code, `.github/workflows/ci.yml`), and the sections "Keep
@@ -28,10 +28,10 @@ change, without being asked. Before you finish, go through this table:
 | You changed | Update |
 |---|---|
 | Something that the user sees or does: a screen, a gesture, a chart, the setup | `README.md` and its pictures (below) |
-| The behavior of a screen, or a text for the user | `docs/product.md`, with the words of its list |
+| The behaviour of a screen, or a text for the user | `docs/product.md`, with the words of its list |
 | A command, a requirement, the configuration, the build or the deploy | `docs/development.md` |
 | The sheet format (tabs, columns, values), a goal or a score rule | `docs/data-model.md`; the tables and the steps in `README.md` |
-| A color, a token, a layout or a shared component | `docs/design.md`. If the code does not follow a rule of it yet, add the rule to "Open items" there |
+| A colour, a token, a layout or a shared component | `docs/design.md`. If the code does not follow a rule of it yet, add the rule to "Open items" there |
 | A file of the project structure, a layer, a package or a convention | `docs/architecture.md` |
 | The icon (`public/logo.svg`) or the logo | the icon files and the logo of `README.md`, with `npm run build:icons` |
 
@@ -46,7 +46,7 @@ It is for a person who wants to use the app, not for a developer. Keep these sec
    the title, start directly with the text: no introduction, heading, other picture or table of contents before it. Do
    not link to the deployed app or mention it in the README.
 2. **Use the app**: mostly screenshots. No tables, labels or subheadings: a short paragraph, two to four lines, then its
-   pictures in a centered `<p>`, each with `width="150"`. Put two or four pictures in a `<p>`, never more: a phone then
+   pictures in a centred `<p>`, each with `width="150"`. Put two or four pictures in a `<p>`, never more: a phone then
    shows two in a row, and a computer four. Every picture is 724 × 1324 pixels. The paragraph leads the reader from one
    part to the next. Do not describe each picture.
 3. **Set up your sheet**: what the user needs, the steps, and how to change the sheet by hand.
@@ -81,6 +81,8 @@ README does not show, and pictures that are missing.
   - The JSDoc of a boolean starts with "True if", "True while" or a similar phrase, not with "Whether".
     Example: "True if the window shows the newest bar."
   - A JSDoc can have more than one short sentence before its first blank line, as STE text does.
+- Use British spelling in the text for the user, the documentation, the comments and the names in the code. The words of
+  CSS and of the browser keep their own spelling. Example: `style={{ color: colour }}`.
 - Each exported function, class and component has a JSDoc with the types of its parameters and of its return value.
   TypeScript checks these types (`npm run typecheck`). Do not write `.ts` files.
 - `npm run check` must pass: ESLint, Prettier, the type check, the tests and the build.
@@ -103,8 +105,8 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 
 ## UI
 
-- Use Preact function components and hooks. Follow `docs/design.md`: use its color roles and its tokens (`--space-*`,
-  `--radius-*`), not fixed colors or sizes. `base.css` gives the base look of the HTML elements; a component sets
+- Use Preact function components and hooks. Follow `docs/design.md`: use its colour roles and its tokens (`--space-*`,
+  `--radius-*`), not fixed colours or sizes. `base.css` gives the base look of the HTML elements; a component sets
   the rest in its own CSS file.
 - Each icon button has a `title` (a tooltip) and an `aria-label`. Each cell, tile and chart mark that has a value has a
   `title`.

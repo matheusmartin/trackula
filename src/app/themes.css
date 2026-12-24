@@ -1,5 +1,5 @@
 /*
- * The Ember theme of the app: the Material 3 color roles and the extra colors of the app (docs/design.md).
+ * The Ember theme of the app: the Material 3 colour roles and the extra colours of the app (docs/design.md).
  *
  * - The device setting (prefers-color-scheme) selects the light or the dark theme.
  * - Neutrals: one slate blue family in both themes. Blue is opposite to orange, so the orange-red parts stand out.
@@ -40,31 +40,31 @@
   --surface-container: #eef1f4;
   --surface-container-high: #e8ebef;
   --surface-container-highest: #e2e6eb;
-  /* The light error colors of Material 3. */
+  /* The light error colours of Material 3. */
   --error: #ba1a1a;
   --on-error: #ffffff;
   --error-container: #ffdad6;
   --on-error-container: #410002;
 
   /*
-   * The colors of the app that Material Design 3 does not have.
+   * The colours of the app that Material Design 3 does not have.
    * - --cell-image, --on-cell: the deep orange gradient of a full day cell and of the score bars, and its text. The
-   *   same in both themes. --cell: the flat data color of the chart marks: lighter in the dark theme, so that it has
+   *   same in both themes. --cell: the flat data colour of the chart marks: lighter in the dark theme, so that it has
    *   3:1 on the dark cards.
-   * - --data-soft: the light tone of the data, for the second marks: the start of the color scale of the score bars
-   *   in the day strip. --data-contrast: the wine color for "less" and a bar below 0, next to the
-   *   data color.
+   * - --data-soft: the light tone of the data, for the second marks: the start of the colour scale of the score bars
+   *   in the day strip. --data-contrast: the wine colour for "less" and a bar below 0, next to the
+   *   data colour.
    * - --action-start, --action-end: a darker logo gradient for the main buttons, with --on-action text (5:1 or more).
    *   --action-image: the gradient on a square.
    * - --header-start, --header-end: the gradient of the app bar, in both themes. It starts darker than the logo
    *   gradient, so that the white title has a contrast of 4:1 or more.
-   * - --group-1 to --group-4: the colors of the groups in the score charts, in the order of the groups: 4 tones of the
+   * - --group-1 to --group-4: the colours of the groups in the score charts, in the order of the groups: 4 tones of the
    *   data orange, deep to light (scheme R05, Mono ember). After the last tone, the first comes again. The tones are
    *   one hue, so a chart with groups always has their names.
    * A gradient goes from the top-left corner to the bottom-right corner of the box. On a square, this is a CSS
    * gradient of 135deg.
    */
-  /* The data color: the deep orange of the brand gradient, with no red end. White text on it has 4.5:1 or more. */
+  /* The data colour: the deep orange of the brand gradient, with no red end. White text on it has 4.5:1 or more. */
   --cell: #bd4e0a;
   --on-cell: #ffffff;
   --cell-image: linear-gradient(135deg, #c3540a, #b5470a);
@@ -74,7 +74,7 @@
   --on-action: #ffffff;
   --header-start: #dc4a0c;
   --header-end: #be123c;
-  /* The color roles of docs/design.md. The data keeps --cell, --cell-image and --on-cell, also for the score. */
+  /* The colour roles of docs/design.md. The data keeps --cell, --cell-image and --on-cell, also for the score. */
   --data-soft: #f4b393;
   --data-contrast: #7a2439;
   --warning: #b45309;

@@ -29,7 +29,7 @@ import './Charts.css';
  * The value row and the bars of a bar chart, without labels. Bars start at 0. `max` fixes the top of the scale, for
  * example to the highest value of all bars of a zoom chart, so that the scale stays the same while it moves.
  *
- * Negative values: the 0 line goes up, and their bars go down from it, in the second color. Example: the change of a
+ * Negative values: the 0 line goes up, and their bars go down from it, in the second colour. Example: the change of a
  * weekday average. Each bar has a tooltip: its entry of `titles` and its value.
  *
  * With `onColumn`, a click on a column calls it with the index of the column. See {@link ColumnTarget}.
@@ -152,11 +152,11 @@ export function BarChart({ title, description, bars, max = null, format = defaul
 }
 
 /**
- * One part of each bar of a {@link StackedBarChart}: the `label` in the legend, its CSS `color`, and a value for each
+ * One part of each bar of a {@link StackedBarChart}: the `label` in the legend, its CSS `colour`, and a value for each
  * bar.
  * @typedef {object} StackPart
  * @property {string} label
- * @property {string} color
+ * @property {string} colour
  * @property {(number | null)[]} values
  */
 
@@ -166,7 +166,7 @@ const STACK_GAP = 1.5;
 /**
  * Bars from 0 that stack the `parts`, the first part at the bottom, with `labels` below and a legend. The sum of each
  * bar is above it. A bar with only null values has no bar and no sum. A value below 0 counts as 0. A thin gap is above
- * each part, so that parts with near colors stay apart. Each part has a tooltip with its bar, its name and its value.
+ * each part, so that parts with near colours stay apart. Each part has a tooltip with its bar, its name and its value.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.description
@@ -208,7 +208,7 @@ export function StackedBarChart({ title, description, labels, parts, format = de
           y={coordinate(bottom * PLOT_SCALE - shown)}
           width={percent(7, total)}
           height={coordinate(shown)}
-          style={{ fill: part.color }}
+          style={{ fill: part.colour }}
         >
           <title>{`${label}, ${part.label}: ${format(value)}`}</title>
         </rect>,
@@ -231,7 +231,7 @@ export function StackedBarChart({ title, description, labels, parts, format = de
 }
 
 /**
- * The legend of a chart with more than one series: a color square and the label of each of `parts`.
+ * The legend of a chart with more than one series: a colour square and the label of each of `parts`.
  * @param {object} props
  * @param {StackPart[]} props.parts
  * @returns {JSX.Element}
@@ -241,7 +241,7 @@ export function Legend({ parts }) {
     <ul class="chart-legend">
       {parts.map((part) => (
         <li key={part.label} class="chart-legend-item body-small">
-          <span class="chart-swatch" style={{ backgroundColor: part.color }} />
+          <span class="chart-swatch" style={{ backgroundColor: part.colour }} />
           {part.label}
         </li>
       ))}
@@ -435,12 +435,12 @@ function toRange(bar) {
 }
 
 /**
- * One bar in the data color from the lowest to the highest value for each of `ranges`, and the average as a dot in the
- * color of the lowest surface. A null range has no bar. The scale goes from `low` (bottom) to `high` (top). Each bar
+ * One bar in the data colour from the lowest to the highest value for each of `ranges`, and the average as a dot in the
+ * colour of the lowest surface. A null range has no bar. The scale goes from `low` (bottom) to `high` (top). Each bar
  * and dot has a tooltip: its entry of `titles` and its value. With `onColumn`, a click on a column calls it with the
  * index of the column. See {@link ColumnTarget}.
  *
- * The colors have a contrast of 3:1 or more in both themes: the bar on the card, and the dot on the bar.
+ * The colours have a contrast of 3:1 or more in both themes: the bar on the card, and the dot on the bar.
  * @param {object} props
  * @param {(ValueRange | null)[]} props.ranges
  * @param {number} props.high

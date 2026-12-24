@@ -17,7 +17,7 @@ describe('Notice', () => {
     expect(tries).toBe(1);
   });
 
-  test('a warning has the warning colors and its button', () => {
+  test('a warning has the warning colours and its button', () => {
     let shows = 0;
     const { container } = render(
       <Notice text="2 problems in the sheet." kind={NoticeKind.WARNING} action="Show" onAction={() => shows++} />,

@@ -59,7 +59,7 @@ export class FormSetup {
  * The form of one metric, on its own page: the name and the icon, the kind, the unit, the step, the group and the goal.
  * Save checks the values (see `MetricDraft.check`) and calls `onSave` with the metric. The errors show below the fields
  * after the first Save, and a text above the Save button names the fields with errors. Wide screens: the form is at
- * most `FORM_WIDTH` wide and centered.
+ * most `FORM_WIDTH` wide and centred.
  *
  * The buttons at the end: Save, Cancel, then Delete, apart from the others. Close and Cancel ask before they discard a
  * changed form. The Back button of the browser, and a move to another screen, ask too. After a save, a delete or a

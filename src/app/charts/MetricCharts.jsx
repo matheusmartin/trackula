@@ -106,7 +106,7 @@ export function MetricCharts({ metric, window, values, points, onBar = null }) {
 export function NoData({ score }) {
   return (
     <div class="metric-charts-no-data">
-      <Symbol name="show_chart" size={32} color="var(--on-surface-variant)" />
+      <Symbol name="show_chart" size={32} colour="var(--on-surface-variant)" />
       <h3 class="metric-charts-no-data-title title-medium">{score ? 'No score yet' : 'No values yet'}</h3>
       <p class="metric-charts-no-data-text body-medium">
         {score

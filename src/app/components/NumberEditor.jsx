@@ -283,7 +283,7 @@ const RULER_KEYS = new Map([
 /**
  * Ticks around the value: a long tick with a label every 10 steps, a middle tick every 5 steps. The strip moves, and
  * the needle stays in the middle. A green tick marks `start` on the nearest tick: it moves with the strip and shows
- * how far the value is from it. At the start value, the green tick does not show: under the needle, the two colors
+ * how far the value is from it. At the start value, the green tick does not show: under the needle, the two colours
  * mix.
  *
  * Dragging to the left moves the ticks to the left, so the value under the needle gets bigger. With `pageScrolls`,
@@ -459,10 +459,10 @@ function Ruler({ metric, value, start, compact, pageScrolls, autofocus, onEnd, o
 
   const valueTick = roundHalfAwayFromZero(value / step);
   const position = value / step + motion.offset;
-  const centerTick = roundHalfAwayFromZero(position);
+  const centreTick = roundHalfAwayFromZero(position);
   const startTick = start == null ? null : roundHalfAwayFromZero(start / step);
   const ticks = [];
-  for (let k = Math.max(0, centerTick - TICKS); k <= centerTick + TICKS; k++) {
+  for (let k = Math.max(0, centreTick - TICKS); k <= centreTick + TICKS; k++) {
     const left = `${k * TICK}px`;
     let kind = 'ruler-tick';
     if (k % 10 === 0) kind = 'ruler-tick ruler-tick-major';

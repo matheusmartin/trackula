@@ -26,8 +26,8 @@ describe('Charts', () => {
         description="Parts."
         labels={['A', 'B', 'C']}
         parts={[
-          { label: 'Habits', color: 'green', values: [3, null, null] },
-          { label: 'Body', color: 'blue', values: [1.5, 2, null] },
+          { label: 'Habits', colour: 'green', values: [3, null, null] },
+          { label: 'Body', colour: 'blue', values: [1.5, 2, null] },
         ]}
       />,
     );
@@ -43,7 +43,7 @@ describe('Charts', () => {
         title="Stack"
         description="Parts."
         labels={['A']}
-        parts={[{ label: 'Habits', color: 'green', values: [null] }]}
+        parts={[{ label: 'Habits', colour: 'green', values: [null] }]}
       />,
     );
     expect(screen.getByText('No values in this period.')).toBeTruthy();
@@ -185,7 +185,7 @@ describe('Charts', () => {
     expect(screen.getByText('No values in this period.')).toBeTruthy();
   });
 
-  test('a bar chart with more than 12 bars scrolls to the side, and a chart with fewer bars is centered', () => {
+  test('a bar chart with more than 12 bars scrolls to the side, and a chart with fewer bars is centred', () => {
     const many = Array.from({ length: 20 }, (_, i) => ({ label: `${i}`, value: i }));
     const { container, unmount } = render(<BarChart title="Many" description="Bars." bars={many} />);
     const scroller = /** @type {HTMLElement} */ (container.querySelector('.chart-scroller'));

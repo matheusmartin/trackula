@@ -109,7 +109,7 @@ function AppContent({ platform, navigator }) {
   function content() {
     if (!config.hasClientId || !config.hasApiKey) {
       return (
-        <div class="app-centered">
+        <div class="app-centred">
           <Notice
             text="Set GOOGLE_CLIENT_ID and GOOGLE_API_KEY in config.env. See docs/development.md."
             class="app-form-width"

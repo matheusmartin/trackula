@@ -39,7 +39,7 @@ export function monthCount(width) {
 /**
  * The Days card of the detail screen, to see and edit the days of one metric in any month. It has the same day cells
  * and inputs as the Days screen (see `useDayCells`), and each cell also shows its day number. The editor of a number
- * metric opens below the months. A legend tells the cell colors. See {@link MonthsCard}.
+ * metric opens below the months. A legend tells the cell colours. See {@link MonthsCard}.
  * @param {object} props
  * @param {Metric} props.metric
  * @param {LogTable} props.log

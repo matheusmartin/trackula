@@ -1,6 +1,6 @@
 /* NumberEditor.jsx: the value field, the ruler and the buttons. The compact editor is for the Today tiles. */
 .number-editor {
-  /* The frame of an input without the focus: a little of the app color on the outline color. */
+  /* The frame of an input without the focus: a little of the app colour on the outline colour. */
   --quiet-border: color-mix(in srgb, var(--primary) 12%, var(--outline));
   display: flex;
   flex-direction: column;
@@ -116,7 +116,7 @@
   background-color: var(--on-surface-variant);
 }
 
-/* The start value: a tick over the full height, 2 px wide as the needle, in the color of secondary text. */
+/* The start value: a tick over the full height, 2 px wide as the needle, in the colour of secondary text. */
 .ruler-start {
   position: absolute;
   inset-block: 0;

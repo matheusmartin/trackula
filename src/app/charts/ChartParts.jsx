@@ -21,7 +21,7 @@ const SCROLL_BARS = 12;
 /** The smallest width of one bar column in a chart that scrolls, in CSS pixels. */
 const COLUMN_WIDTH = 41.6;
 
-/** The largest width of one bar column, in CSS pixels. A wide card with few bars shows them centered, not stretched. */
+/** The largest width of one bar column, in CSS pixels. A wide card with few bars shows them centred, not stretched. */
 export const MAX_COLUMN_WIDTH = 56;
 
 /** The height of a bar or line chart, in CSS pixels. */
@@ -242,7 +242,7 @@ export function KeyNumbers({ items }) {
  */
 
 /**
- * One text for each column of a chart, each in the center of its column. `texts` has one entry for each column: a
+ * One text for each column of a chart, each in the centre of its column. `texts` has one entry for each column: a
  * null or empty entry shows nothing. If the widest text does not fit in a column, only each second, third or later
  * text shows, so that the texts do not overlap: counted from the last column with `fromEnd`, else from the first
  * column. A text at an edge stays inside the chart.
@@ -304,7 +304,7 @@ export function Labels({ labels, all = false }) {
 }
 
 /**
- * `children` at most `columns` × 56 px wide, centered. With more than 12 columns, also at least `columns` × 41.6 px
+ * `children` at most `columns` × 56 px wide, centred. With more than 12 columns, also at least `columns` × 41.6 px
  * wide. If that is wider than the card, the chart scrolls to the side: with a finger, a trackpad, the mouse wheel or
  * the arrow keys. It starts at the right end, with the newest bars.
  * @param {object} props

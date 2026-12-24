@@ -1,4 +1,4 @@
-/* EmptyState.jsx: centered in the page, with --space-7 above and below. */
+/* EmptyState.jsx: centred in the page, with --space-7 above and below. */
 .empty-state {
   display: flex;
   flex-direction: column;

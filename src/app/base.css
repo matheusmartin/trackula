@@ -60,7 +60,7 @@
     cursor: not-allowed;
   }
 
-  /* The state layer of a button: the text color at 10% while the mouse is on the button or it has the keyboard
+  /* The state layer of a button: the text colour at 10% while the mouse is on the button or it has the keyboard
      focus. Not while the button is pressed or disabled. */
   button::after {
     content: '';
@@ -89,7 +89,7 @@
     color: inherit;
   }
 
-  /* A value that the browser fills in has the text color of the theme, not the browser color. */
+  /* A value that the browser fills in has the text colour of the theme, not the browser colour. */
   input:is(:-webkit-autofill, :autofill) {
     -webkit-background-clip: text;
     -webkit-text-fill-color: var(--on-surface);
@@ -147,7 +147,7 @@ body {
   background-color: var(--surface);
 }
 
-/* The keyboard focus: a clear ring in the theme color. */
+/* The keyboard focus: a clear ring in the theme colour. */
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;

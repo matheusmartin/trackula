@@ -149,7 +149,7 @@
   background-color: var(--surface-container);
 }
 
-/* The colors of the cells, below the Days card of the metric detail and of the Score screen. */
+/* The colours of the cells, below the Days card of the metric detail and of the Score screen. */
 .cell-legend {
   display: flex;
   flex-wrap: wrap;

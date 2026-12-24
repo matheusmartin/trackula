@@ -1,6 +1,6 @@
 # Product
 
-This file gives the behavior of the app and its words. The owner decided the items marked **Decision**.
+This file gives the behaviour of the app and its words. The owner decided the items marked **Decision**.
 `docs/data-model.md` gives the sheet format, `docs/design.md` the look and `docs/architecture.md` the code.
 
 ## Purpose
@@ -14,7 +14,7 @@ score from 0 to 100%. All data stays in one Google Sheet that you own. You can r
 - One user: the owner of the sheet. There are no accounts, no sharing and no backend.
 - **Decision:** the phone and the desktop are equal. Each screen has a layout for a narrow window (360 px to 839 px)
   and a layout for a wide window (840 px or more). A wide layout uses the width. It is not a phone layout in the
-  center of the window, and it is not a phone layout made wider.
+  centre of the window, and it is not a phone layout made wider.
 - Each action works with touch, with a mouse and with the keyboard.
 
 ## Principles
@@ -24,9 +24,9 @@ score from 0 to 100%. All data stays in one Google Sheet that you own. You can r
    change, but only to a format that is equally easy to read and change by hand. The app accepts changes by hand.
 2. **One tap records a value.** **Decision:** a change goes to the sheet at once, on each screen. There is no Save
    button. After each write, the app shows a message with an Undo button.
-3. **One meaning for each color.** **Decision:** the Ember brand colors stay. The data has the brand color: the day
+3. **One meaning for each colour.** **Decision:** the Ember brand colours stay. The data has the brand colour: the day
    cells, the bars of the charts and the score, in the same way. A warning, an error and a selected item each get
-   their own color, the same on all screens. The current day has no special color.
+   their own colour, the same on all screens. The current day has no special colour.
 4. **The same thing looks and works the same everywhere.** A day cell, a chart card, a button and a number each have
    one component and one format.
 5. **Each screen has an address.** A reload shows the same screen. You can keep a link to a metric.
@@ -146,7 +146,7 @@ top of the Days screen.
   - Month: one column for each month, the 3 months before and this month (the last column), up to the end of the
     period. Each cell has the average score of the group in the days of that month. Example: on Nov 10, the columns
     are Aug, Sep, Oct and Nov, and Nov counts Nov 1 to Nov 10.
-  - The color of a cell shows the change from the column before: the data orange for more, wine for less, stronger
+  - The colour of a cell shows the change from the column before: the data orange for more, wine for less, stronger
     for a larger change. A cell of the first column, or without change, is grey. A column without a score of the
     group shows "–". The score of a group is the average of the points of its metrics on a day, as a percentage. A
     group without a score in these weeks or months has no row. With a group selected, or with only one group, the

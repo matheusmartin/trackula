@@ -1,5 +1,5 @@
 /* The chart cards, the key numbers and the chart kinds of the detail screens (ChartParts.jsx, Charts.jsx). The data
-   has the brand color (--cell) for a metric and for the score. */
+   has the brand colour (--cell) for a metric and for the score. */
 .chart-card {
   display: flex;
   flex-direction: column;
@@ -116,7 +116,7 @@
   line-height: 14px;
 }
 
-/* ColumnTexts: one line of texts, each in the center of its column. The texts are on top of each other in the flow:
+/* ColumnTexts: one line of texts, each in the centre of its column. The texts are on top of each other in the flow:
    ColumnTexts sets the left side of each text. */
 .column-texts {
   position: relative;
@@ -148,7 +148,7 @@
   white-space: nowrap;
 }
 
-/* The columns of a bar chart: at most 56 px each, centered. The element sets max-inline-size. */
+/* The columns of a bar chart: at most 56 px each, centred. The element sets max-inline-size. */
 .chart-columns {
   inline-size: 100%;
   margin-inline: auto;
@@ -268,7 +268,7 @@
  * contrast. The relative luminance Y of the fill is 0.2126 r + 0.7152 g + 0.0722 b of its linear sRGB channels. The
  * dark ink has the higher contrast if Y is 0.196704 or more: (Y + 0.05)² ≥ (0.012755 + 0.05) × (0.919842 + 0.05). The
  * step goes from 0 (light ink) to 1 (dark ink). The channels of the inks are linear sRGB. A browser without relative
- * colors shows the text color.
+ * colours shows the text colour.
  */
 .chart-ink {
   color: var(--on-surface);

@@ -133,9 +133,9 @@ describe('Zoom', () => {
     expect([oldest.from, oldest.atStart]).toEqual([first, true]);
   });
 
-  test('ZoomWindow endCenteredOn puts the day in the middle bar', () => {
+  test('ZoomWindow endCentredOn puts the day in the middle bar', () => {
     const w = new ZoomWindow(ZoomStep.MONTH1, first, today);
-    const c = new ZoomWindow(ZoomStep.MONTH1, first, today, w.endCenteredOn(Day.of(2026, 8, 26)));
+    const c = new ZoomWindow(ZoomStep.MONTH1, first, today, w.endCentredOn(Day.of(2026, 8, 26)));
     expect(c.starts[2]).toBe(Day.of(2026, 8, 24));
   });
 

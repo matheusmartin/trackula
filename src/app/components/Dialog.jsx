@@ -6,7 +6,7 @@ import './Dialog.css';
 
 /**
  * A Material 3 alert dialog that asks to confirm an action: a modal dialog with a `title`, a `text`, and two buttons
- * at the end. The confirm button is the last one, in the error color. Escape and a click out of the dialog call `onDismiss`.
+ * at the end. The confirm button is the last one, in the error colour. Escape and a click out of the dialog call `onDismiss`.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.text

@@ -31,7 +31,7 @@ function coordinate(value) {
 
 /**
  * A small chart of one number metric or of the score over `days`, with the first and last day below it. The chart
- * stretches to the card width, in `color`: the data color (`--cell`) by default.
+ * stretches to the card width, in `colour`: the data colour (`--cell`) by default.
  *
  * - Line (default): the Y axis goes from the lowest to the highest value, or from 0 with `fromZero`. Lines and dots
  *   keep their size.
@@ -47,7 +47,7 @@ function coordinate(value) {
  * @param {boolean} [props.showsBars] Default: false.
  * @param {boolean} [props.fromZero] Default: false.
  * @param {boolean} [props.showsValues] Default: false.
- * @param {string | null} [props.color] A CSS color. Null: the data color (`--cell`).
+ * @param {string | null} [props.colour] A CSS colour. Null: the data colour (`--cell`).
  * @returns {JSX.Element | null}
  */
 export function MiniChart({
@@ -57,7 +57,7 @@ export function MiniChart({
   showsBars = false,
   fromZero = false,
   showsValues = false,
-  color = null,
+  colour = null,
 }) {
   const dayText = useDayText();
   const points = chartPoints(days, values, { width: CHART_WIDTH, height: CHART_HEIGHT, fromZero });
@@ -82,7 +82,7 @@ export function MiniChart({
 
   // A grid: the Y axis labels on the left of the plot, and the first and last day below it.
   return (
-    <div class={classes.join(' ')} role="img" aria-label={label} style={color == null ? undefined : { color }}>
+    <div class={classes.join(' ')} role="img" aria-label={label} style={colour == null ? undefined : { color: colour }}>
       <div class={onlyBottom ? 'mini-chart-y mini-chart-y-bottom' : 'mini-chart-y'}>
         <span class="mini-chart-label">{format(high)}</span>
         {high !== low && <span class="mini-chart-label">{format(low)}</span>}

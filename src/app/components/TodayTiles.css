@@ -27,7 +27,7 @@
 }
 
 /*
- * A tile without a value: the container color with a thin outline. The outline is a shadow in the tile, so that it
+ * A tile without a value: the container colour with a thin outline. The outline is a shadow in the tile, so that it
  * does not change its size.
  */
 .tile {
@@ -41,8 +41,8 @@
   transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* A tile with a value shows its points as a day cell: the grey cell color, with the brand gradient at the opacity
-   --cell-fill (TodayTiles.jsx sets it), above the grey color and below the content. */
+/* A tile with a value shows its points as a day cell: the grey cell colour, with the brand gradient at the opacity
+   --cell-fill (TodayTiles.jsx sets it), above the grey colour and below the content. */
 .tile-value {
   isolation: isolate;
   overflow: hidden;

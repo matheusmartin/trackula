@@ -5,8 +5,8 @@ This file tells how to run, configure, check and deploy the app. For what the ap
 
 The other files:
 
-- [product.md](product.md): the behavior of the app, its screens and its words.
-- [design.md](design.md): the look: color roles, type, space, layout, components and number formats.
+- [product.md](product.md): the behaviour of the app, its screens and its words.
+- [design.md](design.md): the look: colour roles, type, space, layout, components and number formats.
 - [data-model.md](data-model.md): the sheet format, the goals and the score rules.
 - [architecture.md](architecture.md): the technology, the layers, the project structure and the code conventions.
 - [CLAUDE.md](../CLAUDE.md): the rules for a change.

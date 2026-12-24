@@ -3,8 +3,8 @@ import './AppCard.css';
 /** @import { ComponentChildren, JSX } from 'preact' */
 
 /**
- * A card: the surface-container-low color and a soft shadow. Not the
- * Material 3 card color: that is the color of an empty day cell, so empty cells do not show on it. The card has no
+ * A card: the surface-container-low colour and a soft shadow. Not the
+ * Material 3 card colour: that is the colour of an empty day cell, so empty cells do not show on it. The card has no
  * padding: its content gives the padding.
  * @param {object} props
  * @param {ComponentChildren} props.children

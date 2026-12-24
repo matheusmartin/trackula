@@ -57,15 +57,15 @@ describe('DayStrip', () => {
     expect(parseFloat(box.style.width)).toBeCloseTo((7 / 21) * 100);
   });
 
-  test('each bar of a metric has the data color, and a score strip colors its bars by their points', () => {
+  test('each bar of a metric has the data colour, and a score strip colours its bars by their points', () => {
     const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'checked'} />);
     const fills = () =>
       [...container.querySelectorAll('rect.day-strip-bar')].map((r) => /** @type {SVGRectElement} */ (r).style.fill);
-    // Sep 28 with 1 point and Oct 3 with 0 points: the same color.
+    // Sep 28 with 1 point and Oct 3 with 0 points: the same colour.
     expect(fills()).toEqual(['var(--cell)', 'var(--cell)']);
     cleanup();
     const scores = dayBars(StripKind.SCORE, new Map([[first, 40]]), new Map(), first, first);
-    const score = render(<DayStrip bars={scores} label="Score" valueText={() => ''} pointColors />);
+    const score = render(<DayStrip bars={scores} label="Score" valueText={() => ''} pointColours />);
     const fill = /** @type {SVGRectElement} */ (score.container.querySelector('rect.day-strip-bar')).style.fill;
     expect(fill).toContain('color-mix');
     expect(fill).toContain('55%');

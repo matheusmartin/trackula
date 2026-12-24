@@ -1,7 +1,7 @@
 # Architecture
 
 This file gives the technology of the app, its layers, its project structure and the conventions of the code.
-`docs/product.md` gives the behavior, `docs/design.md` the look and `docs/data-model.md` the sheet format.
+`docs/product.md` gives the behaviour, `docs/design.md` the look and `docs/data-model.md` the sheet format.
 `docs/development.md` gives the commands, the configuration and the deploy, and `CLAUDE.md` the rules for a change.
 
 ## Stack
@@ -13,7 +13,7 @@ This file gives the technology of the app, its layers, its project structure and
   so the browser gives text selection, find in page, tooltips, the keyboard and screen readers.
 - **Styles: plain CSS.** No CSS framework. `src/app/base.css` gives the base look of the HTML elements, in the cascade
   layer `base`: a rule of the app replaces a base rule without a more specific selector. It also has the
-  type classes and the progress circle. `src/app/tokens.css` has the tokens, and `src/app/themes.css` the colors of the
+  type classes and the progress circle. `src/app/tokens.css` has the tokens, and `src/app/themes.css` the colours of the
   light and the dark theme. Each component has its own CSS file next to it.
 - **Icons: Material Symbols**, in a font that the app serves itself: `src/app/symbols.woff2` (0.33 MB), outlined,
   weight 400. It has only the glyphs of the list in `design/symbols/make.py`. To add an icon, add its name to that list

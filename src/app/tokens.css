@@ -18,7 +18,7 @@
 }
 
 :root {
-  /* The color emoji fonts of the devices come before the other fonts of the device: some of them have black and white
+  /* The colour emoji fonts of the devices come before the other fonts of the device: some of them have black and white
      glyphs for emojis. */
   --font: Roboto, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', system-ui, sans-serif;
   --font-icon: 'Symbols';

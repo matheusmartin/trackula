@@ -1,5 +1,5 @@
-/* MiniChart.jsx: the Y axis labels on the left, the plot, and the first and last day below it. The chart color is
-   the text color of .mini-chart: the data color, or the color of the color prop. */
+/* MiniChart.jsx: the Y axis labels on the left, the plot, and the first and last day below it. The chart colour is
+   the text colour of .mini-chart: the data colour, or the colour of the colour prop. */
 .mini-chart {
   display: flex;
   gap: var(--space-2);

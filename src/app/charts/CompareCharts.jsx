@@ -20,28 +20,28 @@ function defaultFormat(value) {
 /** The largest width of the row labels of a {@link ChangeTable}, in CSS pixels. */
 const ROW_LABEL_WIDTH = 112;
 
-/** The lowest share of the full color in a cell of a {@link ChangeTable} with a change, so that a small change shows. */
+/** The lowest share of the full colour in a cell of a {@link ChangeTable} with a change, so that a small change shows. */
 const MIN_CHANGE_FILL = 0.2;
 
-/** The highest share of the full color in a cell of a {@link ChangeTable}, so that the number on it stays readable. */
+/** The highest share of the full colour in a cell of a {@link ChangeTable}, so that the number on it stays readable. */
 const MAX_FILL = 0.7;
 
 /**
- * The CSS color of a cell: `share` (0 to 1) of `color` on the grey of a cell without change. The colors mix in Oklab.
- * @param {string} color
+ * The CSS colour of a cell: `share` (0 to 1) of `colour` on the grey of a cell without change. The colours mix in Oklab.
+ * @param {string} colour
  * @param {number} share
  * @returns {string}
  */
-function changeFill(color, share) {
-  return `color-mix(in oklab, var(--cell-value), ${color} ${Math.round(share * 10000) / 100}%)`;
+function changeFill(colour, share) {
+  return `color-mix(in oklab, var(--cell-value), ${colour} ${Math.round(share * 10000) / 100}%)`;
 }
 
 /**
  * A table of numbers: one row for each of `rows`, one column for each of `columns`. A row is a label and one value for
- * each column. The color of a cell shows the change from the cell on its left (see `stepChanges`): the cell color for
- * more, the contrast color for less. A larger change has a stronger color, up to the largest change of the table. A
+ * each column. The colour of a cell shows the change from the cell on its left (see `stepChanges`): the cell colour for
+ * more, the contrast colour for less. A larger change has a stronger colour, up to the largest change of the table. A
  * cell without change is grey (`--cell-value`): a cell of the first column, a cell with the same value as the cell on its
- * left, and a cell with no value on it or on its left. A null value shows "–". The legend names the 2 colors `upLabel`
+ * left, and a cell with no value on it or on its left. A null value shows "–". The legend names the 2 colours `upLabel`
  * and `downLabel`. If `rows` is empty, the card says that there are no values. Each cell has a tooltip and a name for
  * screen readers with its row, its column, its value and its change.
  *
@@ -130,8 +130,8 @@ export function ChangeTable({
       </div>
       <Legend
         parts={[
-          { label: upLabel, color: up, values: [] },
-          { label: downLabel, color: down, values: [] },
+          { label: upLabel, colour: up, values: [] },
+          { label: downLabel, colour: down, values: [] },
         ]}
       />
     </ChartCard>
