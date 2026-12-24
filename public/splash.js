@@ -1,8 +1,9 @@
-// The start screen of index.html: the element `splash` shows the logo while the browser loads the app. The app removes
-// the element when its first screen shows. See src/app/main.jsx.
+// The start screen of index.html: the element `splash` shows the logo while the
+// browser loads the app. The app removes the element when its first screen
+// shows. See src/app/main.jsx.
 //
-// If the app cannot start, the start screen shows the reason and stays. Examples: a browser without JavaScript
-// modules, or no network.
+// If the app cannot start, the start screen shows the reason and stays.
+// Examples: a browser without JavaScript modules, or no network.
 (() => {
   const fail = () => {
     const splash = document.getElementById('splash');

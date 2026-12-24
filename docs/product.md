@@ -64,7 +64,7 @@ period.
 
 ## Numbers
 
-**Decision.** `docs/design.md` gives the exact formats, and `Format.js` makes them.
+**Decision.** `docs/design.md` gives the exact formats, and `format.js` makes them.
 
 - A value uses the decimals of the step of its metric. Example: step 0.1 gives `82.6`, step 1 gives `8`.
 - A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`.

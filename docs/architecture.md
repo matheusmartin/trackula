@@ -51,25 +51,25 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 
 ## Project structure
 
-- `src/model/`. Examples: `Metric.js` (the metric kinds and goals), `Parse.js` (the tabs), `LogEntry.js` and
-  `MetricsWrite.js` (the write plans), `CountQueue.js` (the count taps that wait for a write), `Score.js` and
-  `ScoreStats.js` (the day score and its statistics), `Stats.js` (the numbers of a metric), `Zoom.js` (the periods and
-  the bars over time), `DayBars.js` (the bars of the day strip), `CellFill.js` (the fill of a day cell), `Format.js`
-  (the text of the numbers and the dates), `Route.js` (the screens and their addresses), `MainView.js` (the views of
-  the navigation and the layouts of the Days view), `Emoji.js` (the list of the emoji picker).
-- `src/data/`: `Store.js`, `SheetsStore.js`, `SheetsClient.js`. `testing/FakeSheets.js`: an in-memory sheet for the
-  tests of `SheetsStore`. `testing/SampleStore.js`: a store with sample metrics and 120 days of sample values in
+- `src/model/`. Examples: `metric.js` (the metric kinds and goals), `parse.js` (the tabs), `log_entry.js` and
+  `metrics_write.js` (the write plans), `count_queue.js` (the count taps that wait for a write), `score.js` and
+  `score_stats.js` (the day score and its statistics), `stats.js` (the numbers of a metric), `zoom.js` (the periods and
+  the bars over time), `day_bars.js` (the bars of the day strip), `cell_fill.js` (the fill of a day cell), `format.js`
+  (the text of the numbers and the dates), `route.js` (the screens and their addresses), `main_view.js` (the views of
+  the navigation and the layouts of the Days view), `emoji.js` (the list of the emoji picker).
+- `src/data/`: `store.js`, `sheets_store.js`, `sheets_client.js`. `testing/fake_sheets.js`: an in-memory sheet for the
+  tests of `SheetsStore`. `testing/sample_store.js`: a store with sample metrics and 120 days of sample values in
   memory, for the UI tests.
 - `src/services/`: one file for each service.
-- `src/app/`: `main.jsx` starts the app. `App.jsx` shows the sign-in page, then the setup page, then the main page.
-  `Navigation.js` keeps the screen and the address of the browser tab the same. `Platform.js` describes the browser
-  parts, `BrowserPlatform.js` is the browser version and `testing/FakePlatform.js` the fake.
-  - `pages/`: `MainPage.jsx` shows the screen of the address: the views of the navigation, `MetricDetail.jsx`,
-    `ScorePage.jsx` and `MetricsPage.jsx` with `MetricList.jsx` and `MetricForm.jsx`. `SheetData.js` (`useSheetData`)
-    loads the sheet and does the writes for it. `SignInPage.jsx` and `SetupPage.jsx`.
+- `src/app/`: `main.jsx` starts the app. `app.jsx` shows the sign-in page, then the setup page, then the main page.
+  `navigation.js` keeps the screen and the address of the browser tab the same. `platform.js` describes the browser
+  parts, `browser_platform.js` is the browser version and `testing/fake_platform.js` the fake.
+  - `pages/`: `main_page.jsx` shows the screen of the address: the views of the navigation, `metric_detail.jsx`,
+    `score_page.jsx` and `metrics_page.jsx` with `metric_list.jsx` and `metric_form.jsx`. `sheet_data.js` (`useSheetData`)
+    loads the sheet and does the writes for it. `sign_in_page.jsx` and `setup_page.jsx`.
   - `components/`: the shared components (see "Components" in `docs/design.md`).
-  - `charts/`: the charts and their cards. `ChartParts.jsx` has the parts that they share, `Charts.jsx` the bar and line
-    charts, and `MetricCharts.jsx` and `ScoreCharts.jsx` the charts of a screen.
+  - `charts/`: the charts and their cards. `chart_parts.jsx` has the parts that they share, `charts.jsx` the bar and line
+    charts, and `metric_charts.jsx` and `score_charts.jsx` the charts of a screen.
   - `tokens.css`, `themes.css`, `base.css`, `roboto.css`, `symbols.woff2`.
 - `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, and the script that
   the page loads as it is (`splash.js`), the manifest, and `sw.js` (see [No offline support](#no-offline-support)).
@@ -87,7 +87,7 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - A load reads the two tabs (`Store.load`) and parses them (`parseMetrics`, `parseLog`). The result is a `Snapshot`:
   the metrics, the log and the warnings.
 - The screens calculate the scores from the snapshot and the count taps that wait for a write (`pointsByMetric` and
-  `dayScores` in `Score.js`). The sheet does not keep them.
+  `dayScores` in `score.js`). The sheet does not keep them.
 - A write starts as a plan of the model, for example `planValue` or `planSaveMetric`. The store reads the data again,
   makes the write from the plan and the latest rows, sends it, then loads again (`Store.change`,
   `Store.changeMetrics`). So manual edits in the sheet do not break a write.
@@ -105,10 +105,9 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 
 ## Code conventions
 
-- The names of the files in `src/` are in PascalCase, as in `CellFill.js`. The CSS files that have no component
-  (`tokens.css`, `themes.css`, `base.css`, `roboto.css`) are in lowercase, and `main.jsx` too.
+- The names of the files in `src/` are in `snake_case`, as in `cell_fill.js`.
 - Use `null` for "no value", not `undefined`.
-- `Day` (`src/model/Day.js`): there is one object for each date, from `Day.of`, `Day.tryParse` or the other static
+- `Day` (`src/model/day.js`): there is one object for each date, from `Day.of`, `Day.tryParse` or the other static
   functions, never from `new`. So `===` compares days, and a day can be a `Map` key. Compare with `isBefore` and
   `isAfter`, not with `<`.
 - A class with methods, getters or default values is frozen (`Object.freeze`). Other records are a JSDoc `@typedef` of
@@ -118,12 +117,12 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - A union of classes is a `@typedef`. Example: `Metric` is `CheckMetric | NumberMetric`. The code checks the type with
   `instanceof`, and TypeScript then knows the class.
 - An enumeration is a class with one static instance for each value and `entries`, as `MainView`, or a frozen object
-  of texts, as `Screen` in `Route.js`.
+  of texts, as `Screen` in `route.js`.
 - A `Map` key of two values is a text. Example: `metricDayKey(metricId, day)`, and `parseMetricDay(key)` gives the two
   values back.
 - An error that code catches by its type is a subclass of `Error`. Example: `InvalidMetricException`.
-- Text for the user comes from `Format.js`, never from `toString()` of a number. A day alone uses `dayText(day,
-  today)`, or `useDayText()` of `DayText.js` in a component without `today`: the App gives today in `TodayContext`.
+- Text for the user comes from `format.js`, never from `toString()` of a number. A day alone uses `dayText(day,
+  today)`, or `useDayText()` of `day_text.js` in a component without `today`: the App gives today in `TodayContext`.
 
 ## History
 

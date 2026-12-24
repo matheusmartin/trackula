@@ -1,0 +1,103 @@
+/*
+ * sign_in_page.jsx: the logo part and the button part. Wide screens: one group
+ * in the middle. Phones: the logo part in the middle of the space above the
+ * button part, and the button part at the bottom. Sizes use the smaller of the
+ * width and the height of the window (dvmin).
+ */
+.sign-in-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-block-size: 100dvh;
+  padding: var(--space-6) var(--space-5);
+  /* A warm light behind the logo: the start colour of the logo gradient, mixed
+     with the surface. */
+  background: radial-gradient(
+    circle farthest-corner at 50% 38%,
+    color-mix(
+        in oklab,
+        var(--action-start) var(--sign-in-light),
+        var(--surface)
+      )
+      0%,
+    var(--surface) 65%
+  );
+  --sign-in-light: 12%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sign-in-page {
+    --sign-in-light: 22%;
+  }
+}
+
+@media (max-width: 599px) {
+  .sign-in-logo {
+    margin-block: auto;
+  }
+}
+
+.sign-in-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.sign-in-logo img {
+  inline-size: min(40dvmin, 240px);
+  block-size: min(40dvmin, 240px);
+}
+
+.sign-in-title {
+  margin: 0;
+  color: var(--primary);
+  font-size: clamp(36px, 12dvmin, 96px);
+  line-height: normal;
+  font-weight: 500;
+  letter-spacing: -0.02px;
+}
+
+/* Balanced lines: no short last line. */
+.sign-in-tagline {
+  max-inline-size: 320px;
+  margin: 0;
+  color: var(--on-surface-variant);
+  text-wrap: balance;
+}
+
+.sign-in-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: 384px;
+}
+
+.sign-in-note {
+  margin: 0;
+  color: var(--on-surface-variant);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Progress in sign_in_page.jsx: a progress circle of 20 px and a text, in the
+   middle. */
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--on-surface-variant);
+}
+
+.progress-row progress.circle {
+  --_stroke: 2px;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  color: var(--primary);
+}

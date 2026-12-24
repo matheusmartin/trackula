@@ -1,9 +1,12 @@
 /*
- * The base styles of the HTML elements, in the cascade layer `base`. The rules of the app are not in a layer, so they
- * replace a base rule without a more specific selector. Each component sets the rest of its look in its own CSS file.
+ * The base styles of the HTML elements, in the cascade layer `base`. The rules
+ * of the app are not in a layer, so they replace a base rule without a more
+ * specific selector. Each component sets the rest of its look in its own CSS
+ * file.
  */
 @layer base {
-  /* No browser margins and paddings. A width or a height includes the padding and the border. */
+  /* No browser margins and paddings. A width or a height includes the padding
+     and the border. */
   * {
     -webkit-tap-highlight-color: transparent;
     margin: 0;
@@ -15,7 +18,8 @@
     overflow-x: hidden;
   }
 
-  /* A heading has the look of the text around it: a type class (below) gives its size. */
+  /* A heading has the look of the text around it: a type class (below) gives
+     its size. */
   h1,
   h2,
   h3,
@@ -35,8 +39,8 @@
     cursor: pointer;
   }
 
-  /* A button without a look: each button of the app sets its own. The children do not get the clicks, so the target
-     of a click is always the button. */
+  /* A button without a look: each button of the app sets its own. The children
+     do not get the clicks, so the target of a click is always the button. */
   button {
     position: relative;
     display: inline-flex;
@@ -60,8 +64,9 @@
     cursor: not-allowed;
   }
 
-  /* The state layer of a button: the text colour at 10% while the mouse is on the button or it has the keyboard
-     focus. Not while the button is pressed or disabled. */
+  /* The state layer of a button: the text colour at 10% while the mouse is on
+     the button or it has the keyboard focus. Not while the button is pressed or
+     disabled. */
   button::after {
     content: '';
     position: absolute;
@@ -89,7 +94,8 @@
     color: inherit;
   }
 
-  /* A value that the browser fills in has the text colour of the theme, not the browser colour. */
+  /* A value that the browser fills in has the text colour of the theme, not the
+     browser colour. */
   input:is(:-webkit-autofill, :autofill) {
     -webkit-background-clip: text;
     -webkit-text-fill-color: var(--on-surface);
@@ -116,7 +122,8 @@
     }
   }
 
-  /* With a mouse: thin scroll bars. The thumb shows while the mouse is on the box or the box has the focus. */
+  /* With a mouse: thin scroll bars. The thumb shows while the mouse is on the
+     box or the box has the focus. */
   @media (pointer: fine) {
     body ::-webkit-scrollbar,
     body ::-webkit-scrollbar-thumb,
@@ -134,7 +141,8 @@
   }
 }
 
-/* The rules below are not in a layer: the text of the page, the keyboard focus, and the classes of the app. */
+/* The rules below are not in a layer: the text of the page, the keyboard focus,
+   and the classes of the app. */
 
 /* The text without a style: bodyLarge. */
 body {
@@ -153,7 +161,8 @@ body {
   outline-offset: 2px;
 }
 
-/* The type scale of Material 3: font size, line height, letter spacing and weight. */
+/* The type scale of Material 3: font size, line height, letter spacing and
+   weight. */
 .headline-small {
   font-size: 24px;
   line-height: 32px;
@@ -231,8 +240,9 @@ body {
 }
 
 /*
- * The progress circle of Material 3: an arc that turns and changes its length, without a track. 40 px with a line of
- * 4 px. A component can set other values: --_stroke is the width of the line.
+ * The progress circle of Material 3: an arc that turns and changes its length,
+ * without a track. 40 px with a line of 4 px. A component can set other values:
+ * --_stroke is the width of the line.
  */
 @property --progress-arc {
   syntax: '<percentage>';
@@ -259,7 +269,10 @@ body {
   inline-size: 40px;
   block-size: 40px;
   color: var(--primary);
-  background: conic-gradient(currentColor 0 var(--progress-arc), transparent var(--progress-arc));
+  background: conic-gradient(
+    currentColor 0 var(--progress-arc),
+    transparent var(--progress-arc)
+  );
   mask-image: radial-gradient(
     closest-side,
     transparent calc(100% - var(--_stroke) - 0.5px),

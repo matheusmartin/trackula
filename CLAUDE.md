@@ -86,23 +86,45 @@ README does not show, and pictures that are missing.
 
 ## Standards
 
+These rules apply to every file of the repository, old and new. No tool checks all of them. Before you finish, read your
+diff against "Standards", "Accessibility and speed" and "Commits", and correct what does not agree. In your last message,
+name each rule that you could not follow.
+
 - Follow *Clean Code* by Robert C. Martin.
-- Prettier gives the format: the maximum line length is 120, with single quotes. See `.prettierrc.json`. Run
-  `npm run format`; do not format by hand.
+- Follow the style guides of Google: the
+  [TypeScript guide](https://github.com/google/styleguide/blob/gh-pages/tsguide.md), then the
+  [JavaScript guide](https://github.com/google/styleguide/blob/gh-pages/jsguide.md) where the first has no rule. Where
+  this file says something different, this file wins. Example: Google recommends `.ts` files, but these apps have none.
+- Prettier gives the format: the maximum line length is 80, with single quotes. See `.prettierrc.json`. Run
+  `npm run format`; do not format by hand. Prettier does not wrap comments and text strings: keep a comment in 80
+  characters. Markdown files are not code, and can have 120.
 - Write all JSDoc, comments and commit messages in ASD-STE100 Simplified Technical English, as in `README.md`.
   - The JSDoc of a boolean starts with "True if", "True while" or a similar phrase, not with "Whether".
     Example: "True if the window shows the newest bar."
   - A JSDoc can have more than one short sentence before its first blank line, as STE text does.
 - Use British spelling in the text for the user, the documentation, the comments and the names in the code. The words of
-  CSS and of the browser keep their own spelling. Example: `style={{ color: colour }}`.
-- The names of the files in `src/` are in PascalCase. Example: `CellFill.js`.
+  CSS, HTML and the browser keep their own spelling. Examples: `style={{ color: colour }}`, `align="center"`.
+- The names of the files in `src/` are in `snake_case`, as Google asks. Example: `cell_fill.js`.
+- Do not use default exports in `src/`.
 - Each exported function, class and component has a JSDoc with the types of its parameters and of its return value. A
   private function has the types that TypeScript cannot find itself. TypeScript checks them (`npm run typecheck`). Do
   not write `.ts` files.
 - `npm run check` must pass: ESLint, Prettier, the type check, the tests and the build.
-- Text for the user never uses `toString()` of a number when the format matters. Use the functions in `Format.js`.
+- Text for the user never uses `toString()` of a number when the format matters. Use the functions in `format.js`.
   Example: `formatNumber(3)` gives "3".
 - Use `null` for "no value", not `undefined`. Only an optional field, prop or parameter that is missing is `undefined`.
+
+## Accessibility and speed
+
+- Each screen follows WCAG 2.2, level AA:
+  - The accessible name of a control contains its visible text. Example: a button that shows "1W" cannot have only the
+    name "1 week", because a person who uses voice control says what they see.
+  - Text has a contrast of 4.5:1 or more, and large text, the border of a control and a chart mark 3:1 or more.
+  - A touch target is 24 × 24 CSS pixels or more, or has that much space around it.
+  - Each action works with the keyboard, and nothing hides the element that has the focus.
+- Keep the limits of the Core Web Vitals: the main content shows in 2.5 s or less, the app reacts in 200 ms or less, and
+  the layout shift is 0.1 or less. Give each image a size, load large data only when a screen needs it, and compare the
+  sizes that `npm run build` prints before you add a package.
 
 ## Dependencies between layers
 
@@ -128,11 +150,11 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 
 ## Tests
 
-- The tests of `<Name>.js` are in `<Name>.test.js` in the same folder. Example: `src/model/Zoom.test.js` tests
-  `src/model/Zoom.js`. A UI test is in `src/app/` and ends with `.test.jsx`.
+- The tests of `<name>.js` are in `<name>.test.js` in the same folder. Example: `src/model/zoom.test.js` tests
+  `src/model/zoom.js`. A UI test is in `src/app/` and ends with `.test.jsx`.
 - The UI tests use Testing Library (`@testing-library/preact`) and `FakePlatform`. Find elements by their role and their
   name.
-- A new service and a new component have tests.
+- Each service and each component has tests.
 - When you change code that has tests, change or add tests in the same commit.
 
 ## Commits
@@ -140,3 +162,5 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 - Use Conventional Commits: `type(scope): summary`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`.
   Scopes: `ui`, `data`. Example: `feat(data): require a metric icon and show it in the detail title`.
 - Write the summary in lowercase, in the imperative.
+- This applies to each commit and to the title of a pull request. Before you push, read the titles with
+  `git log --oneline origin/main..` and correct the ones that you have not pushed.
