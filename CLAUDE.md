@@ -14,10 +14,11 @@ The repository `matheusmartin/ghostreader` is organized in the same way: the log
 README, `docs/development.md` for the developer detail, `docs/architecture.md` for the code, one more file in `docs/` for
 each other subject, the pictures in `docs/images/`, `scripts/build-screenshots.js`, the names of the npm scripts, the
 checks (ESLint, Prettier, the type check, the tests next to the code, `.github/workflows/ci.yml`), and the sections "Keep
-the documentation true", "README.md", "Pictures", "Standards", "Tests" and "Commits" of this file. Keep it so. Two
-differences: the README of Trackula has no section "How it does it", and Ghostreader has no Preact and has other layers.
-If you change this pattern here, make the same change in Ghostreader if the session has that repository. If not, say in
-your last message that Ghostreader needs it.
+the documentation true", "README.md", "Pictures", "Standards", "Tests" and "Commits" of this file. The code has the
+same pattern too: Preact, one CSS file for each component, a `Platform` with a fake for the UI tests, a strict type
+check, and four layers. Keep it so. Two differences: the README of Trackula has no section "How it does it", and
+Ghostreader calls its second layer `data`, not `sheets`. If you change this pattern here, make the same change in
+Ghostreader if the session has that repository. If not, say in your last message that Ghostreader needs it.
 
 ## Keep the documentation true
 
