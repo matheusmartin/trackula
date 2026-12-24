@@ -11,11 +11,13 @@ Trackula is a web app that tracks daily habits and body measurements. `README.md
 ## The same pattern as Ghostreader
 
 The repository `matheusmartin/ghostreader` is organized in the same way: the logo, the sections and the pictures of the
-README, `docs/development.md` for the developer detail, one more file in `docs/` for each other subject, the pictures in
-`docs/images/`, `scripts/build-screenshots.js`, and the sections "Keep the documentation true", "README.md" and
-"Pictures" of this file. Keep it so. One difference: the README of Trackula has no section "How it does it". If you
-change this pattern here, make the same change in Ghostreader if the session has that repository. If not, say in your
-last message that Ghostreader needs it.
+README, `docs/development.md` for the developer detail, `docs/architecture.md` for the code, one more file in `docs/` for
+each other subject, the pictures in `docs/images/`, `scripts/build-screenshots.js`, the names of the npm scripts, the
+checks (ESLint, Prettier, the type check, the tests next to the code, `.github/workflows/ci.yml`), and the sections "Keep
+the documentation true", "README.md", "Pictures", "Standards", "Tests" and "Commits" of this file. Keep it so. Two
+differences: the README of Trackula has no section "How it does it", and Ghostreader has no Preact and has other layers.
+If you change this pattern here, make the same change in Ghostreader if the session has that repository. If not, say in
+your last message that Ghostreader needs it.
 
 ## Keep the documentation true
 
