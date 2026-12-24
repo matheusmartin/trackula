@@ -10,15 +10,26 @@ Trackula is a web app that tracks daily habits and body measurements. `README.md
 
 ## The same pattern as Ghostreader
 
-The repository `matheusmartin/ghostreader` is organised in the same way: the logo, the sections and the pictures of the
-README, `docs/development.md` for the developer detail, `docs/architecture.md` for the code, one more file in `docs/` for
-each other subject, the pictures in `docs/images/`, `scripts/build-screenshots.js`, the names of the npm scripts, the
-checks (ESLint, Prettier, the type check, the tests next to the code, `.github/workflows/ci.yml`), and the sections "Keep
-the documentation true", "README.md", "Pictures", "Standards", "Tests" and "Commits" of this file. The code has the
-same pattern too: Preact, one CSS file for each component, a `Platform` with a fake for the UI tests, a strict type
-check, and four layers, `model`, `data`, `services` and `app`. Keep it so. One difference is on purpose: the README of
-Trackula has no section "How it does it". If you change this pattern here, make the same change in Ghostreader if the
-session has that repository. If not, say in your last message that Ghostreader needs it.
+The repository `matheusmartin/ghostreader` is organised in the same way. Keep it so:
+
+- **The documentation:** the logo, the sections and the pictures of the README, `docs/development.md` for the developer
+  detail, `docs/architecture.md` for the code, one more file in `docs/` for each other subject, and the pictures in
+  `docs/images/`. This file has the same sections in both.
+- **The code:** Preact, a strict type check, a `Platform` with a fake for the UI tests, and four layers: `model`,
+  `data`, `services` and `app`. `src/app/` has `pages/`, `components/` and `charts/`, one CSS file for each component,
+  and `tokens.css`, `themes.css` and `base.css`.
+- **The tools:** the names of the npm scripts, the versions of the packages, the rules of ESLint and Prettier, the tests
+  next to the code, `ci.yml`, and `deploy.yml` with the Content Security Policy.
+- **The text:** British spelling and Simplified Technical English.
+
+These differences are on purpose:
+
+- Only the README of Ghostreader has a section "How it does it".
+- Ghostreader has `src/app/screens/`, one component for each type of screen in a book.
+- Each app has its own files in `docs/` for its subjects, and its own scripts for its content.
+
+If you change this pattern here, make the same change in Ghostreader if the session has that repository. If not, say in your
+last message that Ghostreader needs it.
 
 ## Keep the documentation true
 
@@ -76,19 +87,22 @@ README does not show, and pictures that are missing.
 ## Standards
 
 - Follow *Clean Code* by Robert C. Martin.
-- Prettier gives the format: the maximum line length is 120, with single quotes. See `.prettierrc.json`.
+- Prettier gives the format: the maximum line length is 120, with single quotes. See `.prettierrc.json`. Run
+  `npm run format`; do not format by hand.
 - Write all JSDoc, comments and commit messages in ASD-STE100 Simplified Technical English, as in `README.md`.
   - The JSDoc of a boolean starts with "True if", "True while" or a similar phrase, not with "Whether".
     Example: "True if the window shows the newest bar."
   - A JSDoc can have more than one short sentence before its first blank line, as STE text does.
 - Use British spelling in the text for the user, the documentation, the comments and the names in the code. The words of
   CSS and of the browser keep their own spelling. Example: `style={{ color: colour }}`.
-- Each exported function, class and component has a JSDoc with the types of its parameters and of its return value.
-  TypeScript checks these types (`npm run typecheck`). Do not write `.ts` files.
+- The names of the files in `src/` are in PascalCase. Example: `CellFill.js`.
+- Each exported function, class and component has a JSDoc with the types of its parameters and of its return value. A
+  private function has the types that TypeScript cannot find itself. TypeScript checks them (`npm run typecheck`). Do
+  not write `.ts` files.
 - `npm run check` must pass: ESLint, Prettier, the type check, the tests and the build.
 - Text for the user never uses `toString()` of a number when the format matters. Use the functions in `Format.js`.
   Example: `formatNumber(3)` gives "3".
-- Use `null` for "no value", not `undefined`.
+- Use `null` for "no value", not `undefined`. Only an optional field, prop or parameter that is missing is `undefined`.
 
 ## Dependencies between layers
 
@@ -115,12 +129,14 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 ## Tests
 
 - The tests of `<Name>.js` are in `<Name>.test.js` in the same folder. Example: `src/model/Zoom.test.js` tests
-  `src/model/Zoom.js`. A UI test ends with `.test.jsx`.
-- The UI tests use Testing Library (`@testing-library/preact`). Find elements by their role and their name.
+  `src/model/Zoom.js`. A UI test is in `src/app/` and ends with `.test.jsx`.
+- The UI tests use Testing Library (`@testing-library/preact`) and `FakePlatform`. Find elements by their role and their
+  name.
+- A new service and a new component have tests.
 - When you change code that has tests, change or add tests in the same commit.
 
 ## Commits
 
-- Use Conventional Commits: `type(scope): summary`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
+- Use Conventional Commits: `type(scope): summary`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`.
   Scopes: `ui`, `data`. Example: `feat(data): require a metric icon and show it in the detail title`.
 - Write the summary in lowercase, in the imperative.
