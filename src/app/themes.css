@@ -1,0 +1,142 @@
+/*
+ * The Ember theme of the app: the Material 3 color roles and the extra colors of the app (docs/design.md).
+ *
+ * - The device setting (prefers-color-scheme) selects the light or the dark theme.
+ * - Neutrals: one slate blue family in both themes. Blue is opposite to orange, so the orange-red parts stand out.
+ * - Accents: light uses dark tones and dark uses light tones of the same hues, as in Material Design 3.
+ */
+
+:root {
+  /* Scroll bars, form fields and other browser parts follow the theme too. */
+  color-scheme: light dark;
+
+  --primary: #b8321a;
+  --on-primary: #ffffff;
+  --primary-container: #ffdfd4;
+  --on-primary-container: #4a1300;
+  --secondary: #87412f;
+  --on-secondary: #ffffff;
+  --secondary-container: #f7ddd2;
+  --on-secondary-container: #3f150a;
+  --tertiary: #b45309;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #fde7cf;
+  --on-tertiary-container: #3d1d00;
+  --background: #f8f9fb;
+  --on-background: #1a1e24;
+  --surface: #f8f9fb;
+  --on-surface: #1a1e24;
+  --surface-variant: #e4e8ed;
+  --on-surface-variant: #4d5562;
+  --outline: #7a8390;
+  --outline-variant: #d0d6de;
+  --inverse-surface: #2c323b;
+  --inverse-on-surface: #eef1f5;
+  --inverse-primary: #ff8c66;
+  --surface-dim: #d9dee4;
+  --surface-bright: #f8f9fb;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f5f7;
+  --surface-container: #eef1f4;
+  --surface-container-high: #e8ebef;
+  --surface-container-highest: #e2e6eb;
+  /* The light error colors of Material 3. */
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
+
+  /*
+   * The colors of the app that Material Design 3 does not have.
+   * - --cell-image, --on-cell: the deep orange gradient of a full day cell and of the score bars, and its text. The
+   *   same in both themes. --cell: the flat data color of the chart marks: lighter in the dark theme, so that it has
+   *   3:1 on the dark cards.
+   * - --data-soft: the light tone of the data, for the second marks: the start of the color scale of the score bars
+   *   in the day strip. --data-contrast: the wine color for "less" and a bar below 0, next to the
+   *   data color.
+   * - --action-start, --action-end: a darker logo gradient for the main buttons, with --on-action text (5:1 or more).
+   *   --action-image: the gradient on a square.
+   * - --header-start, --header-end: the gradient of the app bar, in both themes. It starts darker than the logo
+   *   gradient, so that the white title has a contrast of 4:1 or more.
+   * - --group-1 to --group-4: the colors of the groups in the score charts, in the order of the groups: 4 tones of the
+   *   data orange, deep to light (scheme R05, Mono ember). After the last tone, the first comes again. The tones are
+   *   one hue, so a chart with groups always has their names.
+   * A gradient goes from the top-left corner to the bottom-right corner of the box. On a square, this is a CSS
+   * gradient of 135deg.
+   */
+  /* The data color: the deep orange of the brand gradient, with no red end. White text on it has 4.5:1 or more. */
+  --cell: #bd4e0a;
+  --on-cell: #ffffff;
+  --cell-image: linear-gradient(135deg, #c3540a, #b5470a);
+  --action-start: #c2410c;
+  --action-end: #9f1239;
+  --action-image: linear-gradient(135deg, var(--action-start), var(--action-end));
+  --on-action: #ffffff;
+  --header-start: #dc4a0c;
+  --header-end: #be123c;
+  /* The color roles of docs/design.md. The data keeps --cell, --cell-image and --on-cell, also for the score. */
+  --data-soft: #f4b393;
+  --data-contrast: #7a2439;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+  --warning-container: #fde7cf;
+  --on-warning-container: #3d1d00;
+  /* A score cell of 0%. A higher score puts --cell-image on it, at a higher opacity. */
+  --cell-value: #e2e6eb;
+  --group-1: #732500;
+  --group-2: #b14c00;
+  --group-3: #e97e2b;
+  --group-4: #ffc394;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #ff8c66;
+    --on-primary: #4a1300;
+    --primary-container: #7a2a14;
+    --on-primary-container: #ffdbcf;
+    --secondary: #f0b8a4;
+    --on-secondary: #4a2214;
+    --secondary-container: #5e2e22;
+    --on-secondary-container: #ffdbcf;
+    --tertiary: #ffb067;
+    --on-tertiary: #4a2500;
+    --tertiary-container: #7a3d0b;
+    --on-tertiary-container: #ffdcc0;
+    --background: #141a22;
+    --on-background: #e8ecf2;
+    --surface: #141a22;
+    --on-surface: #e8ecf2;
+    --surface-variant: #27303c;
+    --on-surface-variant: #b7c0cc;
+    --outline: #8590a0;
+    --outline-variant: #36404c;
+    --inverse-surface: #e8ecf2;
+    --inverse-on-surface: #141a22;
+    --inverse-primary: #b8321a;
+    --surface-dim: #141a22;
+    --surface-bright: #323c49;
+    --surface-container-lowest: #141a22;
+    --surface-container-low: #1a212b;
+    --surface-container: #1f2732;
+    --surface-container-high: #27303c;
+    --surface-container-highest: #323c49;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffb4ab;
+
+    --cell: #ec7a3b;
+    --data-soft: #834a2d;
+    --data-contrast: #b5596a;
+    --warning: #f0a35a;
+    --on-warning: #2e1500;
+    --warning-container: #4d2c0a;
+    --on-warning-container: #ffdcc0;
+    --cell-value: #323c49;
+    --group-1: #842c00;
+    --group-2: #c35401;
+    --group-3: #f78a3b;
+    --group-4: #ffd5b4;
+  }
+}

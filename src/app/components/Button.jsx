@@ -40,7 +40,7 @@ import './Button.css';
  * @param {string | null} [props.tooltip] The text that shows when the mouse is on the button. Null: no tooltip.
  * @param {string | null} [props.describedBy] The id of an element that tells more about the action, for screen
  *   readers (`aria-describedby`). Null: none.
- * @param {string} [props.class] More CSS classes, for example `fill-width` (see theme.css) or a class for the place of
+ * @param {string} [props.class] More CSS classes, for example `fill-width` (see base.css) or a class for the place of
  *   the button on its screen.
  * @returns {JSX.Element}
  */

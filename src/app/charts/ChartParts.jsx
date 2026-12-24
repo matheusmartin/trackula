@@ -2,9 +2,9 @@
 // the sizes and helpers of the charts.
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { formatNumber } from '../../model/Format.js';
-import { useElementWidth } from './ElementWidth.js';
-import { tileRows } from './TileRows.js';
-import { SMALL_TEXT, WIDE_CONTENT } from './Sizes.js';
+import { useElementWidth } from '../components/ElementWidth.js';
+import { tileRows } from '../components/TileRows.js';
+import { SMALL_TEXT, WIDE_CONTENT } from '../components/Sizes.js';
 import './Charts.css';
 
 /** @import { ComponentChildren, JSX } from 'preact' */

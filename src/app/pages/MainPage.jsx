@@ -17,7 +17,7 @@ import { Button } from '../components/Button.jsx';
 import { SegmentedButtons } from '../components/SegmentedButtons.jsx';
 import { Snackbar } from '../components/Snackbar.jsx';
 import { TodayTiles } from '../components/TodayTiles.jsx';
-import { MiniChart } from '../components/MiniChart.jsx';
+import { MiniChart } from '../charts/MiniChart.jsx';
 import { MetricDetail } from './MetricDetail.jsx';
 import { MetricsPage } from './MetricsPage.jsx';
 import { ScorePage } from './ScorePage.jsx';

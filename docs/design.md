@@ -4,8 +4,8 @@ This file gives the look of the app: colors, type, space, layout, components, nu
 `docs/product.md` gives the behavior and the words. "Open items" at the end lists the rules that the code does not
 follow yet.
 
-The tokens are CSS variables in `src/app/theme.css`. A rule of the app uses a token, not a fixed value. Example:
-`gap: var(--space-3)`, not `gap: 12px`.
+The tokens are CSS variables: the colors in `src/app/themes.css`, the others in `src/app/tokens.css`. A rule of the app
+uses a token, not a fixed value. Example: `gap: var(--space-3)`, not `gap: 12px`.
 
 ## Color roles
 
@@ -174,7 +174,7 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
 
 ## Components
 
-The shared components, in `src/app/components/`. A screen uses them, and does not make its own version.
+The shared components, in `src/app/components/`, and the charts, in `src/app/charts/`. A screen uses them, and does not make its own version.
 
 | Component | File | Variants and use |
 |---|---|---|
@@ -259,8 +259,8 @@ The app has no CSS framework. `src/app/base.css` gives the base look of the HTML
   keyboard focus.
 - Thin scroll bars with a mouse.
 
-Each component sets the rest of its look in its own CSS file. `theme.css` keeps the tokens, the type classes and the
-progress circle.
+`base.css` also has the type classes and the progress circle, not in a layer. Each component sets the rest of its look
+in its own CSS file.
 
 ## Open items
 

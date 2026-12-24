@@ -12,8 +12,9 @@ This file gives the technology of the app, its layers, its project structure and
 - **UI: Preact 10** with JSX and hooks: function components. No other UI library. The app uses normal HTML elements,
   so the browser gives text selection, find in page, tooltips, the keyboard and screen readers.
 - **Styles: plain CSS.** No CSS framework. `src/app/base.css` gives the base look of the HTML elements, in the cascade
-  layer `base`: a rule of the app replaces a base rule without a more specific selector. `src/app/theme.css` has the
-  tokens, the type classes and the progress circle. Each component has its own CSS file next to it.
+  layer `base`: a rule of the app replaces a base rule without a more specific selector. It also has the
+  type classes and the progress circle. `src/app/tokens.css` has the tokens, and `src/app/themes.css` the colors of the
+  light and the dark theme. Each component has its own CSS file next to it.
 - **Icons: Material Symbols**, in a font that the app serves itself: `src/app/symbols.woff2` (0.33 MB), outlined,
   weight 400. It has only the glyphs of the list in `design/symbols/make.py`. To add an icon, add its name to that list
   and run the script.
@@ -66,8 +67,10 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   - `pages/`: `MainPage.jsx` shows the screen of the address: the views of the navigation, `MetricDetail.jsx`,
     `ScorePage.jsx` and `MetricsPage.jsx` with `MetricList.jsx` and `MetricForm.jsx`. `SheetData.js` (`useSheetData`)
     loads the sheet and does the writes for it. `SignInPage.jsx` and `SetupPage.jsx`.
-  - `components/`: the shared components (see "Components" in `docs/design.md`) and the charts.
-  - `base.css`, `theme.css`, `roboto.css`, `symbols.woff2`.
+  - `components/`: the shared components (see "Components" in `docs/design.md`).
+  - `charts/`: the charts and their cards. `ChartParts.jsx` has the parts that they share, `Charts.jsx` the bar and line
+    charts, and `MetricCharts.jsx` and `ScoreCharts.jsx` the charts of a screen.
+  - `tokens.css`, `themes.css`, `base.css`, `roboto.css`, `symbols.woff2`.
 - `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, and the script that
   the page loads as it is (`splash.js`), the manifest, and `sw.js` (see [No offline support](#no-offline-support)).
 - `design/`: the scripts that make the icon font and the emoji list, and the logo files. `logo/word.svg` is the word
@@ -102,6 +105,8 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 
 ## Code conventions
 
+- The names of the files in `src/` are in PascalCase, as in `CellFill.js`. The CSS files that have no component
+  (`tokens.css`, `themes.css`, `base.css`, `roboto.css`) are in lowercase, and `main.jsx` too.
 - Use `null` for "no value", not `undefined`.
 - `Day` (`src/model/Day.js`): there is one object for each date, from `Day.of`, `Day.tryParse` or the other static
   functions, never from `new`. So `===` compares days, and a day can be a `Map` key. Compare with `isBefore` and

@@ -17,7 +17,7 @@ import {
   spokenValues,
   yScale,
 } from './ChartParts.jsx';
-import { useDayText } from './DayText.js';
+import { useDayText } from '../components/DayText.js';
 import './Charts.css';
 
 /** @import { JSX } from 'preact' */

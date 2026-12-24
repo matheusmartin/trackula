@@ -3,7 +3,7 @@ import { formatNumber, formatSigned } from '../../model/Format.js';
 import { stepChanges } from '../../model/ScoreStats.js';
 import { ChartCard, NoValues } from './ChartParts.jsx';
 import { Legend } from './Charts.jsx';
-import { useElementWidth } from './ElementWidth.js';
+import { useElementWidth } from '../components/ElementWidth.js';
 import './CompareCharts.css';
 
 /** @import { ComponentChildren, JSX } from 'preact' */

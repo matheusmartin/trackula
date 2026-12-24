@@ -1,6 +1,6 @@
 import { chartBars, chartPoints } from '../../model/Chart.js';
 import { formatNumber, withUnit } from '../../model/Format.js';
-import { useDayText } from './DayText.js';
+import { useDayText } from '../components/DayText.js';
 import './MiniChart.css';
 
 /** @import { JSX } from 'preact' */

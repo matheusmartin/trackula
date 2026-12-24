@@ -3,7 +3,7 @@ import './Symbol.css';
 /** @import { JSX } from 'preact' */
 
 /**
- * The Material Symbols icon `name` of the app buttons, for example `refresh`. The font has all icons: see theme.css.
+ * The Material Symbols icon `name` of the app buttons, for example `refresh`. The font has all icons: see tokens.css.
  * The icon is decoration only: the button gives the name for screen readers.
  * @param {object} props
  * @param {string} props.name

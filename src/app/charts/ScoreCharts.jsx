@@ -30,9 +30,9 @@ import { Aggregate, BarUnit, barStart } from '../../model/Zoom.js';
 import { ChartGrid, KeyNumbers } from './ChartParts.jsx';
 import { BarChart, LineChart, StackedBarChart } from './Charts.jsx';
 import { ChangeTable } from './CompareCharts.jsx';
-import { groupLabel } from './GroupChips.jsx';
+import { groupLabel } from '../components/GroupChips.jsx';
 import { NoData, timeBarItem, unitName } from './MetricCharts.jsx';
-import { SegmentedButtons } from './SegmentedButtons.jsx';
+import { SegmentedButtons } from '../components/SegmentedButtons.jsx';
 import './MetricCharts.css';
 
 /** @import { JSX } from 'preact' */

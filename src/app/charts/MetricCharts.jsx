@@ -24,7 +24,7 @@ import {
 import { Aggregate, zoomBars } from '../../model/Zoom.js';
 import { ChartGrid, KeyNumbers } from './ChartParts.jsx';
 import { BarChart, LineChart, TimeBars } from './Charts.jsx';
-import { Symbol } from './Symbol.jsx';
+import { Symbol } from '../components/Symbol.jsx';
 import './MetricCharts.css';
 
 /** @import { JSX } from 'preact' */

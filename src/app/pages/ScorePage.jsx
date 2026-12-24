@@ -4,7 +4,7 @@ import { monthOf } from '../../model/Day.js';
 import { formatScore } from '../../model/Format.js';
 import { defaultStepIndex } from '../../model/Zoom.js';
 import { useElementWidth } from '../components/ElementWidth.js';
-import { ScoreCharts } from '../components/ScoreCharts.jsx';
+import { ScoreCharts } from '../charts/ScoreCharts.jsx';
 import { ChartsArea, PeriodBar, useBarTap, usePeriod } from '../components/Period.jsx';
 import { ScoreCalendar } from '../components/ScoreCalendar.jsx';
 import { WIDE_CONTENT } from '../components/Sizes.js';

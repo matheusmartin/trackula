@@ -2,7 +2,7 @@ import { useRef } from 'preact/hooks';
 import { addMonths, daysOfMonth, monthOf, sameMonth } from '../../model/Day.js';
 import { monthRangeTitle, monthTitle, weekdayNames } from '../../model/Format.js';
 import { AppIconButton } from './AppIconButton.jsx';
-import { ChartCard } from './ChartParts.jsx';
+import { ChartCard } from '../charts/ChartParts.jsx';
 import { useDayCells } from './DayCells.jsx';
 import { useElementWidth } from './ElementWidth.js';
 import { CellLegend } from './HabitTable.jsx';
