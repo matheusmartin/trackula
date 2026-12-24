@@ -28,7 +28,7 @@ import { createServer } from 'vite';
  */
 const SIZE = { width: 360, height: 660 };
 const SCALE = 2;
-const BORDER = { width: 2, color: '#c9cacc' };
+const BORDER = { width: 2, colour: '#c9cacc' };
 
 /**
  * Today in the pictures: year, month, day. Late in a month, so that the
@@ -149,7 +149,10 @@ async function recordToday(page) {
     ['Walk', 2],
   ])) {
     for (let i = 0; i < taps; i++) {
-      await page.getByRole('button', { name, exact: true }).tap();
+      // The name of a count tile starts with its value: "3 Water".
+      await page
+        .getByRole('button', { name: new RegExp(`^\\d+ ${name}$`) })
+        .tap();
       // A faster second tap is a double tap: it subtracts.
       await page.waitForTimeout(SETTLE);
     }
@@ -205,7 +208,7 @@ async function takeStill(browser, app, name) {
       await act(page);
       await page.waitForTimeout(SETTLE);
     }
-    const { width, color } = BORDER;
+    const { width, colour } = BORDER;
     await sharp(await page.screenshot())
       .removeAlpha()
       .extend({
@@ -213,7 +216,7 @@ async function takeStill(browser, app, name) {
         bottom: width,
         left: width,
         right: width,
-        background: color,
+        background: colour,
       })
       .png({ palette: true, colours: 256, dither: 0 })
       .toFile(join(out, `${name}.png`));

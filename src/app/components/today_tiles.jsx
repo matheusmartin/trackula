@@ -314,7 +314,6 @@ function CountTile({ metric, value, points, input }) {
       type="button"
       class={fill.class}
       style={fill.style}
-      aria-label={metric.name}
       title={`${counter}${markText(mark)}${pointsText}. Tap or click: +${step}. Double-tap or right-click: −${step}.`}
       {...input}
     >

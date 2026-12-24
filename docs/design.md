@@ -196,7 +196,8 @@ The shared components, in `src/app/components/`, and the charts, in `src/app/cha
 
 The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`, `ChangeTable`) use the Data role
 (`--cell`) for a metric and for the score. The `ChangeTable` tints a better cell with `--cell` and a worse cell with
-`--data-contrast`.
+`--data-contrast`. The number on a cell is black or white, the one with the higher contrast: on each fill this is 4.5:1 or
+more.
 
 ## Numbers and dates
 

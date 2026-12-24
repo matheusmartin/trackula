@@ -78,13 +78,15 @@ describe('TodayTiles', () => {
     ]);
     showTiles([water, coffee, meditate], false, pending, points);
     const tile = (/** @type {string} */ name) =>
-      screen.getByRole(name === 'Meditate' ? 'checkbox' : 'button', { name });
+      screen.getByRole(name.endsWith('Meditate') ? 'checkbox' : 'button', {
+        name,
+      });
     // 6 of 8 glasses: full, as each count. The tooltip gives the points.
-    expect(tile('Water').className).toBe(
+    expect(tile('6 Water').className).toBe(
       'tile tile-button tile-count tile-value tile-full',
     );
-    expect(tile('Water').title).toMatch(/^6, 0\.8 points\./);
-    expect(tile('Coffee').className).toBe(
+    expect(tile('6 Water').title).toMatch(/^6, 0\.8 points\./);
+    expect(tile('1 Coffee').className).toBe(
       'tile tile-button tile-count tile-value tile-full',
     );
     expect(tile('Meditate').className).toBe('tile tile-button');
@@ -94,9 +96,7 @@ describe('TodayTiles', () => {
     showTiles([water, coffee]);
     expect(screen.queryByText('of 8 glasses')).toBeNull();
     expect(screen.queryByText('max 2.5')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Water' }).textContent).toContain(
-      '0',
-    );
+    expect(screen.getByRole('button', { name: '0 Water' })).toBeTruthy();
   });
 
   test('a tap on a check tile records x at once, and there is no Save button', () => {
@@ -118,7 +118,7 @@ describe('TodayTiles', () => {
 
   test('a keyboard click on a count tile adds a step', () => {
     const calls = showTiles([water]);
-    fireEvent.click(screen.getByRole('button', { name: 'Water' }));
+    fireEvent.click(screen.getByRole('button', { name: '0 Water' }));
     expect(calls).toEqual(['water 2026-10-03 +1']);
   });
 });

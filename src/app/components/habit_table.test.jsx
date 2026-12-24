@@ -124,9 +124,7 @@ describe('HabitTable', () => {
     ).toBeTruthy();
     // Today is not over: without a value, it has no score bar yet.
     expect(screen.queryByRole('img', { name: /^3 Oct:/ })).toBeNull();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Score: show the Score screen' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Score' }));
     expect(calls).toEqual(['score']);
   });
 

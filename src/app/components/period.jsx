@@ -179,7 +179,9 @@ export function PeriodBar({
             <FilterChip
               key={step.name}
               label={i === last ? 'All' : step.short}
-              description={i === last ? 'All data' : step.label}
+              description={
+                i === last ? 'All data' : `${step.short}: ${step.label}`
+              }
               selected={i === index}
               onClick={() => zoom(i)}
             />
@@ -227,7 +229,7 @@ export function PeriodBar({
         {scrolledPast && (
           <PeriodRow
             span={span}
-            name={`Period: ${index === last ? 'all data' : steps[index].label}, ${dates}`}
+            name={`Period: ${span} ${dates}`}
             dates={dates}
             bars={inWindow}
             valueText={valueText}
@@ -250,8 +252,8 @@ export function PeriodBar({
  * at the top for the keyboard focus (see `useStickyHeight`).
  * @param {object} props
  * @param {string} props.span Example: "3M".
- * @param {string} props.name The name for screen readers. Example: "Period: 3
- *     months, 30 Aug – 28 Nov 2026".
+ * @param {string} props.name The name for screen readers. Example: "Period: 3M
+ *     30 Aug – 28 Nov 2026".
  * @param {string} props.dates
  * @param {DayBar[]} props.bars The bars of the window.
  * @param {(bar: DayBar) => string} props.valueText

@@ -52,8 +52,8 @@ export function GroupChips({ groups, selected, onSelect }) {
  * @param {() => void} props.onClick
  * @param {boolean} [props.enabled] Default: true.
  * @param {string | null} [props.description] The name for screen readers and
- *     the tooltip, if the label is short. Example: "3 months" for the label
- *     "3M". Default: null, the label.
+ *     the tooltip, if the label is short. It contains the label. Example: "3M: 3
+ *     months" for the label "3M". Default: null, the label.
  * @returns {JSX.Element}
  */
 export function FilterChip({

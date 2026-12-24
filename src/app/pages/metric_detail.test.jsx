@@ -120,8 +120,8 @@ function selected(name) {
 async function weightAtOneMonth() {
   await showPage();
   await openDetail('Weight');
-  fireEvent.click(button('1 month'));
-  expect(selected('1 month')).toBe(true);
+  fireEvent.click(button('1M: 1 month'));
+  expect(selected('1M: 1 month')).toBe(true);
   expect(
     screen.getByText(formatDateRange(Day.of(2026, 8, 31), today)),
   ).toBeTruthy();
@@ -160,17 +160,17 @@ describe('MetricDetail', () => {
     await openDetail('Water');
     // The sample data has 120 days: the window of a count opens at 3 months,
     // and the last chip is all data.
-    expect(selected('3 months')).toBe(true);
+    expect(selected('3M: 3 months')).toBe(true);
     expect(
       screen.getAllByRole('button', {
-        name: /^(1 week|2 weeks|1 month|3 months|All data)$/,
+        name: /^(1W: 1 week|2W: 2 weeks|1M: 1 month|3M: 3 months|All data)$/,
       }),
     ).toHaveLength(5);
     fireEvent.click(button('All data'));
     expect(selected('All data')).toBe(true);
-    expect(selected('3 months')).toBe(false);
-    fireEvent.click(button('1 month'));
-    expect(selected('1 month')).toBe(true);
+    expect(selected('3M: 3 months')).toBe(false);
+    fireEvent.click(button('1M: 1 month'));
+    expect(selected('1M: 1 month')).toBe(true);
   });
 
   test('the window of a number opens at All', async () => {
@@ -180,7 +180,7 @@ describe('MetricDetail', () => {
     expect(selected('All data')).toBe(true);
     expect(button('Later').disabled).toBe(true);
     expect(button('Earlier').disabled).toBe(true);
-    fireEvent.click(button('3 months'));
+    fireEvent.click(button('3M: 3 months'));
     expect(button('Earlier').disabled).toBe(false);
   });
 
@@ -343,7 +343,7 @@ describe('MetricDetail', () => {
       ),
     ).toBeTruthy();
     // 2 weeks: the 14 days that end on 2026-08-30.
-    fireEvent.click(button('2 weeks'));
+    fireEvent.click(button('2W: 2 weeks'));
     expect(
       screen.getByText(
         formatDateRange(Day.of(2026, 8, 17), Day.of(2026, 8, 30)),
@@ -408,7 +408,7 @@ describe('MetricDetail', () => {
       ),
     );
     const row = button(
-      `Period: 1 month, ${formatDateRange(Day.of(2026, 8, 31), today)}`,
+      `Period: 1M ${formatDateRange(Day.of(2026, 8, 31), today)}`,
     );
     expect(row.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(row);

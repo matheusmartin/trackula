@@ -244,7 +244,7 @@ describe('MainPage', () => {
       m.copy({ goal: new NumberGoal({ atLeast: 2 }) }),
     );
     await showPage();
-    const tile = button('Water');
+    const tile = button('0 Water');
     mouseClick(tile);
     await waitFor(() =>
       expect(tile.title).toBe(
@@ -264,7 +264,7 @@ describe('MainPage', () => {
       m.copy({ goal: new NumberGoal({ atMost: 2 }) }),
     );
     await showPage();
-    const tile = button('Water');
+    const tile = button('0 Water');
     mouseClick(tile);
     mouseClick(tile);
     // Within the limit: no mark.
@@ -283,9 +283,10 @@ describe('MainPage', () => {
 
   test('a mouse click on a count tile adds a step and a right-click subtracts', async () => {
     await showPage();
-    mouseClick(button('Water'));
-    mouseClick(button('Water'));
-    rightClick(button('Water'));
+    const tile = button('0 Water');
+    mouseClick(tile);
+    mouseClick(tile);
+    rightClick(tile);
     await waitUntil(() => valueToday('water') === 1);
     expect(view).toBe(MainView.TODAY);
   });
@@ -381,7 +382,7 @@ describe('MainPage', () => {
 
   test('the keys add and subtract on a focused count tile', async () => {
     await showPage();
-    const tile = button('Water');
+    const tile = button('0 Water');
     tile.focus();
     fireEvent.keyDown(tile, { key: '=' });
     fireEvent.keyDown(tile, { key: '=' });
@@ -391,7 +392,7 @@ describe('MainPage', () => {
 
   test('a touch tap adds after the wait, and a touch double tap subtracts', async () => {
     await showPage();
-    const tile = button('Water');
+    const tile = button('0 Water');
     touchTap(tile);
     await waitUntil(() => valueToday('water') === 1);
     touchTap(tile);
@@ -427,14 +428,14 @@ describe('MainPage', () => {
 
   test('both layouts of the days start with the score, and its name opens the score view', async () => {
     await showPage(MainView.DAYS);
-    expect(button('Score: show the Score screen')).toBeTruthy();
+    expect(button('Score % of the points')).toBeTruthy();
     expect(screen.getByRole('table')).toBeTruthy();
 
     fireEvent.click(button('Calendars'));
     expect(screen.queryByRole('table')).toBeNull();
     expect(button('Calendars').getAttribute('aria-pressed')).toBe('true');
     expect(prefs.get('days-layout')).toBe('CALENDARS');
-    fireEvent.click(button('Score: show the Score screen'));
+    fireEvent.click(button('Score'));
     expect(view).toBe(MainView.SCORE);
   });
 
@@ -473,7 +474,7 @@ describe('MainPage', () => {
 
   test('Undo after count taps during a write gives the value before all the taps', async () => {
     await showPage();
-    const tile = button('Water');
+    const tile = button('0 Water');
     mouseClick(tile);
     mouseClick(tile);
     mouseClick(tile);

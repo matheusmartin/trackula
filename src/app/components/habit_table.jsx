@@ -360,7 +360,6 @@ function ScoreName({ title, onScore, withUnit = true }) {
       class="score-name score-name-link"
       style={outset(4, 4)}
       title="Show the Score screen"
-      aria-label={`${title}: show the Score screen`}
       onClick={() => onScore()}
     >
       {content}

@@ -82,8 +82,8 @@ describe('ScorePage', () => {
     expect(button('Earlier').disabled).toBe(true);
     // The day strip shows all days, also at All.
     expect(screen.getByRole('img', { name: /^All data, / })).toBeTruthy();
-    fireEvent.click(button('3 months'));
-    expect(button('3 months').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('3M: 3 months'));
+    expect(button('3M: 3 months').getAttribute('aria-pressed')).toBe('true');
     expect(button('Earlier').disabled).toBe(false);
   });
 
