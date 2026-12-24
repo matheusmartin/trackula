@@ -4,7 +4,7 @@ import { Day, monthOf } from '../../model/Day.js';
 import { formatDateRange, monthTitle, shortDay } from '../../model/Format.js';
 import { MainView } from '../../model/MainView.js';
 import { Route, Screen } from '../../model/Route.js';
-import { SampleStore } from '../../sheets/testing/SampleStore.js';
+import { SampleStore } from '../../data/testing/SampleStore.js';
 import { NavigatorContext, Navigator } from '../Navigation.js';
 import { CountingStore } from '../testing/CountingStore.js';
 import { FakeHistory } from '../testing/FakePlatform.js';

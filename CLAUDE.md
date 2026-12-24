@@ -16,9 +16,9 @@ each other subject, the pictures in `docs/images/`, `scripts/build-screenshots.j
 checks (ESLint, Prettier, the type check, the tests next to the code, `.github/workflows/ci.yml`), and the sections "Keep
 the documentation true", "README.md", "Pictures", "Standards", "Tests" and "Commits" of this file. The code has the
 same pattern too: Preact, one CSS file for each component, a `Platform` with a fake for the UI tests, a strict type
-check, and four layers. Keep it so. Two differences: the README of Trackula has no section "How it does it", and
-Ghostreader calls its second layer `data`, not `sheets`. If you change this pattern here, make the same change in
-Ghostreader if the session has that repository. If not, say in your last message that Ghostreader needs it.
+check, and four layers, `model`, `data`, `services` and `app`. Keep it so. One difference is on purpose: the README of
+Trackula has no section "How it does it". If you change this pattern here, make the same change in Ghostreader if the
+session has that repository. If not, say in your last message that Ghostreader needs it.
 
 ## Keep the documentation true
 
@@ -94,8 +94,8 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
 
 - `src/model/` uses no other layer, no package and no browser API. You can test it in Node.js. Put logic here when you
   can.
-- `src/sheets/` can use `model` and `fetch`.
-- `src/services/` can use `model` and `sheets`, and the browser APIs.
+- `src/data/` can use `model` and `fetch`.
+- `src/services/` can use `model` and `data`, and the browser APIs.
 - `src/app/` can use all the layers above and Preact. It gets the browser parts through `Platform`, so the UI tests
   can use a fake.
 - If you add a layer or a package, add it to this list and to `docs/architecture.md`.

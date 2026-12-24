@@ -15,7 +15,7 @@ import { saveSpreadsheetId, savedSpreadsheetId } from './Platform.js';
 import './App.css';
 
 /** @import { ComponentChildren, JSX } from 'preact' */
-/** @import { Store } from '../sheets/Store.js' */
+/** @import { Store } from '../data/Store.js' */
 /** @import { Platform, Session } from './Platform.js' */
 
 /**

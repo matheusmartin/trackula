@@ -27,7 +27,7 @@ import './MainPage.css';
 /** @import { JSX } from 'preact' */
 /** @import { Day } from '../../model/Day.js' */
 /** @import { Metric } from '../../model/Metric.js' */
-/** @import { Snapshot, Store } from '../../sheets/Store.js' */
+/** @import { Snapshot, Store } from '../../data/Store.js' */
 
 /**
  * The main page: the metrics in Today tiles, a table or calendars, where the user records values, or the score only.

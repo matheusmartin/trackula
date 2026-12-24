@@ -6,7 +6,7 @@ import { MainView } from '../../model/MainView.js';
 import { NumberGoal } from '../../model/Metric.js';
 import { SetMetricCells, planEditMetric } from '../../model/MetricsWrite.js';
 import { Route } from '../../model/Route.js';
-import { SampleStore } from '../../sheets/testing/SampleStore.js';
+import { SampleStore } from '../../data/testing/SampleStore.js';
 import { NavigatorContext, Navigator } from '../Navigation.js';
 import { CountingStore, Gate } from '../testing/CountingStore.js';
 import { FakeHistory } from '../testing/FakePlatform.js';

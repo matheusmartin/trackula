@@ -3,7 +3,7 @@
 
 /** @import { Day } from '../model/Day.js' */
 /** @import { Config } from '../services/Config.js' */
-/** @import { Store } from '../sheets/Store.js' */
+/** @import { Store } from '../data/Store.js' */
 
 /**
  * The history of the browser tab: the address of each screen after `#`, the Back button of the browser and the back

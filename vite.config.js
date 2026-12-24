@@ -33,7 +33,7 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: 'logic', include: ['src/{model,sheets,services}/**/*.test.js'], environment: 'node' },
+        test: { name: 'logic', include: ['src/{model,data,services}/**/*.test.js'], environment: 'node' },
       },
       {
         extends: true,

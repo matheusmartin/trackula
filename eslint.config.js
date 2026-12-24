@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import jsdoc from 'eslint-plugin-jsdoc';
 import globals from 'globals';
 
-/** The browser APIs that `src/sheets/` can use: it calls the Sheets REST API with `fetch`. They are in Node.js too. */
+/** The browser APIs that `src/data/` can use: it calls the Sheets REST API with `fetch`. They are in Node.js too. */
 const fetchGlobals = Object.fromEntries(
   [
     'fetch',
@@ -24,7 +24,7 @@ const fetchGlobals = Object.fromEntries(
  * @returns {import("eslint").Linter.RuleEntry} The rule.
  */
 function onlyImports(allowed) {
-  const others = ['model', 'sheets', 'services', 'app'];
+  const others = ['model', 'data', 'services', 'app'];
   return [
     'error',
     {
@@ -78,14 +78,14 @@ export default [
   },
   { files: ['src/model/**'], rules: { 'no-restricted-imports': onlyImports([]) } },
   {
-    files: ['src/sheets/**'],
+    files: ['src/data/**'],
     languageOptions: { globals: fetchGlobals },
     rules: { 'no-restricted-imports': onlyImports(['model']) },
   },
   {
     files: ['src/services/**'],
     languageOptions: { globals: { ...globals.browser } },
-    rules: { 'no-restricted-imports': onlyImports(['model', 'sheets']) },
+    rules: { 'no-restricted-imports': onlyImports(['model', 'data']) },
   },
   { files: ['src/app/**'], languageOptions: { globals: { ...globals.browser } } },
   // Tests import vitest and can use test helpers of other layers.

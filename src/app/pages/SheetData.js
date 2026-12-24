@@ -12,7 +12,7 @@ import { errorText } from '../Errors.js';
 /** @import { Metric } from '../../model/Metric.js' */
 /** @import { MetricsTable } from '../../model/MetricsTable.js' */
 /** @import { MetricsWrite } from '../../model/MetricsWrite.js' */
-/** @import { Snapshot, Store } from '../../sheets/Store.js' */
+/** @import { Snapshot, Store } from '../../data/Store.js' */
 
 /**
  * A value of one metric on one day: 1 for `x` of a check metric, null for no value.

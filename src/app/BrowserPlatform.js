@@ -6,7 +6,7 @@ import { readPref, writePref } from '../services/Prefs.js';
 import { Session as GoogleSession } from '../services/Session.js';
 import { today } from '../services/Today.js';
 
-/** @import { Store } from '../sheets/Store.js' */
+/** @import { Store } from '../data/Store.js' */
 /** @import { Platform, Session } from './Platform.js' */
 
 /**

@@ -24,7 +24,7 @@ This file gives the technology of the app, its layers, its project structure and
 - **Scroll: the page of the browser.** The app bar stays at the top and the navigation bar at the bottom
   (`position: sticky`).
 - **Charts: SVG.** Each bar, dot and day has a `<title>`, so the browser shows a tooltip.
-- **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `sheets` and `services`, and happy-dom with Testing Library
+- **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `data` and `services`, and happy-dom with Testing Library
   for `app` (the projects `logic` and `ui` in `vite.config.js`). **Checks: ESLint, Prettier and the type check.**
 - **Install: a manifest.** The app has no [offline support](#no-offline-support).
 - **Icons and pictures of `README.md`: Playwright and sharp**, only in `scripts/`. The app and the tests do not
@@ -42,8 +42,8 @@ checks this (`no-restricted-imports` in `eslint.config.js`).
 | Layer | Can use | Has |
 |---|---|---|
 | `src/model/` | nothing: no package, no browser API | The data model, the parsing and the checks of the sheet, the write plans, the score, the statistics, the formats and the routes. |
-| `src/sheets/` | `model`, `fetch` | The `Store` class. `SheetsStore` and `SheetsClient` call the Sheets REST API. |
-| `src/services/` | `model`, `sheets`, browser APIs | The build values (`Config`), Google sign-in (`Session`, `AccessToken`), the Google Picker, browser storage (`Prefs`), the browser history (`History`), today's date, the count input and the double tap logic. |
+| `src/data/` | `model`, `fetch` | The `Store` class. `SheetsStore` and `SheetsClient` call the Sheets REST API. |
+| `src/services/` | `model`, `data`, browser APIs | The build values (`Config`), Google sign-in (`Session`, `AccessToken`), the Google Picker, browser storage (`Prefs`), the browser history (`History`), today's date, the count input and the double tap logic. |
 | `src/app/` | all layers above, Preact | The UI. It gets the browser parts through `Platform`, so the UI tests can use a fake. |
 
 Put logic in `src/model/` when you can: there, a test needs no browser.
@@ -56,7 +56,7 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   the bars over time), `DayBars.js` (the bars of the day strip), `CellFill.js` (the fill of a day cell), `Format.js`
   (the text of the numbers and the dates), `Route.js` (the screens and their addresses), `MainView.js` (the views of
   the navigation and the layouts of the Days view), `Emoji.js` (the list of the emoji picker).
-- `src/sheets/`: `Store.js`, `SheetsStore.js`, `SheetsClient.js`. `testing/FakeSheets.js`: an in-memory sheet for the
+- `src/data/`: `Store.js`, `SheetsStore.js`, `SheetsClient.js`. `testing/FakeSheets.js`: an in-memory sheet for the
   tests of `SheetsStore`. `testing/SampleStore.js`: a store with sample metrics and 120 days of sample values in
   memory, for the UI tests.
 - `src/services/`: one file for each service.

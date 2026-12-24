@@ -1,10 +1,10 @@
-import { SheetsClient } from '../sheets/SheetsClient.js';
-import { SheetsStore } from '../sheets/SheetsStore.js';
+import { SheetsClient } from '../data/SheetsClient.js';
+import { SheetsStore } from '../data/SheetsStore.js';
 import { AccessToken } from './AccessToken.js';
 import { Config } from './Config.js';
 import { loadScript } from './Scripts.js';
 
-/** @import { AuthorizedFetch } from '../sheets/SheetsClient.js' */
+/** @import { AuthorizedFetch } from '../data/SheetsClient.js' */
 
 /** The scope of the token: only the files that the user picks or that the app makes. */
 const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';

@@ -29,7 +29,7 @@ import './MetricsPage.css';
 /** @import { Metric } from '../../model/Metric.js' */
 /** @import { InvalidMetricRow, MetricsTable } from '../../model/MetricsTable.js' */
 /** @import { MetricsWrite } from '../../model/MetricsWrite.js' */
-/** @import { Snapshot } from '../../sheets/Store.js' */
+/** @import { Snapshot } from '../../data/Store.js' */
 
 /** The content width from which the list and the form show side by side, in CSS pixels. */
 const TWO_PANES = 920;

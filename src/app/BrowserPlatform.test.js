@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AccessToken } from '../services/AccessToken.js';
 import { pickSpreadsheet } from '../services/Picker.js';
 import { Session } from '../services/Session.js';
-import { SheetsStore } from '../sheets/SheetsStore.js';
+import { SheetsStore } from '../data/SheetsStore.js';
 import { browserPlatform } from './BrowserPlatform.js';
 
 // happy-dom cannot open the Google Picker.
