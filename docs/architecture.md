@@ -26,7 +26,7 @@ This file gives the technology of the app, its layers, its project structure and
 - **Charts: SVG.** Each bar, dot and day has a `<title>`, so the browser shows a tooltip.
 - **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `sheets` and `services`, and happy-dom with Testing Library
   for `app` (the projects `logic` and `ui` in `vite.config.js`). **Checks: ESLint, Prettier and the type check.**
-- **Install and offline: `vite-plugin-pwa`.** See [Service worker](#service-worker).
+- **Install: a manifest.** The app has no [offline support](#no-offline-support).
 - **Icons and pictures of `README.md`: Playwright and sharp**, only in `scripts/`. The app and the tests do not
   use them.
 - **Hosting: static files.** The deploy (`.github/workflows/deploy.yml`) adds the Content Security Policy to
@@ -69,14 +69,14 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   - `components/`: the shared components (see "Components" in `docs/design.md`) and the charts.
   - `base.css`, `theme.css`, `roboto.css`, `symbols.woff2`.
 - `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, and the script that
-  the page loads as it is (`splash.js`).
+  the page loads as it is (`splash.js`), the manifest, and `sw.js` (see [No offline support](#no-offline-support)).
 - `design/`: the scripts that make the icon font and the emoji list, and the logo files. `logo/word.svg` is the word
   "Trackula" as a shape.
 - `scripts/build-icons.js`: makes the icons in `public/` and the logo files from `public/logo.svg`.
 - `scripts/build-screenshots.js`: makes the pictures of `README.md` in `docs/images/`. It runs the app with
   `FakePlatform`.
 - `package.json` and `package-lock.json`: the packages, with exact versions. `vite.config.js`: the build, the
-  development server, the service worker and the test settings. `eslint.config.js`, `.prettierrc.json` and
+  development server and the test settings. `eslint.config.js`, `.prettierrc.json` and
   `tsconfig.json`: the checks.
 
 ## Data flow
@@ -93,17 +93,12 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - The reload button of the app bar adds 1 to `reloads` in the App. `useSheetData` loads the sheet again at each new
   number.
 
-## Service worker
+## No offline support
 
-- `vite-plugin-pwa` makes the manifest, `dist/sw.js` and `dist/registerSW.js` in the production build. See
-  `installableApp` in `vite.config.js`. The development server has no service worker, so it always gives new files.
-- The service worker keeps all files of its build. It gives the code, style, font and image files from the kept files.
-- The page itself (`index.html`) always comes from the network, so a new deploy shows at the next open. Without a
-  network, the service worker gives the kept page. Google sign-in, the Picker and the Sheets API do not go through it.
-- A new service worker waits until all windows of the app close. So an open app and an offline open always use the files
-  of one build.
-- `src/services/OldCaches.js` deletes the files of the first service worker of the app, which was in `web/sw.js` until
-  December 2026.
+- The app has no service worker and keeps no files, so it always comes from the network and does not open offline.
+- You can still install it: `public/manifest.webmanifest` gives its name and its icons.
+- Until December 2026 the app had a service worker. `public/sw.js` removes it from the browsers that still have it. No
+  page registers this file. Do not delete it: those browsers would keep the old service worker.
 
 ## Code conventions
 

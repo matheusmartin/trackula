@@ -5,7 +5,7 @@
 // The app bar and the sign-in page show public/logo.svg itself. The script writes:
 //
 // - public/favicon.ico: the icon at 32 x 32 (PNG data), for browsers without SVG icons.
-// - public/images/icon-192.png and icon-512.png: the icon of the installed app, for the manifest in vite.config.js.
+// - public/images/icon-192.png and icon-512.png: the icon of the installed app, for public/manifest.webmanifest.
 // - public/images/icon-maskable-512.png: the icon on a full square, for the manifest. Android cuts it to its own shape.
 //   The T is in the inner 80% circle, so no part of it is cut.
 // - public/images/apple-touch-icon.png: the icon on a full square at 180 x 180, for the iOS home screen. iOS rounds the

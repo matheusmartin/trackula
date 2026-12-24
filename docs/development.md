@@ -61,19 +61,6 @@ The app needs a Google OAuth client ID and a Picker API key. They are build valu
 Before you push, run `npm run check`. `.github/workflows/ci.yml` runs it on each pull request and on each push to
 `main`.
 
-## Test the service worker
-
-The development server has no service worker. Build the app and serve the build:
-
-```bash
-npm run build
-npm run preview
-```
-
-Open the app one time, then stop the server and load the page again: the app opens without a network. Google sign-in, the
-Picker and the Sheets API need a network: without one, the app shows their errors. See
-[Service worker](architecture.md#service-worker).
-
 ## Update the README's pictures
 
 The pictures are in `docs/images/`. `npm run build:icons` makes the logo. `scripts/build-screenshots.js` makes the others

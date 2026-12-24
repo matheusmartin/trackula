@@ -72,8 +72,7 @@ form sets the name, the icon, the group, the kind and the goal, and shows how ma
 </p>
 
 To install the app, use your browser: **Install app** in Chrome's menu, or **Share**, then **Add to Home
-Screen** in Safari on an iPhone or iPad. The installed app opens without a network, but it needs one to read
-and write your sheet.
+Screen** in Safari on an iPhone or iPad. The app always needs a network connection.
 
 The pictures show sample data.
 
