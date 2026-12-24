@@ -21,22 +21,6 @@ Each thing that you track is a metric. A metric has one of three kinds, and a go
 
 A goal can also be `no`, for a thing that you want to stop, or a range, such as `between 7 and 9`.
 
-## How it does it
-
-```mermaid
-flowchart LR
-    A["You<br/>one tap"] --> B["App<br/>in your browser"]
-    B <--> C["Your Google Sheet<br/>one row for each day"]
-    C <--> D["You<br/>changes by hand"]
-    B --> E["Score and charts"]
-```
-
-1. **You record a value.** The app writes it to your sheet at once.
-2. **The goal gives points.** Each metric gets 0 to 1 point on a day. For example, 4 glasses of water with the
-   goal `at least 8` give 0.5 points.
-3. **The points give the score.** The score of a day is the average of its points, as a percentage.
-4. **The app has no server.** Your browser reads and writes the sheet directly, with your Google account.
-
 ## Use the app
 
 The app opens on today, with one tile for each metric. Tap a tile to check it or to add to its count, and
