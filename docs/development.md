@@ -13,7 +13,7 @@ The other files:
 
 ## Start
 
-You need Node.js 22 or later, with npm. Run all commands in the root folder.
+You need Node.js 22.13 or later, with npm. Run all commands in the root folder.
 
 1. Install the packages:
 
@@ -58,8 +58,8 @@ The app needs a Google OAuth client ID and a Picker API key. They are build valu
 
 `design/symbols/make.py` makes the icon font again, and `design/emoji/make.py` the emoji list.
 
-Before you push, run `npm run check`. `.github/workflows/ci.yml` runs it on each pull request and on each push to
-`main`.
+Before you push, run `npm run check`. `.github/workflows/ci.yml` runs it on each pull request, and the
+[deploy](#deploy) on each push to `main`.
 
 ## Update the README's pictures
 

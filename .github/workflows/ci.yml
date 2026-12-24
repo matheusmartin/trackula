@@ -1,11 +1,9 @@
-# Checks each pull request, and each push to main: ESLint, Prettier, the type check, the tests and the build. See
-# CLAUDE.md.
+# Checks each pull request: ESLint, Prettier, the type check, the tests and the build. See CLAUDE.md.
+# A push to main gets the same checks from deploy.yml, before the deploy.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -21,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
