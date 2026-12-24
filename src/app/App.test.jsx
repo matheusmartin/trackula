@@ -39,7 +39,9 @@ async function signInToMainPage(platform) {
 describe('App', () => {
   test('without the Google values, the app asks for them', () => {
     render(<App platform={new FakePlatform({ config: new Config('', '') })} />);
-    expect(screen.getByText('Set GOOGLE_CLIENT_ID and GOOGLE_API_KEY in config.env. See README.md.')).toBeTruthy();
+    expect(
+      screen.getByText('Set GOOGLE_CLIENT_ID and GOOGLE_API_KEY in config.env. See docs/development.md.'),
+    ).toBeTruthy();
     expect(screen.queryByText('Sign in with Google')).toBeNull();
   });
 
