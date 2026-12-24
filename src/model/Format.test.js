@@ -3,6 +3,7 @@ import { Day, daysBetween, weekRows } from './Day.js';
 import {
   barLabel,
   barTitle,
+  dayLabel,
   dayText,
   formatCompact,
   formatDateRange,
@@ -76,6 +77,12 @@ describe('Format', () => {
     const today = Day.of(2026, 1, 3);
     expect(dayText(Day.of(2026, 1, 2), today)).toBe('2 Jan');
     expect(dayText(Day.of(2025, 12, 30), today)).toBe('30 Dec 2025');
+  });
+
+  test('dayLabel gives the day after the label, or the label alone', () => {
+    const today = Day.of(2026, 10, 12);
+    expect(dayLabel('latest', Day.of(2026, 10, 10), today)).toBe('latest · 10 Oct');
+    expect(dayLabel('latest', null, today)).toBe('latest');
   });
 
   test('formatTrimmed removes the zeros at the end and the float noise', () => {

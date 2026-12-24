@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Day, daysBetween } from '../../model/Day.js';
-import { CheckMetric } from '../../model/Metric.js';
+import { CheckMetric, NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { ZoomStep, ZoomWindow } from '../../model/Zoom.js';
 import { MetricCharts } from './MetricCharts.jsx';
 
@@ -85,5 +85,29 @@ describe('MetricCharts', () => {
     expect(screen.getByTitle('current streak without x: 1 day')).toBeTruthy();
     expect(screen.getByTitle('longest streak without x: 1 day')).toBeTruthy();
     expect(screen.getByText('It goes up on days without x and down on the other days.')).toBeTruthy();
+  });
+
+  test('the best day of a count metric has its date in the small line', () => {
+    const values = new Map([
+      [Day.of(2026, 10, 1), 8],
+      [Day.of(2026, 10, 2), 5],
+    ]);
+    render(
+      <MetricCharts
+        metric={
+          new NumberMetric({
+            id: 'water',
+            name: 'Water',
+            icon: 'water_drop',
+            goal: new NumberGoal({ atLeast: 8 }),
+            isCount: true,
+          })
+        }
+        window={new ZoomWindow(ZoomStep.WEEK1, Day.of(2026, 10, 1), today)}
+        values={values}
+        points={new Map()}
+      />,
+    );
+    expect(screen.getByTitle('best day · 1 Oct: 8')).toBeTruthy();
   });
 });
