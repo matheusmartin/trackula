@@ -18,11 +18,10 @@
     <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
 
-    <!-- Install the app: the manifest, the iOS home screen icon and the color of the browser bar (the app bar color:
-         the middle of the gradient of the top bar, in both themes). Icons: design/logo/make.py. register-sw.js
-         registers the service worker, so the app opens without a network. All paths are relative: the app can be in a
-         folder of the site, for example on GitHub Pages. -->
-    <link rel="manifest" href="manifest.webmanifest" />
+    <!-- Install the app: the iOS home screen icon and the color of the browser bar (the app bar color: the middle of
+         the gradient of the top bar, in both themes). Icons: scripts/build-icons.js. The build adds the manifest and
+         the script that registers the service worker: see installableApp in vite.config.js. All paths are relative: the app
+         can be in a folder of the site, for example on GitHub Pages. -->
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
     <meta name="theme-color" content="#cd2e24" />
 
@@ -97,7 +96,6 @@
       }
     </style>
     <script src="splash.js"></script>
-    <script defer src="register-sw.js"></script>
   </head>
   <body>
     <div id="app"></div>

@@ -53,30 +53,31 @@ The app needs a Google OAuth client ID and a Picker API key. They are build valu
 | `npm run format` | Correct the format |
 | `npm run build` | Production build in `dist/` |
 | `npm run preview` | Serve the production build |
+| `npm run build:icons` | Make the app icons, the favicon and the logo of the README from `public/logo.svg` |
 | `npm run build:screenshots` | Make the pictures of the README in `docs/images/`. For some of them: `npm run build:screenshots -- today score` |
 
-`design/symbols/make.py` makes the icon font again, `design/emoji/make.py` the emoji list, and `design/logo/make.py`
-the logo files with the logo of the README.
+`design/symbols/make.py` makes the icon font again, and `design/emoji/make.py` the emoji list.
 
 Before you push, run `npm run check`. `.github/workflows/ci.yml` runs it on each pull request and on each push to
 `main`.
 
 ## Test the service worker
 
-The service worker does not run on `localhost`. Build the app and open it on `127.0.0.1`:
+The development server has no service worker. Build the app and serve the build:
 
 ```bash
 npm run build
-npx vite preview --host 127.0.0.1
+npm run preview
 ```
 
-It keeps the last good copy of each app file, so the app opens without a network. A new deploy shows at the next open.
-Google sign-in, the Picker and the Sheets API need a network: without one, the app shows their errors. See "Service
-worker" in [architecture.md](architecture.md#service-worker).
+Open the app one time, then stop the server and load the page again: the app opens without a network. Google sign-in, the
+Picker and the Sheets API need a network: without one, the app shows their errors. See
+[Service worker](architecture.md#service-worker).
 
 ## Update the README's pictures
 
-The pictures are in `docs/images/`. `scripts/build-screenshots.js` makes them from the app, with the sample data of the
+The pictures are in `docs/images/`. `npm run build:icons` makes the logo. `scripts/build-screenshots.js` makes the others
+from the app, with the sample data of the
 UI tests (`SampleStore`) and a fixed day, so it needs no Google account and no build values. Make new pictures when a
 screen in them changes. Example, after a change to the Today screen:
 
@@ -87,8 +88,8 @@ npm run build:screenshots -- today today-recorded
 To add a picture, add an entry to `STILLS` in the script. [CLAUDE.md](../CLAUDE.md) has the rules for the README and
 its pictures.
 
-The script uses Playwright's Chromium. `npm ci` installs Playwright, but not the browser. If the script finds no
-Chromium, run:
+The scripts for the pictures and for the icons use Playwright's Chromium. `npm ci` installs Playwright, but not the
+browser. If a script finds no Chromium, run:
 
 ```bash
 npx playwright install chromium

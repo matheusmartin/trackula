@@ -26,7 +26,8 @@ This file gives the technology of the app, its layers, its project structure and
 - **Charts: SVG.** Each bar, dot and day has a `<title>`, so the browser shows a tooltip.
 - **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `sheets` and `services`, and happy-dom with Testing Library
   for `app` (the projects `logic` and `ui` in `vite.config.js`). **Checks: ESLint, Prettier and the type check.**
-- **Pictures of `README.md`: Playwright and sharp**, only in `scripts/build-screenshots.js`. The app and the tests do not
+- **Install and offline: `vite-plugin-pwa`.** See [Service worker](#service-worker).
+- **Icons and pictures of `README.md`: Playwright and sharp**, only in `scripts/`. The app and the tests do not
   use them.
 - **Hosting: static files.** The deploy (`.github/workflows/deploy.yml`) adds the Content Security Policy to
   `index.html`. It lets the page load code and data only from Google sign-in, the Google Picker and the Sheets API. The
@@ -67,10 +68,11 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
     loads the sheet and does the writes for it. `SignInPage.jsx` and `SetupPage.jsx`.
   - `components/`: the shared components (see "Components" in `docs/design.md`) and the charts.
   - `base.css`, `theme.css`, `roboto.css`, `symbols.woff2`.
-- `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, the manifest and
-  the scripts that the page loads as they are (`splash.js`, `register-sw.js`). `web/sw.js`: the service worker
-  template.
-- `design/`: the scripts that make the logo files, the icon font and the emoji list.
+- `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, and the script that
+  the page loads as it is (`splash.js`).
+- `design/`: the scripts that make the icon font and the emoji list, and the logo files. `logo/word.svg` is the word
+  "Trackula" as a shape.
+- `scripts/build-icons.js`: makes the icons in `public/` and the logo files from `public/logo.svg`.
 - `scripts/build-screenshots.js`: makes the pictures of `README.md` in `docs/images/`. It runs the app with
   `FakePlatform`.
 - `package.json` and `package-lock.json`: the packages, with exact versions. `vite.config.js`: the build, the
@@ -93,13 +95,15 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 
 ## Service worker
 
-- `web/sw.js` is a template: the production build writes `dist/sw.js` with the list of the app files, because the
-  names of the code, style and font files change with each build. See `serviceWorker` in `vite.config.js`.
-- It uses the network first and keeps the last good copy of each app file. Each build has its own cache, and a new
-  build deletes the caches of the old builds. Google sign-in, the Picker and the Sheets API do not go through it.
-- It ignores the `Vary` header when it gives a file from its cache: the page loads its script and its style with
-  `crossorigin`, and a server can answer them with `Vary: Origin`.
-- `public/register-sw.js` does not register it on `localhost`, so the development server always gives new files.
+- `vite-plugin-pwa` makes the manifest, `dist/sw.js` and `dist/registerSW.js` in the production build. See
+  `installableApp` in `vite.config.js`. The development server has no service worker, so it always gives new files.
+- The service worker keeps all files of its build. It gives the code, style, font and image files from the kept files.
+- The page itself (`index.html`) always comes from the network, so a new deploy shows at the next open. Without a
+  network, the service worker gives the kept page. Google sign-in, the Picker and the Sheets API do not go through it.
+- A new service worker waits until all windows of the app close. So an open app and an offline open always use the files
+  of one build.
+- `src/services/OldCaches.js` deletes the files of the first service worker of the app, which was in `web/sw.js` until
+  December 2026.
 
 ## Code conventions
 

@@ -1,9 +1,8 @@
 // Build, development server and tests. See docs/development.md, "Commands".
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 /**
  * The build values: from the environment variables, else from `config.env`. Empty if they are missing: then the app
@@ -23,55 +22,56 @@ function buildValue(name) {
 }
 
 /**
- * All files in the folder and its subfolders, as paths relative to `root` with `/`.
- * @param {string} folder
- * @param {string} root
- * @returns {string[]}
+ * The manifest and the service worker of the app, so that you can install it and open it without a network. See "Service
+ * worker" in docs/architecture.md.
+ * @returns {import('vite').PluginOption}
  */
-function filesIn(folder, root = folder) {
-  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(folder, entry.name);
-    return entry.isDirectory() ? filesIn(path, root) : [relative(root, path).split(sep).join('/')];
+function installableApp() {
+  return VitePWA({
+    // A script file, not a script in the page: the Content Security Policy of the deploy allows no script in the page.
+    injectRegister: 'script-defer',
+    // A new service worker waits until all windows of the app close. So an open app keeps the files of its build.
+    registerType: 'prompt',
+    manifest: {
+      name: 'Trackula',
+      short_name: 'Trackula',
+      id: './',
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      background_color: '#f8f9fb',
+      theme_color: '#cd2e24',
+      icons: [
+        { src: 'images/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'images/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'images/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+      // The page itself comes from the network, so a new deploy shows at the next open. Without a network, it comes from
+      // the kept files. These two options stop the default, which always gives the kept page.
+      navigateFallback: null,
+      directoryIndex: null,
+      runtimeCaching: [
+        {
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkOnly',
+          options: {
+            precacheFallback: { fallbackURL: 'index.html' },
+            // GitHub Pages lets the browser keep a page for 10 minutes. An old page asks for files of an old build.
+            plugins: [{ requestWillFetch: async ({ request }) => new Request(request.url, { cache: 'no-cache' }) }],
+          },
+        },
+      ],
+    },
   });
-}
-
-/**
- * Writes the service worker `web/sw.js` to `dist/sw.js` after the build, with the build ID and the list of the app
- * files. The names of the code, style and font files change with each build. The build ID is a hash of all files, so a
- * new build gets a new cache. See "Service worker" in docs/architecture.md.
- * @returns {import('vite').Plugin}
- */
-function serviceWorker() {
-  /** @type {string} */
-  let outDir;
-  return {
-    name: 'trackula-service-worker',
-    apply: 'build',
-    configResolved(config) {
-      outDir = config.build.outDir;
-    },
-    closeBundle() {
-      const files = filesIn(outDir)
-        .filter((file) => file !== 'index.html' && file !== 'sw.js')
-        .sort();
-      const hash = createHash('sha256');
-      for (const file of [...files, 'index.html']) hash.update(file).update(readFileSync(join(outDir, file)));
-      const template = readFileSync('web/sw.js', 'utf8');
-      if (!template.includes("'/* build */'") || !template.includes('/* app-files */')) {
-        throw new Error('web/sw.js has no markers.');
-      }
-      const worker = template
-        .replace("'/* build */'", JSON.stringify(hash.digest('hex').slice(0, 12)))
-        .replace('/* app-files */', files.map((file) => `, ${JSON.stringify(file)}`).join(''));
-      writeFileSync(join(outDir, 'sw.js'), worker);
-    },
-  };
 }
 
 export default defineConfig({
   // Relative paths: the app can be in a folder of the site, for example on GitHub Pages.
   base: './',
-  plugins: [preact(), serviceWorker()],
+  plugins: [preact(), installableApp()],
   define: {
     __GOOGLE_CLIENT_ID__: JSON.stringify(buildValue('GOOGLE_CLIENT_ID')),
     __GOOGLE_API_KEY__: JSON.stringify(buildValue('GOOGLE_API_KEY')),

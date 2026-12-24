@@ -7,7 +7,7 @@
 // fixed day. So a picture never shows the data of a person, and it changes only when the app changes.
 //
 // To add a picture: add an entry to STILLS, run the script with its name, and show the file in README.md. The logo
-// (logo.png) comes from design/logo/make.py.
+// (logo.png) comes from scripts/build-icons.js.
 //
 // Exit codes: 0 = done, 1 = a picture failed, or README.md and docs/images/ do not match.
 import { readdirSync, readFileSync } from 'node:fs';

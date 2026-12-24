@@ -30,7 +30,7 @@ change, without being asked. Before you finish, go through this table:
 | The sheet format (tabs, columns, values), a goal or a score rule | `docs/data-model.md`; the tables and the steps in `README.md` |
 | A color, a token, a layout or a shared component | `docs/design.md`. If the code does not follow a rule of it yet, add the rule to "Open items" there |
 | A file of the project structure, a layer, a package or a convention | `docs/architecture.md` |
-| The logo | the logo files, with `design/logo/make.py` |
+| The icon (`public/logo.svg`) or the logo | the icon files and the logo of `README.md`, with `npm run build:icons` |
 
 Check each statement against the code. Remove what is no longer true; do not only add. In your last message, say which
 documents and pictures you changed, or that none needed a change.
@@ -64,7 +64,7 @@ the logo. Never make or edit one by hand.
 - **Still pictures only**: no GIF or other moving picture. Describe a gesture in the text.
 - **Sample data only**: the pictures come from `SampleStore` and a fixed day. Never use the sheet of a person. If the
   sample data changes, make all the pictures again.
-- **The logo**: `design/logo/make.py` makes it. Its word must be readable on the light and the dark pages of GitHub.
+- **The logo**: `npm run build:icons` makes it from the drawing of the app icon. Its word must be readable on the light and the dark pages of GitHub.
 
 Look at every new picture before you commit it. Check that it shows what its paragraph and its `alt` text say, and that
 no animation is half done. Commit only the pictures that needed a change. The script also reports pictures that the
