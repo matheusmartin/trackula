@@ -25,7 +25,7 @@ import { errorText } from '../Errors.js';
 /**
  * The message of the last write and the values before it, for Undo.
  * @typedef {object} UndoState
- * @property {string} text Example: "Water: 3 glasses on Oct 3."
+ * @property {string} text Example: "Water: 3 glasses on 3 Oct."
  * @property {CellValue[]} cells The values before the write.
  */
 
@@ -308,8 +308,8 @@ export function useSheetData({ store: firstStore, today, expired, onExpired, onB
 }
 
 /**
- * The message of a write: the metric, the new value and the day. Examples: "Water: 3 glasses on Oct 3.", "Meditate:
- * checked on Oct 3.", "Weight: no value on Oct 3."
+ * The message of a write: the metric, the new value and the day. Examples: "Water: 3 glasses on 3 Oct.", "Meditate:
+ * checked on 3 Oct.", "Weight: no value on 3 Oct."
  * @param {Metric} metric
  * @param {Day} day
  * @param {number | null} value

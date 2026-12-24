@@ -70,7 +70,7 @@ period.
 - A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`.
 - Today is not over. Before you record a value on today, a chart shows no bar for today, and the key numbers do not
   count today. Example: in the morning, the check rate of a check metric does not go down.
-- A day alone has the year only if it is not this year. Example: "Dec 30, 2025".
+- A day alone has the year only if it is not this year. Example: "30 Dec 2025".
 
 ## Write model
 
@@ -86,7 +86,7 @@ period.
   An empty field clears the day. In a table or a calendar, Enter also closes the editor, and the editor has Close and
   Clear buttons.
 - An input that comes while a write runs waits, and goes in the next write.
-- After each write, a message shows at the bottom for 6 seconds. Example: "Weight: 82.4 kg on Nov 26." with an Undo
+- After each write, a message shows at the bottom for 6 seconds. Example: "Weight: 82.4 kg on 26 Nov." with an Undo
   button. Undo writes the value before the change. A new input removes the message. Inputs that wait for the next
   write share one message: Undo writes the values before all of them. Example: 3 quick taps on Water, then Undo, give
   the value before the first tap.
@@ -131,8 +131,8 @@ of another part. There is no total: the score of a day is a percentage. The scor
 top of the Days screen.
 
 - Key numbers: "per day" (the average of the days with a score), "change", "best day" and "best weekday".
-- "change" compares the first half of the period with the second half. Example: in the 14 days from Oct 1 to Oct 14,
-  the days from Oct 8 to Oct 14 compare with the days from Oct 1 to Oct 7. With an odd number of days, the second half
+- "change" compares the first half of the period with the second half. Example: in the 14 days from 1 Oct to 14 Oct,
+  the days from 8 Oct to 14 Oct compare with the days from 1 Oct to 7 Oct. With an odd number of days, the second half
   has one day more. The change does not use the days before the period: at "All", there are none.
 - "Average per day": one bar for each week, month or quarter of the period, with the average score of its days with a
   score. The scale is 0 to 100%. A tap on a bar shows its month in the Days card.
@@ -144,8 +144,8 @@ top of the Days screen.
     score of the group on the same weekdays as this week. Example: on a Wednesday, each week counts its Monday to
     Wednesday.
   - Month: one column for each month, the 3 months before and this month (the last column), up to the end of the
-    period. Each cell has the average score of the group in the days of that month. Example: on Nov 10, the columns
-    are Aug, Sep, Oct and Nov, and Nov counts Nov 1 to Nov 10.
+    period. Each cell has the average score of the group in the days of that month. Example: on 10 Nov, the columns
+    are Aug, Sep, Oct and Nov, and Nov counts 1 Nov to 10 Nov.
   - The colour of a cell shows the change from the column before: the data orange for more, wine for less, stronger
     for a larger change. A cell of the first column, or without change, is grey. A column without a score of the
     group shows "–". The score of a group is the average of the points of its metrics on a day, as a percentage. A

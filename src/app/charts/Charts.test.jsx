@@ -128,14 +128,14 @@ describe('Charts', () => {
     const { container, unmount } = render(
       <TimeBars title="Averages" description="Weeks." bars={bars} barUnit={BarUnit.WEEK} />,
     );
-    expect(tooltips(container)).toEqual(['Week of Sep 28, 2026: 82']);
+    expect(tooltips(container)).toEqual(['Week of 28 Sep 2026: 82']);
     unmount();
     const ranges = render(
       <TimeBars title="Averages" description="Weeks." bars={bars} barUnit={BarUnit.WEEK} showsRange />,
     );
     expect(tooltips(ranges.container)).toEqual([
-      'Week of Sep 28, 2026: 81.5 to 82.5',
-      'Week of Sep 28, 2026: average 82',
+      'Week of 28 Sep 2026: 81.5 to 82.5',
+      'Week of 28 Sep 2026: average 82',
     ]);
   });
 
@@ -160,7 +160,7 @@ describe('Charts', () => {
       const targets = container.querySelectorAll('.chart-column-target');
       expect(targets).toHaveLength(2);
       // A column without a value also has a target, with a tooltip.
-      expect(targets[1].textContent).toBe('Week of Oct 5, 2026: no value');
+      expect(targets[1].textContent).toBe('Week of 5 Oct 2026: no value');
       fireEvent.click(targets[1]);
       fireEvent.click(/** @type {Element} */ (container.querySelector(showsRange ? '.range-bar' : '.chart-bar')));
       expect(clicked).toEqual([Day.of(2026, 10, 5), Day.of(2026, 9, 28)]);
@@ -174,9 +174,9 @@ describe('Charts', () => {
       <LineChart title="Values" description="Dots." days={days} values={[82.5, null, 81.25]} decimals={1} />,
     );
     expect(
-      screen.getByRole('img', { name: 'Values: from 82.5 on Sep 29 to 81.3 on Oct 1, lowest 81.3, highest 82.5' }),
+      screen.getByRole('img', { name: 'Values: from 82.5 on 29 Sep to 81.3 on 1 Oct, lowest 81.3, highest 82.5' }),
     ).toBeTruthy();
-    expect(tooltips(container)).toEqual(['Sep 29: 82.5', 'Oct 1: 81.3']);
+    expect(tooltips(container)).toEqual(['29 Sep: 82.5', '1 Oct: 81.3']);
   });
 
   test('a line chart without values says so', () => {

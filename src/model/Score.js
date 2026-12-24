@@ -38,7 +38,7 @@ export function metricPoints(metric, value, previous = null) {
 
 /**
  * The value of the last day of `values` before `day`. Null if no day of `values` is before `day`. Example: values on
- * Oct 1 and Oct 3 give the value of Oct 1 for Oct 2 and for Oct 3.
+ * 1 Oct and 3 Oct give the value of 1 Oct for 2 Oct and for 3 Oct.
  * @param {Map<Day, number>} values
  * @param {Day} day
  * @returns {number | null}
@@ -62,8 +62,8 @@ export function valueBefore(values, day) {
  * - A number metric counts only on the days with a value.
  * - The goal `between` compares each value with the last value before it. See {@link metricPoints}.
  *
- * Examples: a weight on Oct 1, water `at least 8` with 6 glasses on Oct 2, and today Oct 3 without a value give
- * `water` → (Oct 1 → 0, Oct 2 → 0.75, Oct 3 → 0). Coffee `no` gives 1 on each day without `x`. Weight
+ * Examples: a weight on 1 Oct, water `at least 8` with 6 glasses on 2 Oct, and today 3 Oct without a value give
+ * `water` → (1 Oct → 0, 2 Oct → 0.75, 3 Oct → 0). Coffee `no` gives 1 on each day without `x`. Weight
  * `between 80 and 90` with 112.75, 112.6 and 113.4 gives 0, 1 and 0.
  * @param {Metric[]} metrics
  * @param {LogTable} log
@@ -94,8 +94,8 @@ export function pointsByMetric(metrics, log, today = null, pending = new Map()) 
 
 /**
  * The first day of `log` with a value of any metric, with the count taps of `pending`. Null if no day has a value. If a
- * day has more than one row, its last row counts. Example: a weight on Jul 10 and the first `x` of a check metric on
- * Sep 11 give Jul 10.
+ * day has more than one row, its last row counts. Example: a weight on 10 Jul and the first `x` of a check metric on
+ * 11 Sep give 10 Jul.
  * @param {LogTable} log
  * @param {Map<MetricDay, CountStep[]>} pending
  * @returns {Day | null}

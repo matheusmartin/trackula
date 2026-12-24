@@ -111,7 +111,7 @@ export function ChangeTable({
                           MIN_CHANGE_FILL + (MAX_FILL - MIN_CHANGE_FILL) * (Math.abs(change) / largest),
                         );
                   const text = v == null ? null : format(v);
-                  // Example: "Habits, Nov 9: 6.8, +2.1 from Nov 2".
+                  // Example: "Habits, 9 Nov: 6.8, +2.1 from 2 Nov".
                   const spoken =
                     `${label}, ${columns[i]}: ${text ?? 'no value'}` +
                     (change == null ? '' : `, ${formatSigned(change, null)} from ${columns[i - 1]}`);

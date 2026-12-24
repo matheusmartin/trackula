@@ -11,8 +11,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// 2026-09-28 is a Monday. 3 weeks of a check metric with x on 2 days. The x of Sep 28 gives 1 point, and the x of
-// Oct 3 gives 0 points.
+// 2026-09-28 is a Monday. 3 weeks of a check metric with x on 2 days. The x of 28 Sep gives 1 point, and the x of
+// 3 Oct gives 0 points.
 const first = Day.of(2026, 9, 28);
 const last = first.addDays(20);
 const values = new Map([
@@ -47,8 +47,8 @@ describe('DayStrip', () => {
     );
     const rects = /** @type {SVGRectElement[]} */ ([...container.querySelectorAll('rect')]);
     expect(rects).toHaveLength(21);
-    expect(tooltips(container).slice(0, 2)).toEqual(['Sep 28: checked, 1', 'Sep 29: no value']);
-    // Saturday Oct 3 with x: half the opacity. A day after the box: dim.
+    expect(tooltips(container).slice(0, 2)).toEqual(['28 Sep: checked, 1', '29 Sep: no value']);
+    // Saturday 3 Oct with x: half the opacity. A day after the box: dim.
     expect(rects[5].style.opacity).toBe('0.5');
     expect(rects[0].style.opacity).toBe('1');
     expect(screen.getByRole('img', { name: 'All data' })).toBeTruthy();
@@ -61,7 +61,7 @@ describe('DayStrip', () => {
     const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => 'checked'} />);
     const fills = () =>
       [...container.querySelectorAll('rect.day-strip-bar')].map((r) => /** @type {SVGRectElement} */ (r).style.fill);
-    // Sep 28 with 1 point and Oct 3 with 0 points: the same colour.
+    // 28 Sep with 1 point and 3 Oct with 0 points: the same colour.
     expect(fills()).toEqual(['var(--cell)', 'var(--cell)']);
     cleanup();
     const scores = dayBars(StripKind.SCORE, new Map([[first, 40]]), new Map(), first, first);
@@ -75,7 +75,7 @@ describe('DayStrip', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 20, 40));
     const { container } = render(<DayStrip bars={bars} label="All data" valueText={() => '0.5 points on average'} />);
     expect(container.querySelectorAll('rect')).toHaveLength(3);
-    expect(tooltips(container)[0]).toBe('Week of Sep 28: 0.5 points on average');
+    expect(tooltips(container)[0]).toBe('Week of 28 Sep: 0.5 points on average');
     // The second week has no x: no value.
   });
 

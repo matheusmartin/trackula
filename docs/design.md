@@ -86,8 +86,8 @@ are to the goals.
 - The Days table fills its card exactly: the cells, a space of 4 px between the columns and at the edges, and the name
   column. On a phone the card has 4 px of side padding, so that the names have the space. The number of days keeps
   160 px for the names.
-- Tooltip: the metric, the day, the value and the points. Example: "Water, Nov 26: 5 glasses, 0.6 points". Over a
-  limit: "Coffee, Nov 24: 3 cups, over the limit, 0 points".
+- Tooltip: the metric, the day, the value and the points. Example: "Water, 26 Nov: 5 glasses, 0.6 points". Over a
+  limit: "Coffee, 24 Nov: 3 cups, over the limit, 0 points".
 
 The score cell (the Days card of the Score screen) shows the score of the day on a scale:
 
@@ -213,8 +213,8 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 | Points | 1 decimal. | `0.6 points` |
 | Days | A whole number and the word. | `105 days`, `1 day` |
 | No number | An en dash. | `–` |
-| Day | Month and day. The year only if it is not this year. | `Nov 26`, `Nov 26, 2025` |
-| Period | Two days and the year. | `Jul 30 – Nov 26, 2026` |
+| Day | Day and month. The year only if it is not this year. | `26 Nov`, `26 Nov 2025` |
+| Period | Two days and the year. | `30 Jul – 26 Nov 2026` |
 | Month | The month and the year. | `November 2026` |
 | Weekday | Two letters. | `Mo` |
 

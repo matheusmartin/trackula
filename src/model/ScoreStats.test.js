@@ -116,7 +116,7 @@ describe('ScoreStats', () => {
       Day.of(2026, 11, 10),
       3,
     );
-    // August to November. September has no score: null. November 11 is after the end.
+    // August to November. September has no score: null. 11 November is after the end.
     expect(averages).toEqual(new Map([['habits', [20, null, 15, 20]]]));
   });
 

@@ -21,7 +21,7 @@ export const CHECK_VALUE = 'x';
 
 /**
  * A thing that occurs or does not occur on a day. Kind `check`. The value of a day is `x` if it occurred, else the
- * day has no value. Example: Meditate `x` on Oct 1. The goal tells if `x` is good: see `goalIsYes`.
+ * day has no value. Example: Meditate `x` on 1 Oct. The goal tells if `x` is good: see `goalIsYes`.
  */
 export class CheckMetric {
   /** @param {CheckMetricFields} fields */

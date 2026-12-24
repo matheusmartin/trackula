@@ -43,7 +43,7 @@ describe('MonthCalendar', () => {
   test('the arrows change the month and stop at the month of today', () => {
     const months = showCalendar({ year: 2026, month: 10 });
     expect(screen.getByText('October 2026')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Read, Oct \d+:/ })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: /^Read, \d+ Oct:/ })).toHaveLength(3);
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
@@ -53,7 +53,7 @@ describe('MonthCalendar', () => {
 
   test('a swipe to the left shows the next month, and a swipe to the right the month before', () => {
     const months = showCalendar({ year: 2026, month: 8 });
-    const cell = screen.getByRole('button', { name: /^Read, Aug 12:/ });
+    const cell = screen.getByRole('button', { name: /^Read, 12 Aug:/ });
     const swipe = (/** @type {number} */ dx) => {
       fireEvent.pointerDown(cell, { pointerId: 1, clientX: 200, clientY: 300 });
       fireEvent.pointerUp(cell, { pointerId: 1, clientX: 200 + dx, clientY: 310 });
@@ -81,8 +81,8 @@ describe('MonthCalendar', () => {
     showCalendar({ year: 2026, month: 10 });
     expect(screen.getByText('August – October 2026')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'September 2026' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Read, (Aug|Sep|Oct) \d+:/ })).toHaveLength(31 + 30 + 3);
-    expect(screen.getByRole('button', { name: /^Read, Sep 12:/ }).textContent).toBe('12');
+    expect(screen.getAllByRole('button', { name: /^Read, \d+ (Aug|Sep|Oct):/ })).toHaveLength(31 + 30 + 3);
+    expect(screen.getByRole('button', { name: /^Read, 12 Sep:/ }).textContent).toBe('12');
     expect(screen.getByRole('list', { name: 'Cell colours' })).toBeTruthy();
     expect(screen.getByText(/A full cell is an x or a number\./)).toBeTruthy();
   });

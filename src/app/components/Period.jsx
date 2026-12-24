@@ -210,7 +210,7 @@ export function PeriodBar({ period, bars, valueText, wide, pointColours = false 
  * shows, the page keeps its height free at the top for the keyboard focus (see `useStickyHeight`).
  * @param {object} props
  * @param {string} props.span Example: "3M".
- * @param {string} props.name The name for screen readers. Example: "Period: 3 months, Aug 30 – Nov 28, 2026".
+ * @param {string} props.name The name for screen readers. Example: "Period: 3 months, 30 Aug – 28 Nov 2026".
  * @param {string} props.dates
  * @param {DayBar[]} props.bars The bars of the window.
  * @param {(bar: DayBar) => string} props.valueText

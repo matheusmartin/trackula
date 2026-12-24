@@ -382,7 +382,7 @@ function dayValue(dayValue, metric) {
 }
 
 /**
- * `label` and the day of `dayValue`. Example: "latest · Oct 10".
+ * `label` and the day of `dayValue`. Example: "latest · 10 Oct".
  * @param {string} label
  * @param {DayValue | null} dayValue
  * @param {Day} today

@@ -161,12 +161,12 @@ describe('MainPage', () => {
     fireEvent.click(screen.getByText('Meditate'));
     await waitUntil(() => valueToday('meditate') === 1);
     expect(view).toBe(MainView.TODAY);
-    await screen.findByText('Meditate: checked on Oct 3.', {}, { timeout: TIMEOUT });
+    await screen.findByText('Meditate: checked on 3 Oct.', {}, { timeout: TIMEOUT });
 
     fireEvent.click(button('Undo'));
 
     await waitUntil(() => valueToday('meditate') === null);
-    expect(screen.queryByText('Meditate: checked on Oct 3.')).toBeNull();
+    expect(screen.queryByText('Meditate: checked on 3 Oct.')).toBeNull();
     // Undo shows no message of its own.
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
@@ -261,7 +261,7 @@ describe('MainPage', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitUntil(() => valueToday('weight') === 81.9);
     expect(screen.queryByRole('slider', { name: 'Weight ruler' })).toBeNull();
-    await screen.findByText('Weight: 81.9 kg on Oct 3.', {}, { timeout: TIMEOUT });
+    await screen.findByText('Weight: 81.9 kg on 3 Oct.', {}, { timeout: TIMEOUT });
   });
 
   test('a group chip shows only its metrics and stays in local storage', async () => {
@@ -408,7 +408,7 @@ describe('MainPage', () => {
     mouseClick(tile);
     mouseClick(tile);
     await waitUntil(() => valueToday('water') === 3);
-    await screen.findByText('Water: 3 glasses on Oct 3.', {}, { timeout: TIMEOUT });
+    await screen.findByText('Water: 3 glasses on 3 Oct.', {}, { timeout: TIMEOUT });
 
     fireEvent.click(button('Undo'));
 

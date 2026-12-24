@@ -215,7 +215,7 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
 }
 
 /**
- * The week of the window end: "this week" if the window ends today, else for example "the week of Oct 5".
+ * The week of the window end: "this week" if the window ends today, else for example "the week of 5 Oct".
  * @param {ZoomWindow} window
  * @returns {string}
  */

@@ -141,13 +141,13 @@ describe('ScorePage', () => {
   test('the Days card shows the month of the window end and its arrows change the month', async () => {
     await showScore('Days');
     expect(screen.getByText(monthTitle(monthOf(today)))).toBeTruthy();
-    expect(screen.getByRole('img', { name: /^Oct 1: score / })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^1 Oct: score / })).toBeTruthy();
     // Today has no value in the sample data: no score yet.
     expect(screen.getByRole('img', { name: `${shortDay(today)}: no score` })).toBeTruthy();
     expect(button('Next month').disabled).toBe(true);
     fireEvent.click(button('Previous month'));
     expect(screen.getByText(monthTitle(monthOf(Day.of(2026, 9, 1))))).toBeTruthy();
-    expect(screen.getByRole('img', { name: /^Sep 30: score / })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^30 Sep: score / })).toBeTruthy();
   });
 
   test('a tap on a bar of the average per day shows its month in the Days card', async () => {
