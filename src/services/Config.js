@@ -1,6 +1,6 @@
 /**
  * The Google values of the app: the OAuth client ID and the Picker API key. They are build values, not values in the
- * code. See README.md, "Configuration".
+ * code. See docs/development.md, "Configuration".
  */
 export class Config {
   /**

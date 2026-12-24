@@ -2,7 +2,7 @@
 
 This file gives the technology of the app, its layers, its project structure and the conventions of the code.
 `docs/product.md` gives the behavior, `docs/design.md` the look and `docs/data-model.md` the sheet format.
-`CLAUDE.md` gives the rules for a change.
+`docs/development.md` gives the commands, the configuration and the deploy, and `CLAUDE.md` the rules for a change.
 
 ## Stack
 
@@ -26,6 +26,8 @@ This file gives the technology of the app, its layers, its project structure and
 - **Charts: SVG.** Each bar, dot and day has a `<title>`, so the browser shows a tooltip.
 - **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `sheets` and `services`, and happy-dom with Testing Library
   for `app` (the projects `logic` and `ui` in `vite.config.js`). **Checks: ESLint, Prettier and the type check.**
+- **Pictures of `README.md`: Playwright and sharp**, only in `scripts/build-screenshots.js`. The app and the tests do not
+  use them.
 - **Hosting: static files.** The deploy (`.github/workflows/deploy.yml`) adds the Content Security Policy to
   `index.html`. It lets the page load code and data only from Google sign-in, the Google Picker and the Sheets API. The
   development server and a local build do not have it. If you add a script, a font or an API from another origin, add
@@ -69,6 +71,8 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   the scripts that the page loads as they are (`splash.js`, `register-sw.js`). `web/sw.js`: the service worker
   template.
 - `design/`: the scripts that make the logo files, the icon font and the emoji list.
+- `scripts/build-screenshots.js`: makes the pictures of `README.md` in `docs/images/`. It runs the app with
+  `FakePlatform`.
 - `package.json` and `package-lock.json`: the packages, with exact versions. `vite.config.js`: the build, the
   development server, the service worker and the test settings. `eslint.config.js`, `.prettierrc.json` and
   `tsconfig.json`: the checks.

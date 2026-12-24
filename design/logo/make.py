@@ -4,7 +4,8 @@ Usage: python3 design/logo/make.py <path to svg2png>
 svg2png is a small macOS tool: svg2png <in.svg> <out.png> <width> <height>. See svg2png.swift.
 Output:
 - design/logo/trackula-icon-512.png: the icon.
-- design/logo/trackula-logo.svg and .png: the icon and the word "Trackula", 1200 x 360, transparent background.
+- design/logo/trackula-logo.svg and docs/images/logo.png: the icon and the word "Trackula", 1200 x 360, transparent
+  background. README.md shows the PNG file.
 All web files are in public/ (WEB). The app bar and the sign-in page also show WEB/logo.svg.
 - WEB/favicon.ico: the icon at 32 x 32 (PNG data), for browsers without SVG icons.
 - WEB/images/icon-192.png and icon-512.png: the icon for the web app manifest (WEB/manifest.webmanifest).
@@ -38,7 +39,7 @@ def main():
         f'<text x="380" y="222" font-family="{FONT}" font-weight="600" font-size="150" letter-spacing="-3" fill="{WORD_COLOR}">Trackula</text></svg>'
     )
     subprocess.run([svg2png, str(ICON), str(OUT / "trackula-icon-512.png"), "512", "512"], check=True)
-    subprocess.run([svg2png, str(logo), str(OUT / "trackula-logo.png"), "1200", "360"], check=True)
+    subprocess.run([svg2png, str(logo), str(ROOT / "docs" / "images" / "logo.png"), "1200", "360"], check=True)
     subprocess.run([svg2png, str(ICON), str(WEB / "favicon.ico"), "32", "32"], check=True)
     images = WEB / "images"
     for size in (192, 512):

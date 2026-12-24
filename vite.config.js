@@ -1,4 +1,4 @@
-// Build, development server and tests. See README.md, "Commands".
+// Build, development server and tests. See docs/development.md, "Commands".
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';

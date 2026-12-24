@@ -1,12 +1,74 @@
 # Trackula: repository rules
 
-Read `README.md` first. It has the overview, the commands and the configuration. This file adds the rules for the
-code.
+Trackula is a web app that tracks daily habits and body measurements. `README.md` tells what it does.
 
+- `docs/development.md` gives the commands, the configuration and the deploy.
 - `docs/product.md` gives the behavior of the app and its words.
 - `docs/design.md` gives the look: the color roles, the tokens, the layout, the components and the number formats.
 - `docs/data-model.md` gives the sheet format and the score rules.
 - `docs/architecture.md` gives the technology, the layers, the project structure and the code conventions.
+
+## The same pattern as Ghostreader
+
+The repository `matheusmartin/ghostreader` is organized in the same way: the logo, the sections and the pictures of the
+README, `docs/development.md` for the developer detail, one more file in `docs/` for each other subject, the pictures in
+`docs/images/`, `scripts/build-screenshots.js`, and the sections "Keep the documentation true", "README.md" and
+"Pictures" of this file. Keep it so. If you change this pattern here, make the same change in Ghostreader if the session
+has that repository. If not, say in your last message that Ghostreader needs it.
+
+## Keep the documentation true
+
+A change is not finished until the documentation agrees with it. Update the documentation in the same commit as the
+change, without being asked. Before you finish, go through this table:
+
+| You changed | Update |
+|---|---|
+| Something that the user sees or does: a screen, a gesture, a chart, the setup | `README.md` and its pictures (below) |
+| The behavior of a screen, or a text for the user | `docs/product.md`, with the words of its list |
+| A command, a requirement, the configuration, the build or the deploy | `docs/development.md` |
+| The sheet format (tabs, columns, values), a goal or a score rule | `docs/data-model.md`; the tables and the steps in `README.md` |
+| A color, a token, a layout or a shared component | `docs/design.md`. If the code does not follow a rule of it yet, add the rule to "Open items" there |
+| A file of the project structure, a layer, a package or a convention | `docs/architecture.md` |
+| The logo | the logo files, with `design/logo/make.py` |
+
+Check each statement against the code. Remove what is no longer true; do not only add. In your last message, say which
+documents and pictures you changed, or that none needed a change.
+
+## README.md
+
+It is for a person who wants to use the app, not for a developer. Keep these sections, in this order:
+
+1. **Logo, title, then what the app does.** The logo is `docs/images/logo.png`, 120 pixels high, above the title. After
+   the title, start directly with the text: no introduction, heading, other picture or table of contents before it. Do
+   not link to the deployed app or mention it in the README.
+2. **How it does it**: short text and one diagram.
+3. **Use the app**: mostly screenshots. No tables, labels or subheadings: a short paragraph, two to four lines, then its
+   pictures in a centered `<p>`, each with `width="150"`. Put two or four pictures in a `<p>`, never more: a phone then
+   shows two in a row, and a computer four. Every picture is 724 × 1324 pixels. The paragraph leads the reader from one
+   part to the next. Do not describe each picture.
+4. **Set up your sheet**: what the user needs, the steps, and how to change the sheet by hand.
+
+Developer detail goes in `docs/development.md`, never in the README. Write in short, simple sentences.
+
+## Pictures
+
+The pictures of the README are in `docs/images/`. `scripts/build-screenshots.js` makes all of them from the app, except
+the logo. Never make or edit one by hand.
+
+- **A screen in a picture looks different now**: make that picture again. Example:
+  `npm run build:screenshots -- today score`. A change to a token or a shared part (the app bar, the navigation, the day
+  cell) can change many pictures: then make all of them, `npm run build:screenshots`.
+- **A new feature that the user sees**: add an entry to `STILLS` in the script, make the picture, and show it in "Use the
+  app".
+- **A feature that is gone**: delete its entry, its picture and its place in the README.
+- **Still pictures only**: no GIF or other moving picture. Describe a gesture in the text.
+- **Sample data only**: the pictures come from `SampleStore` and a fixed day. Never use the sheet of a person. If the
+  sample data changes, make all the pictures again.
+- **The logo**: `design/logo/make.py` makes it. Its word must be readable on the light and the dark pages of GitHub.
+
+Look at every new picture before you commit it. Check that it shows what its paragraph and its `alt` text say, and that
+no animation is half done. Commit only the pictures that needed a change. The script also reports pictures that the
+README does not show, and pictures that are missing.
 
 ## Standards
 
@@ -51,17 +113,6 @@ ESLint checks these rules (`no-restricted-imports` in `eslint.config.js`).
   `src/model/Zoom.js`. A UI test ends with `.test.jsx`.
 - The UI tests use Testing Library (`@testing-library/preact`). Find elements by their role and their name.
 - When you change code that has tests, change or add tests in the same commit.
-
-## Docs
-
-- If you change the sheet format (tabs, columns, values), update `docs/data-model.md` in the same commit.
-- If you change a command, a requirement or the configuration, update `README.md` in the same commit.
-- If you change the behavior of a screen or a text for the user, update `docs/product.md` in the same commit. Use the
-  words of its list.
-- If you change a color, a token, a layout or a shared component, update `docs/design.md` in the same commit. If the
-  code does not follow a rule of it yet, add the rule to "Open items" there.
-- If you add a file to the project structure or change a convention, update `docs/architecture.md` in the same
-  commit.
 
 ## Commits
 
