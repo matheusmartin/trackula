@@ -1,6 +1,8 @@
-/* number_editor.jsx: the value field, the ruler and the buttons. The compact editor is for the Today tiles. */
+/* number_editor.jsx: the value field, the ruler and the buttons. The compact
+   editor is for the Today tiles. */
 .number-editor {
-  /* The frame of an input without the focus: a little of the app colour on the outline colour. */
+  /* The frame of an input without the focus: a little of the app colour on the
+     outline colour. */
   --quiet-border: color-mix(in srgb, var(--primary) 12%, var(--outline));
   display: flex;
   flex-direction: column;
@@ -20,8 +22,9 @@
   gap: var(--space-1);
 }
 
-/* The field has the frame of the ruler: the two inputs of the editor look the same. The frame is a shadow, so that the
-   focus frame of 2 px does not move the text. */
+/* The field has the frame of the ruler: the two inputs of the editor look the
+   same. The frame is a shadow, so that the focus frame of 2 px does not move
+   the text. */
 .number-editor-field {
   box-sizing: border-box;
   inline-size: 128px;
@@ -63,8 +66,9 @@
 }
 
 /*
- * The ruler: a strip of ticks that moves, and a needle in the middle. One tick is 9 px, as TICK in number_editor.jsx.
- * The frame is a shadow, so that the focus frame of 2 px does not move the ticks.
+ * The ruler: a strip of ticks that moves, and a needle in the middle. One tick
+ * is 9 px, as TICK in number_editor.jsx. The frame is a shadow, so that the
+ * focus frame of 2 px does not move the ticks.
  */
 .ruler {
   position: relative;
@@ -90,7 +94,8 @@
   box-shadow: inset 0 0 0 2px var(--primary);
 }
 
-/* The strip starts at the middle of the ruler. Each tick is at its own place on the strip. */
+/* The strip starts at the middle of the ruler. Each tick is at its own place on
+   the strip. */
 .ruler-strip {
   position: absolute;
   inset-block: 0;
@@ -116,7 +121,8 @@
   background-color: var(--on-surface-variant);
 }
 
-/* The start value: a tick over the full height, 2 px wide as the needle, in the colour of secondary text. */
+/* The start value: a tick over the full height, 2 px wide as the needle, in the
+   colour of secondary text. */
 .ruler-start {
   position: absolute;
   inset-block: 0;
@@ -125,7 +131,8 @@
   background-color: var(--on-surface-variant);
 }
 
-/* The labels have no space above and below: 14 px is the natural height of Roboto at 12 px. */
+/* The labels have no space above and below: 14 px is the natural height of
+   Roboto at 12 px. */
 .ruler-label {
   position: absolute;
   inset-block-start: 28px;
@@ -150,7 +157,8 @@
   background-color: var(--primary);
 }
 
-/* Close and Clear: text buttons of Material 3, 40 px high in a touch target of 48 px. */
+/* Close and Clear: text buttons of Material 3, 40 px high in a touch target of
+   48 px. */
 .number-editor-actions {
   display: flex;
   align-items: center;

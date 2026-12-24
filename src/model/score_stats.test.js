@@ -61,7 +61,12 @@ describe('ScoreStats', () => {
     expect(parts.get('body')).toEqual([10, 20, null, null, null, null, null]);
     const average = countStats(total, range(0, 14)).weekdayAverages;
     for (const i of [0, 1]) {
-      expect([...parts.values()].reduce((sum, p) => sum + /** @type {number} */ (p[i]), 0)).toBe(average[i]);
+      expect(
+        [...parts.values()].reduce(
+          (sum, p) => sum + /** @type {number} */ (p[i]),
+          0,
+        ),
+      ).toBe(average[i]);
     }
   });
 
@@ -70,12 +75,17 @@ describe('ScoreStats', () => {
       [day(0), 4],
       [day(7), 6],
     ]);
-    const parts = groupWeekdayParts(total, new Map([['habits', total]]), range(7, 7));
+    const parts = groupWeekdayParts(
+      total,
+      new Map([['habits', total]]),
+      range(7, 7),
+    );
     expect(parts.get('habits')?.[0]).toBe(6);
   });
 
   test('weeklyAverages give the average score of the same weekdays of each week', () => {
-    // day(29) is the Tuesday of the 5th week: each week counts its Monday and Tuesday.
+    // day(29) is the Tuesday of the 5th week: each week counts its Monday and
+    // Tuesday.
     const habits = new Map([
       [day(0), 50],
       [day(1), 100],
@@ -93,9 +103,16 @@ describe('ScoreStats', () => {
       day(29),
       4,
     );
-    // The 3rd week has no score of habits: null. The Wednesday day(2) does not count.
+    // The 3rd week has no score of habits: null. The Wednesday day(2) does not
+    // count.
     expect(averages).toEqual(new Map([['habits', [75, 40, null, 10, 60]]]));
-    expect(weekMondays(day(29), 4)).toEqual([day(0), day(7), day(14), day(21), day(28)]);
+    expect(weekMondays(day(29), 4)).toEqual([
+      day(0),
+      day(7),
+      day(14),
+      day(21),
+      day(28),
+    ]);
   });
 
   test('monthlyAverages give the average score of each month up to the end', () => {
@@ -116,7 +133,8 @@ describe('ScoreStats', () => {
       Day.of(2026, 11, 10),
       3,
     );
-    // August to November. September has no score: null. 11 November is after the end.
+    // August to November. September has no score: null. 11 November is after
+    // the end.
     expect(averages).toEqual(new Map([['habits', [20, null, 15, 20]]]));
   });
 

@@ -26,11 +26,15 @@ describe('Route', () => {
       '#/metrics/fix/7',
       '#/metrics/restore/old_id',
     ]);
-    for (const r of routes) expect(Route.parse(r.hash).equals(r)).toBe(true);
+    for (const r of routes) {
+      expect(Route.parse(r.hash).equals(r)).toBe(true);
+    }
   });
 
   test('a metric with the id "new" has its own edit address', () => {
-    expect(Route.parse('#/metrics/edit/new').equals(Route.editMetric('new'))).toBe(true);
+    expect(
+      Route.parse('#/metrics/edit/new').equals(Route.editMetric('new')),
+    ).toBe(true);
     expect(Route.parse('#/metrics/new').equals(Route.NEW_METRIC)).toBe(true);
   });
 

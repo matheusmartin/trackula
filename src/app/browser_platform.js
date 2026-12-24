@@ -1,6 +1,14 @@
-// The Platform of the browser. Only main.jsx uses it: the UI tests use a fake (testing/fake_platform.js).
+// The Platform of the browser. Only main.jsx uses it: the UI tests use a fake
+// (testing/fake_platform.js).
 import { Config } from '../services/config.js';
-import { currentHash, currentIndex, historyBack, onHistoryChange, pushHash, replaceHash } from '../services/history.js';
+import {
+  currentHash,
+  currentIndex,
+  historyBack,
+  onHistoryChange,
+  pushHash,
+  replaceHash,
+} from '../services/history.js';
 import { pickSpreadsheet } from '../services/picker.js';
 import { readPref, writePref } from '../services/prefs.js';
 import { Session as GoogleSession } from '../services/session.js';
@@ -14,22 +22,25 @@ import { today } from '../services/today.js';
  * @implements {Session}
  */
 class BrowserSession {
-  /** @type {GoogleSession} */
-  #google;
+  /**
+   * @type {GoogleSession}
+   * @private
+   */
+  google;
 
   /** @param {GoogleSession} google */
   constructor(google) {
-    this.#google = google;
+    this.google = google;
   }
 
   /** @returns {boolean} True if the access token expired. */
   get expired() {
-    return this.#google.expired;
+    return this.google.expired;
   }
 
   /** @returns {Promise<string | null>} */
   pickSpreadsheet() {
-    return pickSpreadsheet(this.#google.accessToken);
+    return pickSpreadsheet(this.google.accessToken);
   }
 
   /**
@@ -37,7 +48,7 @@ class BrowserSession {
    * @returns {Promise<void>}
    */
   prepare(spreadsheetId) {
-    return this.#google.store(spreadsheetId).ensureTabs();
+    return this.google.store(spreadsheetId).ensureTabs();
   }
 
   /**
@@ -45,12 +56,13 @@ class BrowserSession {
    * @returns {Store}
    */
   store(spreadsheetId) {
-    return this.#google.store(spreadsheetId);
+    return this.google.store(spreadsheetId);
   }
 }
 
 /**
- * The {@link Platform} of the browser. It reads the pointer of the device when the module loads.
+ * The {@link Platform} of the browser. It reads the pointer of the device when
+ * the module loads.
  * @type {Platform}
  */
 export const browserPlatform = {
@@ -68,12 +80,15 @@ export const browserPlatform = {
     onChange: onHistoryChange,
   },
   async signIn(selectAccount) {
-    return new BrowserSession(await GoogleSession.signIn(selectAccount, browserPlatform.config));
+    return new BrowserSession(
+      await GoogleSession.signIn(selectAccount, browserPlatform.config),
+    );
   },
 };
 
 /**
- * True if the main pointer of the device is precise, as a mouse or a touchpad: the CSS media query `pointer: fine`.
+ * True if the main pointer of the device is precise, as a mouse or a touchpad:
+ * the CSS media query `pointer: fine`.
  * @returns {boolean}
  */
 function hasFinePointer() {

@@ -1,6 +1,7 @@
 /* dialog.jsx. */
-/* A Material 3 alert dialog: in the middle of the window, with 28 px corners. It is on a scrim of 60% black, and it
-   is 280 to 560 px wide, with a space of 35 px or more at each side. */
+/* A Material 3 alert dialog: in the middle of the window, with 28 px corners.
+   It is on a scrim of 60% black, and it is 280 to 560 px wide, with a space of
+   35 px or more at each side. */
 .alert-dialog {
   position: fixed;
   inset: 0;

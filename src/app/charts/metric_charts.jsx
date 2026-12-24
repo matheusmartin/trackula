@@ -1,4 +1,5 @@
-// The key numbers and the charts of one metric in the time window of the detail screen.
+// The key numbers and the charts of one metric in the time window of the detail
+// screen.
 import { CheckMetric } from '../../model/metric.js';
 import {
   dayLabel,
@@ -31,27 +32,32 @@ import './metric_charts.css';
 /** @import { JSX } from 'preact' */
 /** @import { Day } from '../../model/day.js' */
 /** @import { Metric, NumberMetric } from '../../model/metric.js' */
-/** @import { CountStats, DayValue, NumberStats, CheckStats } from '../../model/stats.js' */
+/** @import { CountStats, DayValue, NumberStats } from '../../model/stats.js' */
+/** @import { CheckStats } from '../../model/stats.js' */
 /** @import { ZoomBar, ZoomWindow } from '../../model/zoom.js' */
 /** @import { ChartItem } from './chart_parts.jsx' */
 
 /**
- * The key numbers and the charts of one metric in the time `window` of the detail screen. The score has its own
- * numbers and charts: see `ScoreCharts`.
+ * The key numbers and the charts of one metric in the time `window` of the
+ * detail screen. The score has its own numbers and charts: see `ScoreCharts`.
  *
- * - `values`: the value of each day with a value. For check metrics: 1 for `x`, as the rate bars expect.
- * - `points`: the points of the metric on each day that it counts in the score. See `pointsByMetric`. The streaks and
- *   the strength of a check metric use them: they count the days that reach the goal.
- * - `onBar`: a click on a bar over time calls it with the bar. Example: the calendar shows the month of the bar.
+ * - `values`: the value of each day with a value. For check metrics: 1 for `x`,
+ *   as the rate bars expect.
+ * - `points`: the points of the metric on each day that it counts in the score.
+ *   See `pointsByMetric`. The streaks and the strength of a check metric use
+ *   them: they count the days that reach the goal.
+ * - `onBar`: a click on a bar over time calls it with the bar. Example: the
+ *   calendar shows the month of the bar.
  *
- * Today is not over: without a value on today, the key numbers and the charts do not count today. See
- * `withoutOpenToday`.
+ * Today is not over: without a value on today, the key numbers and the charts
+ * do not count today. See `withoutOpenToday`.
  * @param {object} props
  * @param {Metric} props.metric
  * @param {ZoomWindow} props.window
  * @param {Map<Day, number>} props.values
  * @param {Map<Day, number>} props.points
- * @param {((bar: ZoomBar) => void) | null} [props.onBar] Default: null, no clicks.
+ * @param {((bar: ZoomBar) => void) | null} [props.onBar] Default: null, no
+ *     clicks.
  * @returns {JSX.Element}
  */
 export function MetricCharts({ metric, window, values, points, onBar = null }) {
@@ -59,7 +65,8 @@ export function MetricCharts({ metric, window, values, points, onBar = null }) {
   /** @type {JSX.Element} */
   let content;
   if (values.size === 0) {
-    // No value on any day: one card that tells what to do, not many empty charts.
+    // No value on any day: one card that tells what to do, not many empty
+    // charts.
     content = <NoData score={false} />;
   } else if (metric instanceof CheckMetric) {
     content = (
@@ -108,7 +115,9 @@ export function NoData({ score }) {
   return (
     <div class="metric-charts-no-data">
       <Symbol name="show_chart" size={32} colour="var(--on-surface-variant)" />
-      <h3 class="metric-charts-no-data-title title-medium">{score ? 'No score yet' : 'No values yet'}</h3>
+      <h3 class="metric-charts-no-data-title title-medium">
+        {score ? 'No score yet' : 'No values yet'}
+      </h3>
       <p class="metric-charts-no-data-text body-medium">
         {score
           ? 'Record a day on the Today page. Then the score and its charts show here.'
@@ -127,19 +136,24 @@ export function unitName(window) {
   return window.unit.toLowerCase();
 }
 
-/** The sentence of a bar chart that shows a month in the calendar on a click. */
+/**
+ * The sentence of a bar chart that shows a month in the calendar on a click.
+ */
 const BAR_TAP = 'Tap a bar to show its month in the calendar.';
 
 /**
  * The options of {@link timeBarItem}.
  * @typedef {object} TimeBarOptions
- * @property {boolean} [fixedScale] True: the top of the scale comes from all bars, so that it does not change while
- *   the window moves. For sums. Default: false.
+ * @property {boolean} [fixedScale] True: the top of the scale comes from all
+ *     bars, so that it does not change while the window moves. For sums.
+ *     Default: false.
  * @property {boolean} [showsRange] Default: false.
- * @property {number | null} [max] Fixes the top of the scale, for example 100 for percentages. Default: null.
- * @property {(value: number) => string} [format] The text of a value. Default: at most 1 decimal.
- * @property {((bar: ZoomBar) => void) | null} [onBar] A click on a bar calls it. The description then tells it.
- *   Default: null, no clicks.
+ * @property {number | null} [max] Fixes the top of the scale, for example 100
+ *     for percentages. Default: null.
+ * @property {(value: number) => string} [format] The text of a value. Default:
+ *     at most 1 decimal.
+ * @property {((bar: ZoomBar) => void) | null} [onBar] A click on a bar calls
+ *     it. The description then tells it. Default: null, no clicks.
  */
 
 /**
@@ -158,22 +172,43 @@ export function timeBarItem(
   window,
   values,
   aggregate,
-  { fixedScale = false, showsRange = false, max = null, format = (v) => formatNumber(v), onBar = null } = {},
+  {
+    fixedScale = false,
+    showsRange = false,
+    max = null,
+    format = (v) => formatNumber(v),
+    onBar = null,
+  } = {},
 ) {
   return {
     key: title,
     wide: true,
     content: () => {
-      const bars = zoomBars(values, aggregate, window.allStarts, window.unit, window.first, window.today);
+      const bars = zoomBars(
+        values,
+        aggregate,
+        window.allStarts,
+        window.unit,
+        window.first,
+        window.today,
+      );
       const all = bars.flatMap((b) => (b.value == null ? [] : [b.value]));
-      // A window without bars, for example with values only after today: the card says that there are no values.
+      // A window without bars, for example with values only after today: the
+      // card says that there are no values.
       const starts = window.starts;
-      const firstInView = starts.length === 0 ? -1 : window.allStarts.indexOf(starts[0]);
+      const firstInView =
+        starts.length === 0 ? -1 : window.allStarts.indexOf(starts[0]);
       return (
         <TimeBars
           title={title}
-          description={onBar == null ? description : `${description} ${BAR_TAP}`}
-          bars={firstInView < 0 ? [] : bars.slice(firstInView, firstInView + starts.length)}
+          description={
+            onBar == null ? description : `${description} ${BAR_TAP}`
+          }
+          bars={
+            firstInView < 0
+              ? []
+              : bars.slice(firstInView, firstInView + starts.length)
+          }
           barUnit={window.unit}
           format={format}
           max={max ?? (fixedScale && all.length > 0 ? Math.max(...all) : null)}
@@ -186,12 +221,14 @@ export function timeBarItem(
 }
 
 /**
- * The charts of a check metric. The streaks and the strength follow the goal: with the goal `no`, a streak is a run of
- * days without `x`. Examples: "current streak", "current streak without x".
+ * The charts of a check metric. The streaks and the strength follow the goal:
+ * with the goal `no`, a streak is a run of days without `x`. Examples: "current
+ * streak", "current streak without x".
  * @param {object} props
  * @param {CheckMetric} props.metric
  * @param {ZoomWindow} props.window
- * @param {Day[]} props.days The days of the window, without today if today has no value.
+ * @param {Day[]} props.days The days of the window, without today if today has
+ *     no value.
  * @param {Map<Day, number>} props.values
  * @param {CheckStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
@@ -208,7 +245,9 @@ function CheckCharts({ metric, window, days, values, stats, onBar }) {
           ['checked days', formatNumber(stats.checked)],
           ['rate', formatPercent(stats.rate)],
           [
-            window.atEnd ? `current streak${without}` : `streak${without} on ${dayText(window.to, window.today)}`,
+            window.atEnd
+              ? `current streak${without}`
+              : `streak${without} on ${dayText(window.to, window.today)}`,
             formatDays(stats.currentStreak),
           ],
           [`longest streak${without}`, formatDays(stats.longestStreak)],
@@ -282,7 +321,8 @@ function CheckCharts({ metric, window, days, values, stats, onBar }) {
 }
 
 /**
- * `value` with at most `decimals` decimals and the unit of `metric`. Example: "82.1 kg".
+ * `value` with at most `decimals` decimals and the unit of `metric`. Example:
+ * "82.1 kg".
  * @param {number} value
  * @param {NumberMetric} metric
  * @param {number} [decimals] Default: 1.
@@ -296,7 +336,8 @@ function withMetricUnit(value, metric, decimals = 1) {
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {ZoomWindow} props.window
- * @param {Day[]} props.days The days of the window, without today if today has no value.
+ * @param {Day[]} props.days The days of the window, without today if today has
+ *     no value.
  * @param {Map<Day, number>} props.values
  * @param {CountStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
@@ -313,17 +354,26 @@ function CountCharts({ metric, window, days, values, stats, onBar }) {
           ['per day', average == null ? '–' : withMetricUnit(average, metric)],
           [
             dayLabel('best day', best?.day ?? null, window.today),
-            best == null ? '–' : formatFixed(best.value, stepDecimals(metric.step)),
+            best == null
+              ? '–'
+              : formatFixed(best.value, stepDecimals(metric.step)),
           ],
           ['days recorded', formatNumber(stats.logged)],
         ]}
       />
       <ChartGrid
         items={[
-          timeBarItem('Totals', `The total of each ${unitName(window)}.`, window, values, Aggregate.SUM, {
-            fixedScale: true,
-            onBar,
-          }),
+          timeBarItem(
+            'Totals',
+            `The total of each ${unitName(window)}.`,
+            window,
+            values,
+            Aggregate.SUM,
+            {
+              fixedScale: true,
+              onBar,
+            },
+          ),
           {
             key: 'running',
             wide: true,
@@ -360,7 +410,10 @@ function CountCharts({ metric, window, days, values, stats, onBar }) {
               <BarChart
                 title="Distribution (days)"
                 description="The number of days with each value."
-                bars={stats.distribution.map((d) => ({ label: formatNumber(d.value), value: d.days }))}
+                bars={stats.distribution.map((d) => ({
+                  label: formatNumber(d.value),
+                  value: d.days,
+                }))}
               />
             ),
           },
@@ -371,20 +424,24 @@ function CountCharts({ metric, window, days, values, stats, onBar }) {
 }
 
 /**
- * The value of `dayValue` with the unit of `metric`, or "–" if there is no value.
+ * The value of `dayValue` with the unit of `metric`, or "–" if there is no
+ * value.
  * @param {DayValue | null} dayValue
  * @param {NumberMetric} metric
  * @returns {string}
  */
 function dayValue(dayValue, metric) {
-  return dayValue == null ? '–' : formatValue(dayValue.value, metric.step, metric.unit);
+  return dayValue == null
+    ? '–'
+    : formatValue(dayValue.value, metric.step, metric.unit);
 }
 
 /**
  * @param {object} props
  * @param {NumberMetric} props.metric
  * @param {ZoomWindow} props.window
- * @param {Day[]} props.days The days of the window, without today if today has no value.
+ * @param {Day[]} props.days The days of the window, without today if today has
+ *     no value.
  * @param {Map<Day, number>} props.values
  * @param {NumberStats} props.stats
  * @param {((bar: ZoomBar) => void) | null} props.onBar
@@ -396,11 +453,28 @@ function NumberCharts({ metric, window, days, values, stats, onBar }) {
     <>
       <KeyNumbers
         items={[
-          [dayLabel('latest', stats.latest?.day ?? null, window.today), dayValue(stats.latest, metric)],
-          ['change', stats.change == null ? '–' : formatValueChange(stats.change, metric.step, metric.unit)],
-          [dayLabel('lowest', stats.low?.day ?? null, window.today), dayValue(stats.low, metric)],
-          [dayLabel('highest', stats.high?.day ?? null, window.today), dayValue(stats.high, metric)],
-          ['average', average == null ? '–' : withMetricUnit(average, metric, 2)],
+          [
+            dayLabel('latest', stats.latest?.day ?? null, window.today),
+            dayValue(stats.latest, metric),
+          ],
+          [
+            'change',
+            stats.change == null
+              ? '–'
+              : formatValueChange(stats.change, metric.step, metric.unit),
+          ],
+          [
+            dayLabel('lowest', stats.low?.day ?? null, window.today),
+            dayValue(stats.low, metric),
+          ],
+          [
+            dayLabel('highest', stats.high?.day ?? null, window.today),
+            dayValue(stats.high, metric),
+          ],
+          [
+            'average',
+            average == null ? '–' : withMetricUnit(average, metric, 2),
+          ],
           ['days recorded', formatNumber(stats.logged)],
         ]}
       />
@@ -433,7 +507,10 @@ function NumberCharts({ metric, window, days, values, stats, onBar }) {
               <BarChart
                 title="Distribution (days)"
                 description="The number of days in each value range. The label is the start of the range."
-                bars={stats.histogram.map((bin) => ({ label: formatNumber(bin.from), value: bin.days }))}
+                bars={stats.histogram.map((bin) => ({
+                  label: formatNumber(bin.from),
+                  value: bin.days,
+                }))}
               />
             ),
           },

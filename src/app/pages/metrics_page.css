@@ -1,5 +1,5 @@
-/* metrics_page.jsx: one column, at most --form-width wide, in the middle. With 2 panes: the list on the left and the
-   form on the right, both at the top. */
+/* metrics_page.jsx: one column, at most --form-width wide, in the middle. With
+   2 panes: the list on the left and the form on the right, both at the top. */
 .metrics-page {
   display: flex;
   flex-direction: column;

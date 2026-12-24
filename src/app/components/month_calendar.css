@@ -1,5 +1,5 @@
-/* month_calendar.jsx: the Days card of the detail screen. The month bar with its arrows, 1 to 3 months side by side,
-   the editor and the legend. */
+/* month_calendar.jsx: the Days card of the detail screen. The month bar with
+   its arrows, 1 to 3 months side by side, the editor and the legend. */
 .month-calendar {
   display: flex;
   flex-direction: column;
@@ -24,7 +24,8 @@
   text-align: center;
 }
 
-/* The months side by side. A side swipe goes to the page code, and a vertical swipe scrolls. */
+/* The months side by side. A side swipe goes to the page code, and a vertical
+   swipe scrolls. */
 .month-calendar-months {
   display: flex;
   justify-content: center;

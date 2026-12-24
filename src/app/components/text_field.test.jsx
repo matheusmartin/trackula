@@ -8,21 +8,33 @@ describe('TextField', () => {
   test('the label is the name of the field, and each input gives the new text', () => {
     /** @type {string[]} */
     const texts = [];
-    render(<TextField label="Name" value="" onChange={(text) => texts.push(text)} />);
+    render(
+      <TextField label="Name" value="" onChange={(text) => texts.push(text)} />,
+    );
 
-    fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Water' } });
+    fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), {
+      target: { value: 'Water' },
+    });
 
     expect(texts).toEqual(['Water']);
   });
 
   test('an error shows below the field and describes it', () => {
-    render(<TextField label="Step" value="0" error="Enter a step above 0." onChange={() => {}} />);
+    render(
+      <TextField
+        label="Step"
+        value="0"
+        error="Enter a step above 0."
+        onChange={() => {}}
+      />,
+    );
     const field = screen.getByRole('textbox', { name: 'Step' });
 
     expect(field.getAttribute('aria-invalid')).toBe('true');
-    expect(document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
-      'Enter a step above 0.',
-    );
+    expect(
+      document.getElementById(field.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe('Enter a step above 0.');
   });
 
   test('Enter goes to the next field of the group, and on the last field it leaves the field', () => {

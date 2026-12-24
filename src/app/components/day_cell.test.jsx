@@ -42,7 +42,13 @@ const weight = new NumberMetric({
  * @param {number | null} [previous] The value before `day`. Default: null.
  * @returns {HTMLElement}
  */
-function showCell(metric, value, day = today, onClick = () => {}, previous = null) {
+function showCell(
+  metric,
+  value,
+  day = today,
+  onClick = () => {},
+  previous = null,
+) {
   const { container } = render(
     <DayCell
       metric={metric}
@@ -70,7 +76,9 @@ describe('DayCell', () => {
 
   test('a number has the full gradient with any points, and the name tells the value and the points', () => {
     const cell = showCell(water, 5);
-    expect(cell.getAttribute('aria-label')).toBe('Water, 3 Oct: 5 glasses, 0.6 points');
+    expect(cell.getAttribute('aria-label')).toBe(
+      'Water, 3 Oct: 5 glasses, 0.6 points',
+    );
     expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
     expect(cell.style.getPropertyValue('--cell-fill')).toBe('1');
     expect(cell.textContent).toBe('5');
@@ -78,21 +86,29 @@ describe('DayCell', () => {
 
   test('a value over a limit also has the full gradient, and the name says the limit', () => {
     const cell = showCell(coffee, 3);
-    expect(cell.getAttribute('aria-label')).toBe('Coffee, 3 Oct: 3 cups, over the limit, 0 points');
+    expect(cell.getAttribute('aria-label')).toBe(
+      'Coffee, 3 Oct: 3 cups, over the limit, 0 points',
+    );
     expect(cell.className).toBe('day-cell day-cell-value day-cell-full');
   });
 
   test('a value out of the range of between gets 1 point if it is nearer to the range than the value before', () => {
     const nearer = showCell(weight, 112.6, today, () => {}, 112.75);
-    expect(nearer.getAttribute('aria-label')).toBe('Weight, 3 Oct: 112.6 kg, over the limit, 1 point');
+    expect(nearer.getAttribute('aria-label')).toBe(
+      'Weight, 3 Oct: 112.6 kg, over the limit, 1 point',
+    );
     cleanup();
     const farther = showCell(weight, 113.4, today, () => {}, 112.6);
-    expect(farther.getAttribute('aria-label')).toBe('Weight, 3 Oct: 113.4 kg, over the limit, 0 points');
+    expect(farther.getAttribute('aria-label')).toBe(
+      'Weight, 3 Oct: 113.4 kg, over the limit, 0 points',
+    );
   });
 
   test('a check cell has no text: an x is full, and a day without x has only a border', () => {
     const checked = showCell(read, 1);
-    expect(checked.getAttribute('aria-label')).toBe('Read, 3 Oct: checked, 1 point');
+    expect(checked.getAttribute('aria-label')).toBe(
+      'Read, 3 Oct: checked, 1 point',
+    );
     expect(checked.className).toBe('day-cell day-cell-value day-cell-full');
     expect(checked.textContent).toBe('');
     cleanup();
@@ -144,6 +160,8 @@ describe('ScoreCell', () => {
     const cell = screen.getByRole('img', { name: '3 Oct: score 62.5%' });
     expect(cell.textContent).toBe('62.5');
     expect(cell.style.getPropertyValue('--cell-fill')).toBe('0.475');
-    expect(screen.getByRole('img', { name: '2 Oct: no score' }).className).toBe('day-cell day-cell-none');
+    expect(screen.getByRole('img', { name: '2 Oct: no score' }).className).toBe(
+      'day-cell day-cell-none',
+    );
   });
 });

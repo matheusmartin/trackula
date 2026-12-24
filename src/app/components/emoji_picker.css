@@ -1,5 +1,6 @@
-/* emoji_picker.jsx: a grid of emojis. 6 rows of 48 px show, and the grid scrolls. Each column is 48 px or wider. The
-   border and a padding of 3 px (GRID_PADDING) put the first row 4 px below the top edge. */
+/* emoji_picker.jsx: a grid of emojis. 6 rows of 48 px show, and the grid
+   scrolls. Each column is 48 px or wider. The border and a padding of 3 px
+   (GRID_PADDING) put the first row 4 px below the top edge. */
 .emoji-grid {
   position: relative;
   box-sizing: border-box;
@@ -17,8 +18,9 @@
   scrollbar-color: var(--outline-variant) transparent;
 }
 
-/* A square button with an emoji. The emoji fills a little more than half of the button. The emoji fonts come first:
-   some text fonts have black and white glyphs for some emojis, for example ©️. */
+/* A square button with an emoji. The emoji fills a little more than half of the
+   button. The emoji fonts come first: some text fonts have black and white
+   glyphs for some emojis, for example ©️. */
 .emoji-button {
   box-sizing: border-box;
   inline-size: auto;
@@ -29,18 +31,21 @@
   border-radius: 10px;
   color: var(--on-surface);
   background-color: transparent;
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', var(--font);
+  font-family:
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', var(--font);
   font-size: 26px;
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0;
   white-space: nowrap;
-  /* The browser lays out and draws only the emojis near the visible part of the grid. */
+  /* The browser lays out and draws only the emojis near the visible part of the
+     grid. */
   content-visibility: auto;
   contain-intrinsic-size: auto var(--touch-target);
 }
 
-/* The selected emoji: a frame in the theme colour, on the colour of a selected chip. */
+/* The selected emoji: a frame in the theme colour, on the colour of a selected
+   chip. */
 .emoji-button-selected {
   border-color: var(--primary);
   background-color: var(--primary-container);

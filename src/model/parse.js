@@ -1,7 +1,12 @@
 // Reads and checks the `Metrics` and `Log` tabs. See docs/data-model.md.
 import { Day } from './day.js';
 import { LogTable } from './log_entry.js';
-import { CHECK_VALUE, CheckMetric, NumberGoal, NumberMetric } from './metric.js';
+import {
+  CHECK_VALUE,
+  CheckMetric,
+  NumberGoal,
+  NumberMetric,
+} from './metric.js';
 import { InvalidMetricRow, MetricsTable } from './metrics_table.js';
 import { numberText, parseNumber } from './numbers.js';
 
@@ -9,34 +14,52 @@ import { numberText, parseNumber } from './numbers.js';
 /** @import { Metric } from './metric.js' */
 
 /**
- * A cell value as the Sheets API gives it. Null is an empty cell. An unchecked checkbox is `false`.
+ * A cell value as the Sheets API gives it. Null is an empty cell. An unchecked
+ * checkbox is `false`.
  * @typedef {string | number | boolean | null} Cell
  */
 
-/** The title of the `Metrics` tab. Exact case: the app finds the tabs by title. See docs/data-model.md. */
+/**
+ * The title of the `Metrics` tab. Exact case: the app finds the tabs by title.
+ * See docs/data-model.md.
+ */
 export const METRICS_TITLE = 'Metrics';
 
 /** The title of the `Log` tab. Exact case: the app finds the tabs by title. */
 export const LOG_TITLE = 'Log';
 
 /**
- * The name of the kind `check` in old app versions. The app reads it as `check`, and a save of the row writes `check`.
+ * The name of the kind `check` in old app versions. The app reads it as
+ * `check`, and a save of the row writes `check`.
  */
 const OLD_CHECK_KIND = 'yesno';
 
 /**
- * Column names of the `Metrics` tab, in the order the app creates them. All are required, except `goal`: older sheets
- * do not have it. Without the column, each row has no goal, so each row is invalid: the metrics screen can fix the
- * rows, and its first save adds the column. The app ignores other columns, for example `per_day` and `active` of
- * older sheets. Do not change this list.
+ * Column names of the `Metrics` tab, in the order the app creates them. All are
+ * required, except `goal`: older sheets do not have it. Without the column,
+ * each row has no goal, so each row is invalid: the metrics screen can fix the
+ * rows, and its first save adds the column. The app ignores other columns, for
+ * example `per_day` and `active` of older sheets. Do not change this list.
  * @type {string[]}
  */
-export const metricsHeader = ['id', 'name', 'kind', 'unit', 'step', 'group', 'icon', 'goal'];
+export const metricsHeader = [
+  'id',
+  'name',
+  'kind',
+  'unit',
+  'step',
+  'group',
+  'icon',
+  'goal',
+];
 
 /** The columns of {@link metricsHeader} that a `Metrics` tab must have. */
 const requiredMetricsColumns = metricsHeader.filter((name) => name !== 'goal');
 
-/** Thrown when a header row does not contain a required column. The message is the text for the user. */
+/**
+ * Thrown when a header row does not contain a required column. The message is
+ * the text for the user.
+ */
 export class HeaderException extends Error {
   /**
    * @param {string} tab
@@ -49,13 +72,19 @@ export class HeaderException extends Error {
     this.missing = missing;
   }
 
-  /** @returns {string} The message only, without the class name. The app shows this text. */
+  /**
+   * @returns {string} The message only, without the class name. The app shows
+   *     this text.
+   */
   toString() {
     return this.message;
   }
 }
 
-/** Thrown when a row of the `Metrics` tab is not valid. The message tells the problem, for the user. */
+/**
+ * Thrown when a row of the `Metrics` tab is not valid. The message tells the
+ * problem, for the user.
+ */
 export class InvalidMetricException extends Error {
   /** @param {string} message */
   constructor(message) {
@@ -63,7 +92,10 @@ export class InvalidMetricException extends Error {
     this.name = 'InvalidMetricException';
   }
 
-  /** @returns {string} The message only, without the class name. The app shows this text. */
+  /**
+   * @returns {string} The message only, without the class name. The app shows
+   *     this text.
+   */
   toString() {
     return this.message;
   }
@@ -72,7 +104,8 @@ export class InvalidMetricException extends Error {
 const idPattern = /^[a-z0-9_-]+$/;
 
 /**
- * True if `id` is a valid metric id: lowercase letters, digits, `_` and `-`. Example: `morning_teeth`.
+ * True if `id` is a valid metric id: lowercase letters, digits, `_` and `-`.
+ * Example: `morning_teeth`.
  * @param {string} id
  * @returns {boolean}
  */
@@ -81,7 +114,8 @@ export function isValidMetricId(id) {
 }
 
 /**
- * Parses the `Metrics` tab. `rows` includes the header row. Throws a {@link HeaderException} if a column is missing.
+ * Parses the `Metrics` tab. `rows` includes the header row. Throws a
+ * {@link HeaderException} if a column is missing.
  * @param {Cell[][]} rows
  * @returns {MetricsTable}
  */
@@ -129,15 +163,18 @@ export function parseMetrics(rows) {
     columns,
     width: (rows[0] ?? []).length,
     invalid,
-    // The Sheets API omits the empty rows at the end. A row with only unchecked checkboxes is not empty in Sheets.
+    // The Sheets API omits the empty rows at the end. A row with only unchecked
+    // checkboxes is not empty in Sheets.
     lastRow: Math.max(rows.length, 1),
   });
 }
 
 /**
- * The metric of the `Metrics` row `cells`, with the id `id`. The keys of `cells` are the lowercase header names, as in
- * {@link metricsHeader}. Throws an {@link InvalidMetricException} with the problem if the row is not valid. The app
- * checks the values of its metrics form with this function, so that the form and the parser accept the same rows.
+ * The metric of the `Metrics` row `cells`, with the id `id`. The keys of
+ * `cells` are the lowercase header names, as in {@link metricsHeader}. Throws
+ * an {@link InvalidMetricException} with the problem if the row is not valid.
+ * The app checks the values of its metrics form with this function, so that the
+ * form and the parser accept the same rows.
  * @param {string} id
  * @param {Map<string, Cell>} cells
  * @returns {Metric}
@@ -147,8 +184,8 @@ export function parseMetricRow(id, cells) {
 }
 
 /**
- * The metric of `row`. `id` is valid. Throws an {@link InvalidMetricException} with the problem if the row is not
- * valid.
+ * The metric of `row`. `id` is valid. Throws an {@link InvalidMetricException}
+ * with the problem if the row is not valid.
  * @param {MetricRow} row
  * @param {string} id
  * @returns {Metric}
@@ -158,14 +195,22 @@ function metric(row, id) {
   const group = row.text('group');
   const icon = row.text('icon');
   if (icon === null) {
-    throw new InvalidMetricException('no icon. Use a Material Symbols name, such as "water_drop", or an emoji.');
+    throw new InvalidMetricException(
+      'no icon. Use a Material Symbols name, such as "water_drop", or an emoji.',
+    );
   }
   const goal = row.cell('goal');
   const kind = row.text('kind');
   switch (kind) {
     case 'check':
     case OLD_CHECK_KIND:
-      return new CheckMetric({ id, name, icon, group, goalIsYes: checkGoal(goal) });
+      return new CheckMetric({
+        id,
+        name,
+        icon,
+        group,
+        goalIsYes: checkGoal(goal),
+      });
     case 'number':
     case 'count': {
       const step = row.number('step');
@@ -186,63 +231,92 @@ function metric(row, id) {
 }
 
 /**
- * The goal of a check metric in the `goal` `cell`: true for `yes`, false for `no`. Throws an
- * {@link InvalidMetricException} if the cell is empty or has other values.
+ * The goal of a check metric in the `goal` `cell`: true for `yes`, false for
+ * `no`. Throws an {@link InvalidMetricException} if the cell is empty or has
+ * other values.
  * @param {Cell} cell
  * @returns {boolean}
  */
 function checkGoal(cell) {
-  if (isEmpty(cell)) throw new InvalidMetricException('no goal. For a check metric, use yes or no.');
+  if (isEmpty(cell)) {
+    throw new InvalidMetricException(
+      'no goal. For a check metric, use yes or no.',
+    );
+  }
   const value = yesNoOf(cell);
   if (value === null) {
-    throw new InvalidMetricException(`invalid goal "${cellText(cell)}". For a check metric, use yes or no.`);
+    throw new InvalidMetricException(
+      `invalid goal "${cellText(cell)}". For a check metric, use yes or no.`,
+    );
   }
   return value;
 }
 
 /**
- * The goal of a number or count metric in the `goal` `cell`. See {@link NumberGoal} and docs/data-model.md.
+ * The goal of a number or count metric in the `goal` `cell`. See
+ * {@link NumberGoal} and docs/data-model.md.
  *
- * The cell has a direction and a number, or `between` and 2 numbers. Examples: `at least 8`, `at most 80`,
- * `between 7 and 9`. Case does not matter.
+ * The cell has a direction and a number, or `between` and 2 numbers. Examples:
+ * `at least 8`, `at most 80`, `between 7 and 9`. Case does not matter.
  *
- * Throws an {@link InvalidMetricException} if the cell is empty or has a different form, or if the first number of
- * `between` is not below the second. Examples of a different form: a number alone, such as `8`, and the signs `>=` and
- * `<=` of older app versions.
+ * Throws an {@link InvalidMetricException} if the cell is empty or has a
+ * different form, or if the first number of `between` is not below the second.
+ * Examples of a different form: a number alone, such as `8`, and the signs `>=`
+ * and `<=` of older app versions.
  * @param {Cell} cell
  * @returns {NumberGoal}
  */
 function numberGoal(cell) {
-  if (isEmpty(cell)) throw new InvalidMetricException(`no goal. ${NUMBER_GOAL_EXAMPLES}`);
+  if (isEmpty(cell)) {
+    throw new InvalidMetricException(`no goal. ${NUMBER_GOAL_EXAMPLES}`);
+  }
   const text = cellText(cell);
   if (typeof cell === 'number' || onlyNumberPattern.test(text.trim())) {
-    throw new InvalidMetricException(`invalid goal "${text}". Write at least or at most before the number.`);
+    throw new InvalidMetricException(
+      `invalid goal "${text}". Write at least or at most before the number.`,
+    );
   }
   const match = numberGoalPattern.exec(text.trim());
-  if (match === null) throw new InvalidMetricException(`invalid goal "${text}". ${NUMBER_GOAL_EXAMPLES}`);
+  if (match === null) {
+    throw new InvalidMetricException(
+      `invalid goal "${text}". ${NUMBER_GOAL_EXAMPLES}`,
+    );
+  }
   const [, direction, value, low, high] = match;
   if (direction === undefined) {
     if (Number(low) >= Number(high)) {
-      throw new InvalidMetricException(`invalid goal "${text}". The first number must be below the second.`);
+      throw new InvalidMetricException(
+        `invalid goal "${text}". The first number must be below the second.`,
+      );
     }
     return new NumberGoal({ atLeast: Number(low), atMost: Number(high) });
   }
   const isMaximum = direction.toLowerCase().endsWith('most');
-  return new NumberGoal(isMaximum ? { atMost: Number(value) } : { atLeast: Number(value) });
+  return new NumberGoal(
+    isMaximum ? { atMost: Number(value) } : { atLeast: Number(value) },
+  );
 }
 
 /** Examples of number goals, for the problems of a goal cell. */
-const NUMBER_GOAL_EXAMPLES = 'Use for example at least 8, at most 80, or between 7 and 9.';
+const NUMBER_GOAL_EXAMPLES =
+  'Use for example at least 8, at most 80, or between 7 and 9.';
 
-/** A number in a goal: an optional minus sign, digits, and optional decimals after a period. */
+/**
+ * A number in a goal: an optional minus sign, digits, and optional decimals
+ * after a period.
+ */
 const NUMBER = String.raw`-?\d+(?:\.\d+)?`;
 
-/** A goal cell with only a number, such as `8`. Older app versions read it as `at least 8`. */
+/**
+ * A goal cell with only a number, such as `8`. Older app versions read it as
+ * `at least 8`.
+ */
 const onlyNumberPattern = new RegExp(String.raw`^${NUMBER}$`);
 
 /**
- * A number goal as text: a direction and a number, or `between`, a number, `and` and a number. The groups: the
- * direction, its number, and the 2 numbers of `between`. Examples: `at least 8`, `at most 75.5`, `between 7 and 9`.
+ * A number goal as text: a direction and a number, or `between`, a number,
+ * `and` and a number. The groups: the direction, its number, and the 2 numbers
+ * of `between`. Examples: `at least 8`, `at most 75.5`, `between 7 and 9`.
  */
 const numberGoalPattern = new RegExp(
   String.raw`^(?:(at\s+least|at\s+most)\s*(${NUMBER})|between\s+(${NUMBER})\s+and\s+(${NUMBER}))$`,
@@ -257,15 +331,19 @@ const numberGoalPattern = new RegExp(
  */
 
 /**
- * Parses the `Log` tab: column A is `date`, the other headers are metric ids. `rows` includes the header row. Throws a
- * {@link HeaderException} if column A is not `date`.
+ * Parses the `Log` tab: column A is `date`, the other headers are metric ids.
+ * `rows` includes the header row. Throws a {@link HeaderException} if column A
+ * is not `date`.
  * @param {Cell[][]} rows
  * @param {Map<string, Metric>} metrics The metrics by id.
  * @returns {ParsedLog}
  */
 export function parseLog(rows, metrics) {
   const header = rows[0] ?? [];
-  if (header.length === 0 || cellText(header[0]).trim().toLowerCase() !== 'date') {
+  if (
+    header.length === 0 ||
+    cellText(header[0]).trim().toLowerCase() !== 'date'
+  ) {
     throw new HeaderException(LOG_TITLE, ['date']);
   }
 
@@ -286,7 +364,11 @@ export function parseLog(rows, metrics) {
       warnings.push(`${at}: invalid date "${cellText(first).trim()}"`);
       continue;
     }
-    if (days.has(date)) warnings.push(`${at}: ${date} has more than one row. The app uses the last row.`);
+    if (days.has(date)) {
+      warnings.push(
+        `${at}: ${date} has more than one row. The app uses the last row.`,
+      );
+    }
     days.set(date, i + 1);
 
     for (const [id, c] of columns) {
@@ -297,7 +379,10 @@ export function parseLog(rows, metrics) {
       if (value !== null) {
         entries.push({ row: i + 1, date, metricId: id, value });
       } else {
-        const problem = metric instanceof CheckMetric ? 'check value must be x' : 'value is not a number';
+        const problem =
+          metric instanceof CheckMetric
+            ? 'check value must be x'
+            : 'value is not a number';
         warnings.push(`${at}, column ${columnLetter(c)}: ${problem}`);
       }
     }
@@ -306,8 +391,8 @@ export function parseLog(rows, metrics) {
 }
 
 /**
- * The 0-based column index of each metric in the `Log` `header`. Adds a warning to `warnings` for each duplicate
- * column.
+ * The 0-based column index of each metric in the `Log` `header`. Adds a warning
+ * to `warnings` for each duplicate column.
  * @param {Cell[]} header
  * @param {Map<string, Metric>} metrics
  * @param {string[]} warnings
@@ -318,10 +403,13 @@ function logColumns(header, metrics, warnings) {
   const columns = new Map();
   for (let c = 1; c < header.length; c++) {
     const id = cellText(header[c]).trim();
-    // A column with no metric, for example of a deleted metric: the app ignores the column and its values.
+    // A column with no metric, for example of a deleted metric: the app ignores
+    // the column and its values.
     if (id === '' || !metrics.has(id)) continue;
     if (columns.has(id)) {
-      warnings.push(`${LOG_TITLE} column ${columnLetter(c)}: duplicate column "${id}". The app uses the first one.`);
+      warnings.push(
+        `${LOG_TITLE} column ${columnLetter(c)}: duplicate column "${id}". The app uses the first one.`,
+      );
     } else {
       columns.set(id, c);
     }
@@ -330,8 +418,8 @@ function logColumns(header, metrics, warnings) {
 }
 
 /**
- * The date of a `date` cell. A real date is a serial number. Older app versions wrote the date as text: YYYY-MM-DD.
- * Null if the cell is not a valid date.
+ * The date of a `date` cell. A real date is a serial number. Older app versions
+ * wrote the date as text: YYYY-MM-DD. Null if the cell is not a valid date.
  * @param {Cell} cell
  * @returns {Day | null}
  */
@@ -342,7 +430,8 @@ export function logDate(cell) {
 }
 
 /**
- * The value of a non-empty `Log` `cell` of `metric`. Null if the value is not valid for the metric kind.
+ * The value of a non-empty `Log` `cell` of `metric`. Null if the value is not
+ * valid for the metric kind.
  * @param {Metric} metric
  * @param {Cell} cell
  * @returns {number | null}
@@ -362,10 +451,11 @@ function logValue(metric, cell) {
  */
 
 /**
- * The `Log` rows with a date stored as text (`YYYY-MM-DD`), as older app versions wrote it, and that date.
+ * The `Log` rows with a date stored as text (`YYYY-MM-DD`), as older app
+ * versions wrote it, and that date.
  *
- * The app changes these cells to real dates. Real dates (serial numbers) and invalid text do not change. `rows`
- * includes the header row.
+ * The app changes these cells to real dates. Real dates (serial numbers) and
+ * invalid text do not change. `rows` includes the header row.
  * @param {Cell[][]} rows
  * @returns {TextDateRow[]}
  */
@@ -382,20 +472,24 @@ export function textDateRows(rows) {
 }
 
 /**
- * Reads a `Log` cell of a check metric: `x` is 1. Case and spaces do not matter, so `X` is also 1. Returns null for
- * other values. An empty cell has no value: the parser skips it.
+ * Reads a `Log` cell of a check metric: `x` is 1. Case and spaces do not
+ * matter, so `X` is also 1. Returns null for other values. An empty cell has no
+ * value: the parser skips it.
  * @param {Cell} cell
  * @returns {number | null}
  */
 function checkValue(cell) {
-  return typeof cell === 'string' && cell.trim().toLowerCase() === CHECK_VALUE ? 1 : null;
+  return typeof cell === 'string' && cell.trim().toLowerCase() === CHECK_VALUE
+    ? 1
+    : null;
 }
 
 /**
- * Reads a `yes` or `no` cell: `yes` is true, `no` is false. Case and spaces do not matter. Returns null for other
- * values.
+ * Reads a `yes` or `no` cell: `yes` is true, `no` is false. Case and spaces do
+ * not matter. Returns null for other values.
  *
- * Old app versions wrote `1` for yes, and a checked checkbox is `TRUE`: both are yes. `0` and `FALSE` are no.
+ * Old app versions wrote `1` for yes, and a checked checkbox is `TRUE`: both
+ * are yes. `0` and `FALSE` are no.
  * @param {Cell} cell
  * @returns {boolean | null}
  */
@@ -415,7 +509,8 @@ function yesNoOf(cell) {
 }
 
 /**
- * A `Log` cell of a check metric with a value of an old app version, and its new value.
+ * A `Log` cell of a check metric with a value of an old app version, and its
+ * new value.
  * @typedef {object} LegacyCell
  * @property {number} row The 1-based row number.
  * @property {number} column The 0-based column index.
@@ -423,11 +518,13 @@ function yesNoOf(cell) {
  */
 
 /**
- * The `Log` cells of check metrics that have a value of an old app version, and the new value of each cell.
+ * The `Log` cells of check metrics that have a value of an old app version, and
+ * the new value of each cell.
  *
- * Old versions wrote `yes` and `no`, and before that `1` and `0`. `yes`, `1` and `TRUE`, also as text, become `x`.
- * `no`, `0` and `FALSE` become empty: a day without `x` has no value. Cells with `x`, empty cells and invalid values do
- * not change. `rows` includes the header row.
+ * Old versions wrote `yes` and `no`, and before that `1` and `0`. `yes`, `1`
+ * and `TRUE`, also as text, become `x`. `no`, `0` and `FALSE` become empty: a
+ * day without `x` has no value. Cells with `x`, empty cells and invalid values
+ * do not change. `rows` includes the header row.
  * @param {Cell[][]} rows
  * @param {Map<string, Metric>} metrics The metrics by id.
  * @returns {LegacyCell[]}
@@ -450,9 +547,13 @@ export function legacyCheckCells(rows, metrics) {
     for (const c of columns) {
       const cell = cellAt(rows[i], c);
       // FALSE is empty for the app, but the cell keeps the text. Clear it too.
-      if ((cell !== false && isEmpty(cell)) || checkValue(cell) !== null) continue;
+      if ((cell !== false && isEmpty(cell)) || checkValue(cell) !== null) {
+        continue;
+      }
       const yes = yesNoOf(cell);
-      if (yes !== null) result.push({ row: i + 1, column: c, value: yes ? CHECK_VALUE : '' });
+      if (yes !== null) {
+        result.push({ row: i + 1, column: c, value: yes ? CHECK_VALUE : '' });
+      }
     }
   }
   return result;
@@ -474,12 +575,17 @@ export function columnLetter(index) {
 }
 
 /**
- * True if the cell is empty. Empty checkbox cells return `false`, so `false` counts as empty.
+ * True if the cell is empty. Empty checkbox cells return `false`, so `false`
+ * counts as empty.
  * @param {Cell} cell
  * @returns {boolean}
  */
 export function isEmpty(cell) {
-  return cell == null || cell === false || (typeof cell === 'string' && cell.trim() === '');
+  return (
+    cell == null ||
+    cell === false ||
+    (typeof cell === 'string' && cell.trim() === '')
+  );
 }
 
 /**
@@ -494,8 +600,8 @@ export function cellText(cell) {
 }
 
 /**
- * The cell at the 0-based `index` of `cells`. Null after the last cell: the Sheets API omits empty cells at the end of
- * a row.
+ * The cell at the 0-based `index` of `cells`. Null after the last cell: the
+ * Sheets API omits empty cells at the end of a row.
  * @param {Cell[]} cells
  * @param {number} index
  * @returns {Cell}
@@ -505,8 +611,8 @@ function cellAt(cells, index) {
 }
 
 /**
- * The column index of each lowercase header name of `rows`. Throws a {@link HeaderException} if a `required` name is
- * missing.
+ * The column index of each lowercase header name of `rows`. Throws a
+ * {@link HeaderException} if a `required` name is missing.
  * @param {string} tab
  * @param {Cell[][]} rows
  * @param {string[]} required
@@ -516,15 +622,17 @@ function headerColumns(tab, rows, required) {
   const header = rows[0] ?? [];
   /** @type {Map<string, number>} */
   const columns = new Map();
-  for (let i = 0; i < header.length; i++) columns.set(cellText(header[i]).trim().toLowerCase(), i);
+  for (let i = 0; i < header.length; i++) {
+    columns.set(cellText(header[i]).trim().toLowerCase(), i);
+  }
   const missing = required.filter((name) => !columns.has(name));
   if (missing.length > 0) throw new HeaderException(tab, missing);
   return columns;
 }
 
 /**
- * The cells of a `Metrics` row by lowercase header name, for each of `columns`. The Sheets API omits empty cells at the
- * end of a row: they are null.
+ * The cells of a `Metrics` row by lowercase header name, for each of `columns`.
+ * The Sheets API omits empty cells at the end of a row: they are null.
  * @param {Cell[]} cells
  * @param {Map<string, number>} columns
  * @returns {Map<string, Cell>}
@@ -532,7 +640,9 @@ function headerColumns(tab, rows, required) {
 function cellsByName(cells, columns) {
   /** @type {Map<string, Cell>} */
   const result = new Map();
-  for (const [name, c] of columns) if (name !== '') result.set(name, cellAt(cells, c));
+  for (const [name, c] of columns) {
+    if (name !== '') result.set(name, cellAt(cells, c));
+  }
   return result;
 }
 
@@ -549,7 +659,8 @@ class MetricRow {
   }
 
   /**
-   * The cell in column `name`. Null if the cell is empty, or if the tab has no such column.
+   * The cell in column `name`. Null if the cell is empty, or if the tab has no
+   * such column.
    * @param {string} name
    * @returns {Cell}
    */
@@ -570,7 +681,8 @@ class MetricRow {
   }
 
   /**
-   * The number in the cell in column `name`. Null if the cell is empty or not a number.
+   * The number in the cell in column `name`. Null if the cell is empty or not a
+   * number.
    * @param {string} name
    * @returns {number | null}
    */

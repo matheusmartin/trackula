@@ -2,7 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { Day } from '../../model/day.js';
 import { planClear, planNumber, planValue } from '../../model/log_entry.js';
 import { NumberGoal, NumberMetric } from '../../model/metric.js';
-import { planDeleteMetric, planMoveMetric, planSaveMetric } from '../../model/metrics_write.js';
+import {
+  planDeleteMetric,
+  planMoveMetric,
+  planSaveMetric,
+} from '../../model/metrics_write.js';
 import { SampleStore } from './sample_store.js';
 
 /** @import { Metric, CheckMetric } from '../../model/metric.js' */
@@ -17,7 +21,8 @@ describe('SampleStore', () => {
    * @param {string} id
    * @returns {Metric}
    */
-  const find = (metrics, id) => /** @type {Metric} */ (metrics.find((m) => m.id === id));
+  const find = (metrics, id) =>
+    /** @type {Metric} */ (metrics.find((m) => m.id === id));
 
   test('loads the sample data without warnings and today has no values', async () => {
     const s = await store().load();
@@ -63,7 +68,9 @@ describe('SampleStore', () => {
       goal: new NumberGoal({ atLeast: 20 }),
       isCount: true,
     });
-    const added = await st.changeMetrics((table) => planSaveMetric(table, read));
+    const added = await st.changeMetrics((table) =>
+      planSaveMetric(table, read),
+    );
     expect(added.metrics.at(-1)).toEqual(read);
 
     const s = await st.change((log) => planNumber(read, today, 12, log));
@@ -77,9 +84,14 @@ describe('SampleStore', () => {
       const write = planMoveMetric(table, 'waist', true);
       return write === null ? [] : [write];
     });
-    expect(moved.metrics.slice(0, 2).map((m) => m.id)).toEqual(['waist', 'weight']);
+    expect(moved.metrics.slice(0, 2).map((m) => m.id)).toEqual([
+      'waist',
+      'weight',
+    ]);
 
-    const deleted = await st.changeMetrics((table) => [planDeleteMetric(table, 'waist')]);
+    const deleted = await st.changeMetrics((table) => [
+      planDeleteMetric(table, 'waist'),
+    ]);
     expect(deleted.metrics[0].id).toBe('weight');
     expect(deleted.deleted.map((d) => d.id)).toEqual(['waist']);
   });

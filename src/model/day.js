@@ -1,6 +1,8 @@
 // Calendar days without time or time zone, and month helpers.
 
-/** Day 0 of the Google Sheets date count, 1899-12-30, as days since 1970-01-01. */
+/**
+ * Day 0 of the Google Sheets date count, 1899-12-30, as days since 1970-01-01.
+ */
 const SHEETS_EPOCH_DAY = -25569;
 
 /** The serial number of 9999-12-31, the last day that Google Sheets shows. */
@@ -12,13 +14,16 @@ const days = new Map();
 /**
  * A calendar day without time or time zone. Its text is `YYYY-MM-DD`.
  *
- * There is only one `Day` object for each date: get days with {@link Day.of}, {@link Day.fromEpochDay},
- * {@link Day.fromSerial} or {@link Day.tryParse}, not with `new`. So `===` compares two days, and a day can be a key of
- * a `Map` or an item of a `Set`. Example: `Day.of(2026, 9, 30) === Day.tryParse('2026-09-30')` is true.
+ * There is only one `Day` object for each date: get days with {@link Day.of},
+ * {@link Day.fromEpochDay}, {@link Day.fromSerial} or {@link Day.tryParse}, not
+ * with `new`. So `===` compares two days, and a day can be a key of a `Map` or
+ * an item of a `Set`. Example:
+ * `Day.of(2026, 9, 30) === Day.tryParse('2026-09-30')` is true.
  */
 export class Day {
   /**
-   * Use {@link Day.of} or {@link Day.fromEpochDay}. They give the one object of the date.
+   * Use {@link Day.of} or {@link Day.fromEpochDay}. They give the one object of
+   * the date.
    * @param {number} epochDay
    * @param {number} year
    * @param {number} month
@@ -40,7 +45,10 @@ export class Day {
     return mod(this.epochDay + 3, 7) + 1;
   }
 
-  /** @returns {number} The Google Sheets date serial number of this day. Example: 2026-10-02 → 46297. */
+  /**
+   * @returns {number} The Google Sheets date serial number of this day.
+   *     Example: 2026-10-02 → 46297.
+   */
   get serial() {
     return this.epochDay - SHEETS_EPOCH_DAY;
   }
@@ -55,7 +63,8 @@ export class Day {
   }
 
   /**
-   * Negative if this day is before `other`, 0 if it is the same day, positive if it is after.
+   * Negative if this day is before `other`, 0 if it is the same day, positive
+   * if it is after.
    * @param {Day} other
    * @returns {number}
    */
@@ -87,8 +96,9 @@ export class Day {
   }
 
   /**
-   * The day of the year, month and day. Values out of range go into the next or previous months and years.
-   * Examples: (2026, 13, 1) → 2027-01-01, (2026, 3, 0) → 2026-02-28.
+   * The day of the year, month and day. Values out of range go into the next or
+   * previous months and years. Examples: (2026, 13, 1) → 2027-01-01, (2026, 3,
+   * 0) → 2026-02-28.
    * @param {number} year
    * @param {number} month
    * @param {number} day
@@ -106,43 +116,67 @@ export class Day {
   static fromEpochDay(epochDay) {
     const known = days.get(epochDay);
     if (known) return known;
-    // The days_from_civil algorithm in reverse, by Howard Hinnant. The year starts on 1 March.
+    // The days_from_civil algorithm in reverse, by Howard Hinnant. The year
+    // starts on 1 March.
     const z = epochDay + 719468;
     const era = Math.trunc((z >= 0 ? z : z - 146096) / 146097);
     const dayOfEra = z - era * 146097;
     const yearOfEra = Math.trunc(
-      (dayOfEra - Math.trunc(dayOfEra / 1460) + Math.trunc(dayOfEra / 36524) - Math.trunc(dayOfEra / 146096)) / 365,
+      (dayOfEra -
+        Math.trunc(dayOfEra / 1460) +
+        Math.trunc(dayOfEra / 36524) -
+        Math.trunc(dayOfEra / 146096)) /
+        365,
     );
-    const dayOfYear = dayOfEra - (365 * yearOfEra + Math.trunc(yearOfEra / 4) - Math.trunc(yearOfEra / 100));
+    const dayOfYear =
+      dayOfEra -
+      (365 * yearOfEra +
+        Math.trunc(yearOfEra / 4) -
+        Math.trunc(yearOfEra / 100));
     const shiftedMonth = Math.trunc((5 * dayOfYear + 2) / 153);
     const day = dayOfYear - Math.trunc((153 * shiftedMonth + 2) / 5) + 1;
     const month = shiftedMonth < 10 ? shiftedMonth + 3 : shiftedMonth - 9;
-    const result = new Day(epochDay, yearOfEra + era * 400 + (month <= 2 ? 1 : 0), month, day);
+    const result = new Day(
+      epochDay,
+      yearOfEra + era * 400 + (month <= 2 ? 1 : 0),
+      month,
+      day,
+    );
     days.set(epochDay, result);
     return result;
   }
 
   /**
-   * The day of a Google Sheets date serial number. A fraction (the time of day) is ignored. Null for a serial number
-   * below 1 or after 9999-12-31, and for NaN. Example: 46297 → 2026-10-02.
+   * The day of a Google Sheets date serial number. A fraction (the time of day)
+   * is ignored. Null for a serial number below 1 or after 9999-12-31, and for
+   * NaN. Example: 46297 → 2026-10-02.
    * @param {number} serial
    * @returns {Day | null}
    */
   static fromSerial(serial) {
-    return serial >= 1 && serial < MAX_SERIAL + 1 ? Day.fromEpochDay(Math.floor(serial) + SHEETS_EPOCH_DAY) : null;
+    return serial >= 1 && serial < MAX_SERIAL + 1
+      ? Day.fromEpochDay(Math.floor(serial) + SHEETS_EPOCH_DAY)
+      : null;
   }
 
   /**
-   * The day of a `YYYY-MM-DD` text. Null if the text is not a valid date, for example 2026-02-30.
+   * The day of a `YYYY-MM-DD` text. Null if the text is not a valid date, for
+   * example 2026-02-30.
    * @param {string} text
    * @returns {Day | null}
    */
   static tryParse(text) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text.trim());
     if (!match) return null;
-    const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const [year, month, day] = [
+      Number(match[1]),
+      Number(match[2]),
+      Number(match[3]),
+    ];
     const result = Day.of(year, month, day);
-    return result.year === year && result.month === month && result.day === day ? result : null;
+    return result.year === year && result.month === month && result.day === day
+      ? result
+      : null;
   }
 
   /**
@@ -177,9 +211,10 @@ function pad(n, width) {
 }
 
 /**
- * The days_from_civil algorithm by Howard Hinnant. The year starts on 1 March, so February is the last month. Values
- * out of range go into the next or previous months and years: the algorithm gets the first day of the month in range,
- * and then the function adds `day` - 1 days.
+ * The days_from_civil algorithm by Howard Hinnant. The year starts on 1 March,
+ * so February is the last month. Values out of range go into the next or
+ * previous months and years: the algorithm gets the first day of the month in
+ * range, and then the function adds `day` - 1 days.
  * @param {number} year
  * @param {number} month
  * @param {number} day
@@ -191,19 +226,26 @@ function epochDayOf(year, month, day) {
   const era = Math.trunc((y >= 0 ? y : y - 399) / 400);
   const yearOfEra = y - era * 400;
   const dayOfYear = Math.trunc((153 * (m > 2 ? m - 3 : m + 9) + 2) / 5);
-  const dayOfEra = yearOfEra * 365 + Math.trunc(yearOfEra / 4) - Math.trunc(yearOfEra / 100) + dayOfYear;
+  const dayOfEra =
+    yearOfEra * 365 +
+    Math.trunc(yearOfEra / 4) -
+    Math.trunc(yearOfEra / 100) +
+    dayOfYear;
   return era * 146097 + dayOfEra - 719468 + day - 1;
 }
 
 /**
- * All days from `first` to `last`, oldest first. Empty if `last` is before `first`.
+ * All days from `first` to `last`, oldest first. Empty if `last` is before
+ * `first`.
  * @param {Day} first
  * @param {Day} last
  * @returns {Day[]}
  */
 export function daysBetween(first, last) {
   const result = [];
-  for (let n = first.epochDay; n <= last.epochDay; n++) result.push(Day.fromEpochDay(n));
+  for (let n = first.epochDay; n <= last.epochDay; n++) {
+    result.push(Day.fromEpochDay(n));
+  }
   return result;
 }
 
@@ -215,7 +257,9 @@ export function daysBetween(first, last) {
 export function earliestDay(days) {
   /** @type {Day | null} */
   let earliest = null;
-  for (const day of days) if (earliest === null || day.isBefore(earliest)) earliest = day;
+  for (const day of days) {
+    if (earliest === null || day.isBefore(earliest)) earliest = day;
+  }
   return earliest;
 }
 
@@ -259,11 +303,15 @@ export function sameMonth(a, b) {
  * @returns {Day[]}
  */
 export function daysOfMonth(month) {
-  return daysBetween(Day.of(month.year, month.month, 1), Day.of(month.year, month.month + 1, 0));
+  return daysBetween(
+    Day.of(month.year, month.month, 1),
+    Day.of(month.year, month.month + 1, 0),
+  );
 }
 
 /**
- * The days in week rows, Monday to Sunday. Null fills the days before the first day and after the last day.
+ * The days in week rows, Monday to Sunday. Null fills the days before the first
+ * day and after the last day.
  * @param {Day[]} days At least one day.
  * @returns {(Day | null)[][]}
  */
@@ -271,8 +319,12 @@ export function weekRows(days) {
   /** @type {(Day | null)[]} */
   const slots = Array(days[0].weekday - 1).fill(null);
   slots.push(...days);
-  while (slots.length % 7 !== 0) slots.push(null);
+  while (slots.length % 7 !== 0) {
+    slots.push(null);
+  }
   const rows = [];
-  for (let i = 0; i < slots.length; i += 7) rows.push(slots.slice(i, i + 7));
+  for (let i = 0; i < slots.length; i += 7) {
+    rows.push(slots.slice(i, i + 7));
+  }
   return rows;
 }

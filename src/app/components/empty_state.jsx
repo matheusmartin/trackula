@@ -4,8 +4,9 @@ import './empty_state.css';
 /** @import { ComponentChildren, JSX } from 'preact' */
 
 /**
- * A screen without content: an icon, a title, one or two sentences that tell what to do, and an action below them.
- * Example: the Today screen of a sheet without metrics.
+ * A screen without content: an icon, a title, one or two sentences that tell
+ * what to do, and an action below them. Example: the Today screen of a sheet
+ * without metrics.
  * @param {object} props
  * @param {string} props.icon The Material Symbols icon.
  * @param {string} props.title

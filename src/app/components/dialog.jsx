@@ -5,8 +5,10 @@ import './dialog.css';
 /** @import { JSX } from 'preact' */
 
 /**
- * A Material 3 alert dialog that asks to confirm an action: a modal dialog with a `title`, a `text`, and two buttons
- * at the end. The confirm button is the last one, in the error colour. Escape and a click out of the dialog call `onDismiss`.
+ * A Material 3 alert dialog that asks to confirm an action: a modal dialog with
+ * a `title`, a `text`, and two buttons at the end. The confirm button is the
+ * last one, in the error colour. Escape and a click out of the dialog call
+ * `onDismiss`.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.text
@@ -16,7 +18,14 @@ import './dialog.css';
  * @param {() => void} props.onDismiss
  * @returns {JSX.Element}
  */
-export function ConfirmDialog({ title, text, confirm, dismiss, onConfirm, onDismiss }) {
+export function ConfirmDialog({
+  title,
+  text,
+  confirm,
+  dismiss,
+  onConfirm,
+  onDismiss,
+}) {
   const dialog = useRef(/** @type {HTMLDialogElement | null} */ (null));
   const id = useId();
   useLayoutEffect(() => {

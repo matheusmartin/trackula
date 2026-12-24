@@ -36,7 +36,8 @@ describe('Stats', () => {
   ]);
   const checked = new Set(values.keys());
   /**
-   * The points of each day from `day(from)` to `day(to)` for the goal `yes` (1 for `x`) or `no` (1 without `x`).
+   * The points of each day from `day(from)` to `day(to)` for the goal `yes` (1
+   * for `x`) or `no` (1 without `x`).
    * @param {boolean} goalIsYes
    * @param {number} [from]
    * @param {number} [to]
@@ -44,10 +45,9 @@ describe('Stats', () => {
    */
   const pointsOf = (goalIsYes, from = 0, to = 7) =>
     new Map(
-      Array.from({ length: to - from + 1 }, (_, i) => day(from + i)).map((d) => [
-        d,
-        checked.has(d) === goalIsYes ? 1 : 0,
-      ]),
+      Array.from({ length: to - from + 1 }, (_, i) => day(from + i)).map(
+        (d) => [d, checked.has(d) === goalIsYes ? 1 : 0],
+      ),
     );
   const yes = pointsOf(true);
 
@@ -61,7 +61,8 @@ describe('Stats', () => {
     const s = checkStats(checked, yes, range(7));
     expect([s.currentStreak, s.longestStreak]).toEqual([3, 3]);
     expect(s.streaks).toEqual([2, 3]);
-    // A period that ends on Thursday: Thursday has no x, so the current streak is 0.
+    // A period that ends on Thursday: Thursday has no x, so the current streak
+    // is 0.
     expect(checkStats(checked, yes, range(4)).currentStreak).toBe(0);
   });
 
@@ -80,10 +81,15 @@ describe('Stats', () => {
     expect(s.streaks).toEqual([2]);
     // The last day, Sunday, has x: no current streak.
     expect([s.currentStreak, s.longestStreak]).toEqual([0, 2]);
-    // A period to Thursday: Wednesday and Thursday without x, and Tuesday with x.
+    // A period to Thursday: Wednesday and Thursday without x, and Tuesday with
+    // x.
     expect(checkStats(checked, no, range(4)).currentStreak).toBe(2);
-    // The strength goes up on Sunday before the period, and down on Monday with x.
-    expect(s.strength[0]).toBeCloseTo(STRENGTH_WEIGHT * (1 - STRENGTH_WEIGHT), 9);
+    // The strength goes up on Sunday before the period, and down on Monday with
+    // x.
+    expect(s.strength[0]).toBeCloseTo(
+      STRENGTH_WEIGHT * (1 - STRENGTH_WEIGHT),
+      9,
+    );
     expect(s.strength[3]).toBeGreaterThan(s.strength[1]);
     expect(s.strength[6]).toBeLessThan(s.strength[3]);
     expect(s.weekdayRates).toEqual([1, 1, 0, 0, 1, 1, 1]);
@@ -97,7 +103,9 @@ describe('Stats', () => {
   });
 
   test('checkStats weekday rates', () => {
-    expect(checkStats(checked, yes, range(7)).weekdayRates).toEqual([1, 1, 0, 0, 1, 1, 1]);
+    expect(checkStats(checked, yes, range(7)).weekdayRates).toEqual([
+      1, 1, 0, 0, 1, 1, 1,
+    ]);
   });
 
   test('checkStats strength grows with x and goes down without', () => {
@@ -118,7 +126,10 @@ describe('Stats', () => {
       [day(1)],
     );
     expect(s.strength.length).toBe(1);
-    expect(s.strength[0]).toBeCloseTo(STRENGTH_WEIGHT * (1 - STRENGTH_WEIGHT), 9);
+    expect(s.strength[0]).toBeCloseTo(
+      STRENGTH_WEIGHT * (1 - STRENGTH_WEIGHT),
+      9,
+    );
     expect(checkStats(new Set(), new Map(), range(2)).strength).toEqual([0, 0]);
   });
 
@@ -131,7 +142,8 @@ describe('Stats', () => {
       ]),
       range(3),
     );
-    const afterDay0 = STRENGTH_WEIGHT + STRENGTH_WEIGHT * (0.5 - STRENGTH_WEIGHT);
+    const afterDay0 =
+      STRENGTH_WEIGHT + STRENGTH_WEIGHT * (0.5 - STRENGTH_WEIGHT);
     expect(s[0]).toBeCloseTo(afterDay0, 9);
     expect(s[1]).toBeCloseTo(afterDay0, 9);
     expect(s[2]).toBeCloseTo(afterDay0 * (1 - STRENGTH_WEIGHT), 9);
@@ -228,7 +240,9 @@ describe('Stats', () => {
       range(4),
     );
     expect([s.low?.day, s.high?.day]).toEqual([day(0), day(2)]);
-    expect(s.histogram.map((bin) => bin.days)).toEqual([2, 0, 0, 0, 0, 0, 0, 2]);
+    expect(s.histogram.map((bin) => bin.days)).toEqual([
+      2, 0, 0, 0, 0, 0, 0, 2,
+    ]);
     expect(s.histogram.at(-1)).toEqual({ from: 7, to: 8, days: 2 });
   });
 

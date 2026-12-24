@@ -1,8 +1,10 @@
 import { MainView } from './main_view.js';
 
 /**
- * The screens of the app. The value is the first part of the address. Example: `metric` in `#/metric/weight`.
- * @typedef {'today' | 'days' | 'score' | 'metric' | 'metrics' | 'new' | 'edit' | 'fix' | 'restore'} Screen
+ * The screens of the app. The value is the first part of the address. Example:
+ * `metric` in `#/metric/weight`.
+ * @typedef {'today' | 'days' | 'score' | 'metric' | 'metrics' | 'new' | 'edit'
+ *     | 'fix' | 'restore'} Screen
  */
 
 /** The values of {@link Screen}. */
@@ -19,10 +21,16 @@ export const Screen = Object.freeze({
 });
 
 /**
- * The screens of the forms of the metrics screen. Their address starts with `#/metrics/`.
+ * The screens of the forms of the metrics screen. Their address starts with
+ * `#/metrics/`.
  * @type {Set<string>}
  */
-const FORMS = new Set([Screen.NEW_METRIC, Screen.EDIT_METRIC, Screen.FIX_ROW, Screen.RESTORE_METRIC]);
+const FORMS = new Set([
+  Screen.NEW_METRIC,
+  Screen.EDIT_METRIC,
+  Screen.FIX_ROW,
+  Screen.RESTORE_METRIC,
+]);
 
 /**
  * The views of the navigation, by their screen.
@@ -35,20 +43,24 @@ const VIEWS = new Map([
 ]);
 
 /**
- * A screen of the app and its address: the part of the URL after `#`. A reload shows the same screen, and the Back
- * button of the browser goes to the screen before. Examples:
+ * A screen of the app and its address: the part of the URL after `#`. A reload
+ * shows the same screen, and the Back button of the browser goes to the screen
+ * before. Examples:
  *
  * - `#/today`, `#/days`, `#/score`: the views of the navigation.
  * - `#/metric/weight`: the detail screen of the metric `weight`.
- * - `#/metrics`: the metrics screen. `#/metrics/new`, `#/metrics/edit/weight`, `#/metrics/fix/7` and
- *   `#/metrics/restore/old_id`: its forms. The form of an invalid row has the row number of the `Metrics` tab.
+ * - `#/metrics`: the metrics screen. `#/metrics/new`, `#/metrics/edit/weight`,
+ *   `#/metrics/fix/7` and `#/metrics/restore/old_id`: its forms. The form of an
+ *   invalid row has the row number of the `Metrics` tab.
  *
- * The address of an edit has `edit/`, so that a metric with the id `new` has its own address.
+ * The address of an edit has `edit/`, so that a metric with the id `new` has
+ * its own address.
  */
 export class Route {
   /**
    * @param {Screen} screen
-   * @param {string | null} [param] The metric id, the deleted column or the row number. Null for the other screens.
+   * @param {string | null} [param] The metric id, the deleted column or the row
+   *     number. Null for the other screens.
    */
   constructor(screen, param = null) {
     this.screen = screen;
@@ -61,7 +73,8 @@ export class Route {
    * @returns {string}
    */
   get hash() {
-    const param = this.param == null ? '' : `/${encodeURIComponent(this.param)}`;
+    const param =
+      this.param == null ? '' : `/${encodeURIComponent(this.param)}`;
     if (FORMS.has(this.screen)) return `#/metrics/${this.screen}${param}`;
     return `#/${this.screen}${param}`;
   }
@@ -91,8 +104,9 @@ export class Route {
   }
 
   /**
-   * The screen that the back button shows when the browser history has no screen before, for example after a link to
-   * a metric. Null for a view of the navigation.
+   * The screen that the back button shows when the browser history has no
+   * screen before, for example after a link to a metric. Null for a view of the
+   * navigation.
    * @returns {Route | null}
    */
   get parent() {
@@ -123,7 +137,9 @@ export class Route {
    * @returns {Route}
    */
   static ofView(view) {
-    for (const [screen, v] of VIEWS) if (v === view) return new Route(/** @type {Screen} */ (screen));
+    for (const [screen, v] of VIEWS) {
+      if (v === view) return new Route(/** @type {Screen} */ (screen));
+    }
     return Route.TODAY;
   }
 
@@ -164,18 +180,32 @@ export class Route {
   }
 
   /**
-   * The screen of the address `hash`, with or without `#`. An empty or unknown address gives the Today view.
-   * Examples: `#/days` gives the Days view. `#/metric/weight` gives the detail screen of `weight`.
+   * The screen of the address `hash`, with or without `#`. An empty or unknown
+   * address gives the Today view. Examples: `#/days` gives the Days view.
+   * `#/metric/weight` gives the detail screen of `weight`.
    * @param {string} hash
    * @returns {Route}
    */
   static parse(hash) {
     const parts = hash.replace(/^#?\/?/, '').split('/');
-    const [first, second = null, third = null] = parts.map((part) => safeDecode(part));
-    if (first === Screen.METRICS && second != null && FORMS.has(/** @type {Screen} */ (second))) {
+    const [first, second = null, third = null] = parts.map((part) =>
+      safeDecode(part),
+    );
+    if (
+      first === Screen.METRICS &&
+      second != null &&
+      FORMS.has(/** @type {Screen} */ (second))
+    ) {
       return formOf(/** @type {Screen} */ (second), third, parts.length);
     }
-    if (first === Screen.METRIC && second != null && second !== '' && parts.length === 2) return Route.metric(second);
+    if (
+      first === Screen.METRIC &&
+      second != null &&
+      second !== '' &&
+      parts.length === 2
+    ) {
+      return Route.metric(second);
+    }
     if (parts.length !== 1) return Route.TODAY;
     if (first === Screen.METRICS) return Route.METRICS;
     const view = VIEWS.get(/** @type {Screen} */ (first));
@@ -184,16 +214,23 @@ export class Route {
 }
 
 /**
- * The form of the address `#/metrics/<screen>/<param>`. An address with a missing or extra part gives the Today view.
+ * The form of the address `#/metrics/<screen>/<param>`. An address with a
+ * missing or extra part gives the Today view.
  * @param {Screen} screen
  * @param {string | null} param
  * @param {number} parts The number of parts of the address.
  * @returns {Route}
  */
 function formOf(screen, param, parts) {
-  if (screen === Screen.NEW_METRIC) return parts === 2 ? Route.NEW_METRIC : Route.TODAY;
+  if (screen === Screen.NEW_METRIC) {
+    return parts === 2 ? Route.NEW_METRIC : Route.TODAY;
+  }
   if (parts !== 3 || param == null || param === '') return Route.TODAY;
-  if (screen === Screen.FIX_ROW) return /^[1-9][0-9]*$/.test(param) ? Route.fixRow(Number(param)) : Route.TODAY;
+  if (screen === Screen.FIX_ROW) {
+    return /^[1-9][0-9]*$/.test(param)
+      ? Route.fixRow(Number(param))
+      : Route.TODAY;
+  }
   return new Route(screen, param);
 }
 

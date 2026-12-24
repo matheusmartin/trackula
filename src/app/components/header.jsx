@@ -6,22 +6,37 @@ import './header.css';
 /** @import { JSX } from 'preact' */
 
 /**
- * The top app bar with the logo, the app name and the actions, on the header gradient in both themes. It stays at the
- * top while the page scrolls.
+ * The top app bar with the logo, the app name and the actions, on the header
+ * gradient in both themes. It stays at the top while the page scrolls.
  * @param {object} props
- * @param {(() => void) | null} [props.onReload] Reloads the sheet data. Null: no reload button, for example before the
- *   user chooses a sheet.
- * @param {boolean} [props.busy] True while data loads or saves: a progress circle shows instead of the reload button.
- * @param {(() => void) | null} [props.onMetrics] Opens the metrics screen. Its back button closes it. Null: no metrics
- *   button.
- * @param {(() => void) | null} [props.onSignOut] Signs out. It is in the "More" menu.
- * @param {(() => void) | null} [props.onDisconnect] Change sheet. It is in the "More" menu. If both are null: no menu.
+ * @param {(() => void) | null} [props.onReload] Reloads the sheet data. Null:
+ *     no reload button, for example before the user chooses a sheet.
+ * @param {boolean} [props.busy] True while data loads or saves: a progress
+ *     circle shows instead of the reload button.
+ * @param {(() => void) | null} [props.onMetrics] Opens the metrics screen. Its
+ *     back button closes it. Null: no metrics button.
+ * @param {(() => void) | null} [props.onSignOut] Signs out. It is in the "More"
+ *     menu.
+ * @param {(() => void) | null} [props.onDisconnect] Change sheet. It is in the
+ *     "More" menu. If both are null: no menu.
  * @returns {JSX.Element}
  */
-export function Header({ onReload = null, busy = false, onMetrics = null, onSignOut = null, onDisconnect = null }) {
+export function Header({
+  onReload = null,
+  busy = false,
+  onMetrics = null,
+  onSignOut = null,
+  onDisconnect = null,
+}) {
   return (
     <header class="app-bar">
-      <img class="app-bar-logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="32" height="32" />
+      <img
+        class="app-bar-logo"
+        src={`${import.meta.env.BASE_URL}logo.svg`}
+        alt=""
+        width="32"
+        height="32"
+      />
       <h1 class="app-bar-title">Trackula</h1>
       {onReload != null &&
         (busy ? (
@@ -32,18 +47,23 @@ export function Header({ onReload = null, busy = false, onMetrics = null, onSign
         ) : (
           <AppIconButton icon="refresh" title="Reload" onClick={onReload} />
         ))}
-      {onMetrics != null && <AppIconButton icon="tune" title="Metrics" onClick={onMetrics} />}
-      {(onDisconnect != null || onSignOut != null) && <AccountMenu onDisconnect={onDisconnect} onSignOut={onSignOut} />}
+      {onMetrics != null && (
+        <AppIconButton icon="tune" title="Metrics" onClick={onMetrics} />
+      )}
+      {(onDisconnect != null || onSignOut != null) && (
+        <AccountMenu onDisconnect={onDisconnect} onSignOut={onSignOut} />
+      )}
     </header>
   );
 }
 
 /**
- * The "More" button with the menu of the actions that the user needs seldom: Change sheet and Sign out. They are not
- * buttons in the bar, so that a wrong tap does not sign the user out.
+ * The "More" button with the menu of the actions that the user needs seldom:
+ * Change sheet and Sign out. They are not buttons in the bar, so that a wrong
+ * tap does not sign the user out.
  *
- * The menu closes after a click outside it, with Escape or when the focus goes out of it. The arrow keys move the
- * focus between the items.
+ * The menu closes after a click outside it, with Escape or when the focus goes
+ * out of it. The arrow keys move the focus between the items.
  * @param {object} props
  * @param {(() => void) | null} props.onDisconnect
  * @param {(() => void) | null} props.onSignOut
@@ -59,7 +79,9 @@ function AccountMenu({ onDisconnect, onSignOut }) {
     if (first instanceof HTMLElement) first.focus();
     /** @param {PointerEvent} event */
     const onPointerDown = (event) => {
-      if (!root.current?.contains(/** @type {Node} */ (event.target))) setOpen(false);
+      if (!root.current?.contains(/** @type {Node} */ (event.target))) {
+        setOpen(false);
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
@@ -74,10 +96,12 @@ function AccountMenu({ onDisconnect, onSignOut }) {
   /** @param {JSX.TargetedKeyboardEvent<HTMLDivElement>} event */
   function onKeyDown(event) {
     if (!open) return;
-    const items = [...(root.current?.querySelectorAll('[role="menuitem"]') ?? [])].map(
-      (item) => /** @type {HTMLElement} */ (item),
+    const items = [
+      ...(root.current?.querySelectorAll('[role="menuitem"]') ?? []),
+    ].map((item) => /** @type {HTMLElement} */ (item));
+    const index = items.indexOf(
+      /** @type {HTMLElement} */ (document.activeElement),
     );
-    const index = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
@@ -89,18 +113,22 @@ function AccountMenu({ onDisconnect, onSignOut }) {
   }
 
   /**
-   * Closes the menu when the focus goes to an element out of it, for example with Tab. Not when the focus goes to no
-   * element: Safari does that before the click on a menu item.
+   * Closes the menu when the focus goes to an element out of it, for example
+   * with Tab. Not when the focus goes to no element: Safari does that before
+   * the click on a menu item.
    * @param {JSX.TargetedFocusEvent<HTMLDivElement>} event
    */
   function onFocusOut(event) {
     const target = event.relatedTarget;
-    if (target instanceof Node && !root.current?.contains(target)) setOpen(false);
+    if (target instanceof Node && !root.current?.contains(target)) {
+      setOpen(false);
+    }
   }
 
   /**
    * @param {() => void} action
-   * @returns {() => void} The click function of a menu item: it closes the menu and runs `action`.
+   * @returns {() => void} The click function of a menu item: it closes the menu
+   *     and runs `action`.
    */
   const choose = (action) => () => {
     setOpen(false);
@@ -108,7 +136,12 @@ function AccountMenu({ onDisconnect, onSignOut }) {
   };
 
   return (
-    <div class="account-menu" ref={root} onKeyDown={onKeyDown} onFocusOut={onFocusOut}>
+    <div
+      class="account-menu"
+      ref={root}
+      onKeyDown={onKeyDown}
+      onFocusOut={onFocusOut}
+    >
       <AppIconButton
         icon="more_vert"
         title="More"
@@ -118,8 +151,20 @@ function AccountMenu({ onDisconnect, onSignOut }) {
       />
       {open && (
         <div class="app-menu" role="menu" aria-label="More">
-          {onDisconnect != null && <MenuItem icon="swap_horiz" text="Change sheet" onClick={choose(onDisconnect)} />}
-          {onSignOut != null && <MenuItem icon="logout" text="Sign out" onClick={choose(onSignOut)} />}
+          {onDisconnect != null && (
+            <MenuItem
+              icon="swap_horiz"
+              text="Change sheet"
+              onClick={choose(onDisconnect)}
+            />
+          )}
+          {onSignOut != null && (
+            <MenuItem
+              icon="logout"
+              text="Sign out"
+              onClick={choose(onSignOut)}
+            />
+          )}
         </div>
       )}
     </div>
@@ -136,7 +181,12 @@ function AccountMenu({ onDisconnect, onSignOut }) {
  */
 function MenuItem({ icon, text, onClick }) {
   return (
-    <button type="button" role="menuitem" class="app-menu-item" onClick={onClick}>
+    <button
+      type="button"
+      role="menuitem"
+      class="app-menu-item"
+      onClick={onClick}
+    >
       <Symbol name={icon} />
       <span class="label-large">{text}</span>
     </button>

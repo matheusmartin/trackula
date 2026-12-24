@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'preact/hooks';
 import { MainView } from '../model/main_view.js';
 import { Route } from '../model/route.js';
 import { ActionBarHost, ActionBarContext } from './components/action_bar.jsx';
@@ -19,8 +25,9 @@ import './app.css';
 /** @import { Platform, Session } from './platform.js' */
 
 /**
- * The root of the UI. Shows sign-in, then sheet setup, then the main page. The address of the browser tab gives the
- * screen: see {@link Navigator} and `Route`.
+ * The root of the UI. Shows sign-in, then sheet setup, then the main page. The
+ * address of the browser tab gives the screen: see {@link Navigator} and
+ * `Route`.
  * @param {object} props
  * @param {Platform} props.platform
  * @returns {JSX.Element}
@@ -43,25 +50,31 @@ export function App({ platform }) {
  */
 function AppContent({ platform, navigator }) {
   const [session, setSession] = useState(/** @type {Session | null} */ (null));
-  const [spreadsheetId, setSpreadsheetId] = useState(() => savedSpreadsheetId(platform));
+  const [spreadsheetId, setSpreadsheetId] = useState(() =>
+    savedSpreadsheetId(platform),
+  );
   const [expired, setExpired] = useState(false);
 
-  // The screen of the address. A view of the navigation shows the navigation. The other screens have their own title
-  // and back button at the top.
+  // The screen of the address. A view of the navigation shows the navigation.
+  // The other screens have their own title and back button at the top.
   const route = useRoute(navigator);
   const view = route.view;
-  // The number of presses of the reload button. The main page loads the sheet again at each new number.
+  // The number of presses of the reload button. The main page loads the sheet
+  // again at each new number.
   const [reloads, setReloads] = useState(0);
   const reload = () => setReloads((n) => n + 1);
 
-  // True while the main page loads or writes: the app bar shows a progress circle instead of the reload button.
+  // True while the main page loads or writes: the app bar shows a progress
+  // circle instead of the reload button.
   const [busy, setBusy] = useState(false);
 
   const config = platform.config;
 
-  // The screen in the page area. Each screen has its own scroll position: see Layout.
+  // The screen in the page area. Each screen has its own scroll position: see
+  // Layout.
   const screen = view?.name ?? route.screen;
-  const showView = (/** @type {MainView} */ v) => navigator.show(Route.ofView(v));
+  const showView = (/** @type {MainView} */ v) =>
+    navigator.show(Route.ofView(v));
   const openMetrics = () => navigator.go(Route.METRICS);
 
   /**
@@ -130,7 +143,11 @@ function AppContent({ platform, navigator }) {
       );
     }
     return (
-      <SheetPage key={spreadsheetId} session={session} spreadsheetId={spreadsheetId}>
+      <SheetPage
+        key={spreadsheetId}
+        session={session}
+        spreadsheetId={spreadsheetId}
+      >
         {(store) =>
           mainPage(
             store,
@@ -182,7 +199,8 @@ function AppContent({ platform, navigator }) {
 }
 
 /**
- * Keeps the store of one spreadsheet while the page shows. The App gives it a new key for each spreadsheet.
+ * Keeps the store of one spreadsheet while the page shows. The App gives it a
+ * new key for each spreadsheet.
  * @param {object} props
  * @param {Session} props.session
  * @param {string} props.spreadsheetId
@@ -196,14 +214,17 @@ function SheetPage({ session, spreadsheetId, children }) {
 }
 
 /**
- * The app bar, the main content and the navigation: Today, Days, Score. A narrow window has a bottom
- * navigation bar. A window of {@link RAIL_WIDTH} or more has a navigation rail on the left.
+ * The app bar, the main content and the navigation: Today, Days, Score. A
+ * narrow window has a bottom navigation bar. A window of {@link RAIL_WIDTH} or
+ * more has a navigation rail on the left.
  *
- * - The page scrolls as a normal web page. The app bar stays at the top, and the navigation bar at the bottom.
- * - `screen`: the name of the screen in the page area. Each main view keeps its scroll position while the app runs. A
- *   detail screen, the metrics screen and the setup page start at the top each time.
- * - The main action of the page (see {@link ActionBarHost}) shows below the content and above the bottom navigation
- *   bar.
+ * - The page scrolls as a normal web page. The app bar stays at the top, and
+ *   the navigation bar at the bottom.
+ * - `screen`: the name of the screen in the page area. Each main view keeps its
+ *   scroll position while the app runs. A detail screen, the metrics screen and
+ *   the setup page start at the top each time.
+ * - The main action of the page (see {@link ActionBarHost}) shows below the
+ *   content and above the bottom navigation bar.
  * @param {object} props
  * @param {JSX.Element} props.header
  * @param {boolean} props.showsNavigation
@@ -214,8 +235,13 @@ function SheetPage({ session, spreadsheetId, children }) {
  * @returns {JSX.Element}
  */
 function Layout({ header, showsNavigation, view, onView, screen, children }) {
-  const [actionElement, setActionElement] = useState(/** @type {HTMLElement | null} */ (null));
-  const actionBar = useMemo(() => new ActionBarHost(actionElement), [actionElement]);
+  const [actionElement, setActionElement] = useState(
+    /** @type {HTMLElement | null} */ (null),
+  );
+  const actionBar = useMemo(
+    () => new ActionBarHost(actionElement),
+    [actionElement],
+  );
   const hasRail = useWideWindow(RAIL_WIDTH);
   const bottom = useRef(/** @type {HTMLDivElement | null} */ (null));
   useScrollPerScreen(screen);
@@ -224,20 +250,28 @@ function Layout({ header, showsNavigation, view, onView, screen, children }) {
     <div class="app">
       {header}
       <div class="app-body">
-        {showsNavigation && hasRail && <Navigation kind="rail" view={view} onView={onView} />}
+        {showsNavigation && hasRail && (
+          <Navigation kind="rail" view={view} onView={onView} />
+        )}
         <main class="app-main">
-          <ActionBarContext.Provider value={actionBar}>{children}</ActionBarContext.Provider>
+          <ActionBarContext.Provider value={actionBar}>
+            {children}
+          </ActionBarContext.Provider>
         </main>
       </div>
       <div class="app-bottom" ref={bottom}>
         <div class="action-bar" ref={setActionElement} />
-        {showsNavigation && !hasRail && <Navigation kind="bar" view={view} onView={onView} />}
+        {showsNavigation && !hasRail && (
+          <Navigation kind="bar" view={view} onView={onView} />
+        )}
       </div>
     </div>
   );
 }
 
-/** The label and the Material Symbols icon of each view in the navigation bar. */
+/**
+ * The label and the Material Symbols icon of each view in the navigation bar.
+ */
 const VIEW_ITEMS = new Map([
   [MainView.TODAY, { label: 'Today', icon: 'today' }],
   [MainView.DAYS, { label: 'Days', icon: 'view_week' }],
@@ -245,7 +279,8 @@ const VIEW_ITEMS = new Map([
 ]);
 
 /**
- * The bottom navigation bar or the navigation rail of Material 3: one item for each view.
+ * The bottom navigation bar or the navigation rail of Material 3: one item for
+ * each view.
  * @param {object} props
  * @param {'bar' | 'rail'} props.kind
  * @param {MainView} props.view
@@ -254,9 +289,14 @@ const VIEW_ITEMS = new Map([
  */
 function Navigation({ kind, view, onView }) {
   return (
-    <nav class={kind === 'rail' ? 'navigation-rail' : 'navigation-bar'} aria-label="Views">
+    <nav
+      class={kind === 'rail' ? 'navigation-rail' : 'navigation-bar'}
+      aria-label="Views"
+    >
       {MainView.entries.map((v) => {
-        const item = /** @type {{ label: string, icon: string }} */ (VIEW_ITEMS.get(v));
+        const item = /** @type {{ label: string, icon: string }} */ (
+          VIEW_ITEMS.get(v)
+        );
         return (
           <button
             key={v.name}
@@ -295,9 +335,11 @@ function useWideWindow(width) {
 }
 
 /**
- * Keeps the height of the bottom area (the action bar and the navigation bar) in the CSS variable
- * `--app-bottom-height` of the page. `app.css` uses it as the scroll padding, so the browser does not put a focused
- * element below the bottom area. Example: the Tab key moves the focus to a tile below the Undo message.
+ * Keeps the height of the bottom area (the action bar and the navigation bar)
+ * in the CSS variable `--app-bottom-height` of the page. `app.css` uses it as
+ * the scroll padding, so the browser does not put a focused element below the
+ * bottom area. Example: the Tab key moves the focus to a tile below the Undo
+ * message.
  * @param {{ current: HTMLElement | null }} ref
  */
 function useBottomHeight(ref) {
@@ -305,7 +347,11 @@ function useBottomHeight(ref) {
     const element = ref.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
     const root = document.documentElement;
-    const update = () => root.style.setProperty('--app-bottom-height', `${element.offsetHeight}px`);
+    const update = () =>
+      root.style.setProperty(
+        '--app-bottom-height',
+        `${element.offsetHeight}px`,
+      );
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
@@ -317,8 +363,8 @@ function useBottomHeight(ref) {
 }
 
 /**
- * Keeps the scroll position of the page for each main view, and puts it back when the view shows again. Other screens
- * start at the top.
+ * Keeps the scroll position of the page for each main view, and puts it back
+ * when the view shows again. Other screens start at the top.
  * @param {string} screen
  */
 function useScrollPerScreen(screen) {

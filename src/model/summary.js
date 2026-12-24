@@ -1,4 +1,5 @@
-// The day values of a metric, for the table, the tiles, the charts and the score.
+// The day values of a metric, for the table, the tiles, the charts and the
+// score.
 import { applyCountSteps, parseMetricDay } from './log_entry.js';
 import { NumberMetric } from './metric.js';
 
@@ -7,11 +8,13 @@ import { NumberMetric } from './metric.js';
 /** @import { Metric } from './metric.js' */
 
 /**
- * The value of `metric` on each day of `log` with a value, with the count taps in `pending` that are not written yet.
- * If a day has more than one row, the value of its last row, as in {@link LogTable#valueAt}. For a check metric: 1 for
- * `x`.
+ * The value of `metric` on each day of `log` with a value, with the count taps
+ * in `pending` that are not written yet. If a day has more than one row, the
+ * value of its last row, as in {@link LogTable#valueAt}. For a check metric: 1
+ * for `x`.
  *
- * The table, the tiles, the charts and the score all use these values, so they show the same day values.
+ * The table, the tiles, the charts and the score all use these values, so they
+ * show the same day values.
  * @param {Metric} metric
  * @param {LogTable} log
  * @param {Map<MetricDay, CountStep[]>} [pending] Empty by default.
@@ -21,7 +24,12 @@ export function metricValues(metric, log, pending = new Map()) {
   /** @type {Map<Day, number>} */
   const values = new Map();
   for (const entry of log.entries) {
-    if (entry.metricId === metric.id && log.rows.get(entry.date) === entry.row) values.set(entry.date, entry.value);
+    if (
+      entry.metricId === metric.id &&
+      log.rows.get(entry.date) === entry.row
+    ) {
+      values.set(entry.date, entry.value);
+    }
   }
   if (metric instanceof NumberMetric) {
     for (const [key, steps] of pending) {
@@ -36,7 +44,8 @@ export function metricValues(metric, log, pending = new Map()) {
 }
 
 /**
- * The day of `days` that is nearest before `day`, else the nearest after it. Null if `days` has no other day.
+ * The day of `days` that is nearest before `day`, else the nearest after it.
+ * Null if `days` has no other day.
  *
  * The number editor of an empty day starts at the value of this day.
  * @param {Iterable<Day>} days

@@ -27,9 +27,13 @@ describe('Drag', () => {
 
   test('the items between the places make space', () => {
     // Down: the items after the dragged item move up.
-    expect([0, 1, 2, 3].map((i) => dragShift(i, 0, 2, 50))).toEqual([0, -50, -50, 0]);
+    expect([0, 1, 2, 3].map((i) => dragShift(i, 0, 2, 50))).toEqual([
+      0, -50, -50, 0,
+    ]);
     // Up: the items before the dragged item move down.
-    expect([0, 1, 2, 3].map((i) => dragShift(i, 3, 1, 40))).toEqual([0, 40, 40, 0]);
+    expect([0, 1, 2, 3].map((i) => dragShift(i, 3, 1, 40))).toEqual([
+      0, 40, 40, 0,
+    ]);
     // Not moved: nothing moves.
     expect([0, 1, 2].map((i) => dragShift(i, 1, 1, 50))).toEqual([0, 0, 0]);
   });

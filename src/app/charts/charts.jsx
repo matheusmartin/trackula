@@ -1,4 +1,5 @@
-// The chart kinds of the chart cards: bars, stacked bars, lines, bars over time and range bars.
+// The chart kinds of the chart cards: bars, stacked bars, lines, bars over time
+// and range bars.
 import { barLabel, barTitle, formatNumber } from '../../model/format.js';
 import {
   COLUMN_UNITS,
@@ -26,13 +27,16 @@ import './charts.css';
 /** @import { BarUnit, ValueRange, ZoomBar } from '../../model/zoom.js' */
 
 /**
- * The value row and the bars of a bar chart, without labels. Bars start at 0. `max` fixes the top of the scale, for
- * example to the highest value of all bars of a zoom chart, so that the scale stays the same while it moves.
+ * The value row and the bars of a bar chart, without labels. Bars start at 0.
+ * `max` fixes the top of the scale, for example to the highest value of all
+ * bars of a zoom chart, so that the scale stays the same while it moves.
  *
- * Negative values: the 0 line goes up, and their bars go down from it, in the second colour. Example: the change of a
- * weekday average. Each bar has a tooltip: its entry of `titles` and its value.
+ * Negative values: the 0 line goes up, and their bars go down from it, in the
+ * second colour. Example: the change of a weekday average. Each bar has a
+ * tooltip: its entry of `titles` and its value.
  *
- * With `onColumn`, a click on a column calls it with the index of the column. See {@link ColumnTarget}.
+ * With `onColumn`, a click on a column calls it with the index of the column.
+ * See {@link ColumnTarget}.
  * @param {object} props
  * @param {Bar[]} props.bars
  * @param {string[]} props.titles
@@ -40,10 +44,19 @@ import './charts.css';
  * @param {number | null} props.max
  * @param {(value: number) => string} props.format
  * @param {boolean} props.showValues
- * @param {((index: number) => void) | null} [props.onColumn] Default: null, no clicks.
+ * @param {((index: number) => void) | null} [props.onColumn] Default: null, no
+ *     clicks.
  * @returns {JSX.Element}
  */
-function BarRows({ bars, titles, label, max, format, showValues, onColumn = null }) {
+function BarRows({
+  bars,
+  titles,
+  label,
+  max,
+  format,
+  showValues,
+  onColumn = null,
+}) {
   const values = bars.flatMap((b) => (b.value == null ? [] : [b.value]));
   const above = max ?? Math.max(0, ...values);
   const below = Math.max(0, ...values.map((v) => -v));
@@ -53,7 +66,9 @@ function BarRows({ bars, titles, label, max, format, showValues, onColumn = null
   const total = bars.length * COLUMN_UNITS;
   return (
     <>
-      {showValues && <ValueRow values={bars.map((b) => b.value)} format={format} />}
+      {showValues && (
+        <ValueRow values={bars.map((b) => b.value)} format={format} />
+      )}
       <svg
         class={onColumn == null ? 'chart-plot' : 'chart-plot chart-plot-taps'}
         role="img"
@@ -76,12 +91,17 @@ function BarRows({ bars, titles, label, max, format, showValues, onColumn = null
           ))}
         {bars.map((b, i) => {
           if (b.value == null) return null;
-          const height = Math.max(0.4, (Math.abs(b.value) / scale) * PLOT_UNITS);
+          const height = Math.max(
+            0.4,
+            (Math.abs(b.value) / scale) * PLOT_UNITS,
+          );
           const top = b.value >= 0 ? zero - height : zero;
           return (
             <rect
               key={i}
-              class={b.value >= 0 ? 'chart-bar' : 'chart-bar chart-bar-negative'}
+              class={
+                b.value >= 0 ? 'chart-bar' : 'chart-bar chart-bar-negative'
+              }
               x={percent(i * COLUMN_UNITS + 1.5, total)}
               y={coordinate(top * PLOT_SCALE)}
               width={percent(7, total)}
@@ -98,11 +118,13 @@ function BarRows({ bars, titles, label, max, format, showValues, onColumn = null
 }
 
 /**
- * The click area of a column of a chart: the full height of the plot and the width of the column, below the marks. A
- * click on the column or on its marks calls `onColumn`. A click after a drag does nothing: see `ChartsArea`.
+ * The click area of a column of a chart: the full height of the plot and the
+ * width of the column, below the marks. A click on the column or on its marks
+ * calls `onColumn`. A click after a drag does nothing: see `ChartsArea`.
  *
- * The columns are not in the order of the keyboard focus. The control that a click on a column changes also has
- * buttons. Example: a click on a bar over time shows its month in the calendar, and the calendar has month arrows.
+ * The columns are not in the order of the keyboard focus. The control that a
+ * click on a column changes also has buttons. Example: a click on a bar over
+ * time shows its month in the calendar, and the calendar has month arrows.
  * @param {object} props
  * @param {number} props.index
  * @param {number} props.count The number of columns.
@@ -126,8 +148,9 @@ function ColumnTarget({ index, count, title, onColumn }) {
 }
 
 /**
- * Bars from 0 to the highest value, with their values above them and their labels below them. `max` fixes the top of
- * the scale, for example 100 for percentages. If no bar has a value, the card says so.
+ * Bars from 0 to the highest value, with their values above them and their
+ * labels below them. `max` fixes the top of the scale, for example 100 for
+ * percentages. If no bar has a value, the card says so.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.description
@@ -136,14 +159,27 @@ function ColumnTarget({ index, count, title, onColumn }) {
  * @param {(value: number) => string} [props.format] Default: at most 1 decimal.
  * @returns {JSX.Element}
  */
-export function BarChart({ title, description, bars, max = null, format = defaultFormat }) {
+export function BarChart({
+  title,
+  description,
+  bars,
+  max = null,
+  format = defaultFormat,
+}) {
   return (
     <ChartCard title={title} description={description}>
       {bars.every((b) => b.value == null) ? (
         <NoValues />
       ) : (
         <Scroller columns={bars.length}>
-          <BarRows bars={bars} titles={bars.map((b) => b.label)} label={title} max={max} format={format} showValues />
+          <BarRows
+            bars={bars}
+            titles={bars.map((b) => b.label)}
+            label={title}
+            max={max}
+            format={format}
+            showValues
+          />
           <Labels labels={bars.map((b) => b.label)} all />
         </Scroller>
       )}
@@ -152,8 +188,8 @@ export function BarChart({ title, description, bars, max = null, format = defaul
 }
 
 /**
- * One part of each bar of a {@link StackedBarChart}: the `label` in the legend, its CSS `colour`, and a value for each
- * bar.
+ * One part of each bar of a {@link StackedBarChart}: the `label` in the legend,
+ * its CSS `colour`, and a value for each bar.
  * @typedef {object} StackPart
  * @property {string} label
  * @property {string} colour
@@ -164,9 +200,11 @@ export function BarChart({ title, description, bars, max = null, format = defaul
 const STACK_GAP = 1.5;
 
 /**
- * Bars from 0 that stack the `parts`, the first part at the bottom, with `labels` below and a legend. The sum of each
- * bar is above it. A bar with only null values has no bar and no sum. A value below 0 counts as 0. A thin gap is above
- * each part, so that parts with near colours stay apart. Each part has a tooltip with its bar, its name and its value.
+ * Bars from 0 that stack the `parts`, the first part at the bottom, with
+ * `labels` below and a legend. The sum of each bar is above it. A bar with only
+ * null values has no bar and no sum. A value below 0 counts as 0. A thin gap is
+ * above each part, so that parts with near colours stay apart. Each part has a
+ * tooltip with its bar, its name and its value.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.description
@@ -175,9 +213,17 @@ const STACK_GAP = 1.5;
  * @param {(value: number) => string} [props.format] Default: at most 1 decimal.
  * @returns {JSX.Element}
  */
-export function StackedBarChart({ title, description, labels, parts, format = defaultFormat }) {
+export function StackedBarChart({
+  title,
+  description,
+  labels,
+  parts,
+  format = defaultFormat,
+}) {
   const sums = labels.map((_, i) => {
-    const values = parts.flatMap((p) => (p.values[i] == null ? [] : [Math.max(0, p.values[i])]));
+    const values = parts.flatMap((p) =>
+      p.values[i] == null ? [] : [Math.max(0, p.values[i])],
+    );
     return values.length === 0 ? null : values.reduce((sum, v) => sum + v, 0);
   });
   const present = sums.filter((s) => s != null);
@@ -199,7 +245,8 @@ export function StackedBarChart({ title, description, labels, parts, format = de
       const value = part.values[i];
       if (value == null) return;
       const height = (Math.max(0, value) / scale) * PLOT_UNITS;
-      // The gap is taken from the top of the part, so that the bar keeps its full height.
+      // The gap is taken from the top of the part, so that the bar keeps its
+      // full height.
       const shown = Math.max(0, height * PLOT_SCALE - STACK_GAP);
       rects.push(
         <rect
@@ -220,7 +267,11 @@ export function StackedBarChart({ title, description, labels, parts, format = de
     <ChartCard title={title} description={description}>
       <Scroller columns={labels.length}>
         <ValueRow values={sums} format={format} />
-        <svg class="chart-plot" role="img" aria-label={spokenValues(title, labels, sums, format)}>
+        <svg
+          class="chart-plot"
+          role="img"
+          aria-label={spokenValues(title, labels, sums, format)}
+        >
           {rects}
         </svg>
         <Labels labels={labels} all />
@@ -231,7 +282,8 @@ export function StackedBarChart({ title, description, labels, parts, format = de
 }
 
 /**
- * The legend of a chart with more than one series: a colour square and the label of each of `parts`.
+ * The legend of a chart with more than one series: a colour square and the
+ * label of each of `parts`.
  * @param {object} props
  * @param {StackPart[]} props.parts
  * @returns {JSX.Element}
@@ -250,9 +302,11 @@ export function Legend({ parts }) {
 }
 
 /**
- * Dots for each value, and a line through the dots. `dots` is false for long series, for example the habit strength. `decimals` are the decimals of the axis labels and the tooltips. `range` fixes the
- * scale, for example [0, 100] for percentages. Null: from the lowest to the highest value. Each dot has a tooltip with
- * its day and its value.
+ * Dots for each value, and a line through the dots. `dots` is false for long
+ * series, for example the habit strength. `decimals` are the decimals of the
+ * axis labels and the tooltips. `range` fixes the scale, for example [0, 100]
+ * for percentages. Null: from the lowest to the highest value. Each dot has a
+ * tooltip with its day and its value.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.description
@@ -263,7 +317,15 @@ export function Legend({ parts }) {
  * @param {[number, number] | null} [props.range] Default: null.
  * @returns {JSX.Element}
  */
-export function LineChart({ title, description, days, values, dots = true, decimals = 2, range = null }) {
+export function LineChart({
+  title,
+  description,
+  days,
+  values,
+  dots = true,
+  decimals = 2,
+  range = null,
+}) {
   const dayText = useDayText();
   const present = /** @type {number[]} */ (values.filter((v) => v != null));
   if (present.length === 0) {
@@ -292,7 +354,9 @@ export function LineChart({ title, description, days, values, dots = true, decim
    */
   const x = (i) => (values.length === 1 ? width / 2 : i);
   const path = values
-    .flatMap((v, i) => (v == null ? [] : [`${coordinate(x(i))} ${coordinate(y(v))}`]))
+    .flatMap((v, i) =>
+      v == null ? [] : [`${coordinate(x(i))} ${coordinate(y(v))}`],
+    )
     .map((point, n) => `${n === 0 ? 'M' : 'L'}${point}`)
     .join(' ');
   return (
@@ -339,15 +403,18 @@ export function LineChart({ title, description, days, values, dots = true, decim
 }
 
 /**
- * Bars over time: one bar for each week, month or quarter of the time window. See `ZoomWindow`.
+ * Bars over time: one bar for each week, month or quarter of the time window.
+ * See `ZoomWindow`.
  *
- * - `max` fixes the top of the scale, for example to all bars of rates and sums, so that the scale does not change
- *   while the window moves. Null: the bars in view.
+ * - `max` fixes the top of the scale, for example to all bars of rates and
+ *   sums, so that the scale does not change while the window moves. Null: the
+ *   bars in view.
  * - Values show above the bars when 13 bars or fewer are in view.
- * - With `showsRange`, each bar goes from the lowest to the highest value, and a dot shows the average.
+ * - With `showsRange`, each bar goes from the lowest to the highest value, and
+ *   a dot shows the average.
  *
- * Each bar has a tooltip with the name of its week, month or quarter and its value. With `onBar`, a click on the
- * column of a bar calls it with the bar.
+ * Each bar has a tooltip with the name of its week, month or quarter and its
+ * value. With `onBar`, a click on the column of a bar calls it with the bar.
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.description
@@ -356,7 +423,8 @@ export function LineChart({ title, description, days, values, dots = true, decim
  * @param {(value: number) => string} [props.format] Default: at most 1 decimal.
  * @param {number | null} [props.max] Default: null.
  * @param {boolean} [props.showsRange] Default: false.
- * @param {((bar: ZoomBar) => void) | null} [props.onBar] Default: null, no clicks.
+ * @param {((bar: ZoomBar) => void) | null} [props.onBar] Default: null, no
+ *     clicks.
  * @returns {JSX.Element}
  */
 export function TimeBars({
@@ -388,10 +456,14 @@ export function TimeBars({
   const low = Math.min(...lows);
   const labels = bars.map((b) => barLabel(b.start, barUnit));
   const titles = bars.map((b) => barTitle(b.start, barUnit));
-  const onColumn = onBar == null ? null : (/** @type {number} */ i) => onBar(bars[i]);
+  const onColumn =
+    onBar == null ? null : (/** @type {number} */ i) => onBar(bars[i]);
   return (
     <ChartCard title={title} description={description}>
-      <div class="chart-columns" style={{ maxInlineSize: `${MAX_COLUMN_WIDTH * bars.length}px` }}>
+      <div
+        class="chart-columns"
+        style={{ maxInlineSize: `${MAX_COLUMN_WIDTH * bars.length}px` }}
+      >
         {showsRange ? (
           <RangeBars
             ranges={bars.map(toRange)}
@@ -418,14 +490,17 @@ export function TimeBars({
             onColumn={onColumn}
           />
         )}
-        <Labels labels={bars.map((b, i) => barLabel(b.start, barUnit, i === 0))} />
+        <Labels
+          labels={bars.map((b, i) => barLabel(b.start, barUnit, i === 0))}
+        />
       </div>
     </ChartCard>
   );
 }
 
 /**
- * The range of a bar with a lowest and a highest value. Null if the bar has no value.
+ * The range of a bar with a lowest and a highest value. Null if the bar has no
+ * value.
  * @param {ZoomBar} bar
  * @returns {ValueRange | null}
  */
@@ -435,12 +510,15 @@ function toRange(bar) {
 }
 
 /**
- * One bar in the data colour from the lowest to the highest value for each of `ranges`, and the average as a dot in the
- * colour of the lowest surface. A null range has no bar. The scale goes from `low` (bottom) to `high` (top). Each bar
- * and dot has a tooltip: its entry of `titles` and its value. With `onColumn`, a click on a column calls it with the
- * index of the column. See {@link ColumnTarget}.
+ * One bar in the data colour from the lowest to the highest value for each of
+ * `ranges`, and the average as a dot in the colour of the lowest surface. A
+ * null range has no bar. The scale goes from `low` (bottom) to `high` (top).
+ * Each bar and dot has a tooltip: its entry of `titles` and its value. With
+ * `onColumn`, a click on a column calls it with the index of the column. See
+ * {@link ColumnTarget}.
  *
- * The colours have a contrast of 3:1 or more in both themes: the bar on the card, and the dot on the bar.
+ * The colours have a contrast of 3:1 or more in both themes: the bar on the
+ * card, and the dot on the bar.
  * @param {object} props
  * @param {(ValueRange | null)[]} props.ranges
  * @param {number} props.high
@@ -448,10 +526,19 @@ function toRange(bar) {
  * @param {string} props.label The text for screen readers.
  * @param {string[]} props.titles The name of each column, for the tooltips.
  * @param {(value: number) => string} props.format
- * @param {((index: number) => void) | null} [props.onColumn] Default: null, no clicks.
+ * @param {((index: number) => void) | null} [props.onColumn] Default: null, no
+ *     clicks.
  * @returns {JSX.Element}
  */
-export function RangeBars({ ranges, high, low, label, titles, format, onColumn = null }) {
+export function RangeBars({
+  ranges,
+  high,
+  low,
+  label,
+  titles,
+  format,
+  onColumn = null,
+}) {
   const y = yScale(high, low);
   const total = ranges.length * COLUMN_UNITS;
   /**
@@ -460,7 +547,11 @@ export function RangeBars({ ranges, high, low, label, titles, format, onColumn =
    */
   const x = (i) => percent(i * COLUMN_UNITS + 5, total);
   return (
-    <svg class={onColumn == null ? 'chart-plot' : 'chart-plot chart-plot-taps'} role="img" aria-label={label}>
+    <svg
+      class={onColumn == null ? 'chart-plot' : 'chart-plot chart-plot-taps'}
+      role="img"
+      aria-label={label}
+    >
       {onColumn != null &&
         ranges.map((r, i) => (
           <ColumnTarget
@@ -489,7 +580,12 @@ export function RangeBars({ ranges, high, low, label, titles, format, onColumn =
             >
               <title>{`${titles[i]}: ${format(r.low)} to ${format(r.high)}`}</title>
             </line>
-            <circle class="range-dot" cx={x(i)} cy={coordinate(y(r.average) * PLOT_SCALE)} r="2.5">
+            <circle
+              class="range-dot"
+              cx={x(i)}
+              cy={coordinate(y(r.average) * PLOT_SCALE)}
+              r="2.5"
+            >
               <title>{`${titles[i]}: average ${format(r.average)}`}</title>
             </circle>
           </g>

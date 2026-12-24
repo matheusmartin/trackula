@@ -1,9 +1,18 @@
 import { describe, expect, test } from 'vitest';
-import { DayLayout, MainView, dayLayoutOf, tableDayCount } from './main_view.js';
+import {
+  DayLayout,
+  MainView,
+  dayLayoutOf,
+  tableDayCount,
+} from './main_view.js';
 
 describe('MainView', () => {
   test('gives the views in the order of the navigation bar', () => {
-    expect(MainView.entries.map((v) => v.name)).toEqual(['TODAY', 'DAYS', 'SCORE']);
+    expect(MainView.entries.map((v) => v.name)).toEqual([
+      'TODAY',
+      'DAYS',
+      'SCORE',
+    ]);
   });
 });
 

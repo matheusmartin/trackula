@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ConfirmDialog } from './dialog.jsx';
 
@@ -29,9 +35,10 @@ describe('ConfirmDialog', () => {
     showDialog();
     const dialog = screen.getByRole('dialog', { name: 'Delete metric?' });
 
-    expect(document.getElementById(dialog.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
-      'The app hides the metric. Its values stay in the sheet.',
-    );
+    expect(
+      document.getElementById(dialog.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe('The app hides the metric. Its values stay in the sheet.');
   });
 
   test('the buttons confirm and dismiss', () => {

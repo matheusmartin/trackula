@@ -1,19 +1,26 @@
-// Makes the icon files and the logo of README.md from one drawing, public/logo.svg (the Fang T icon, Blood orange).
+// Makes the icon files and the logo of README.md from one drawing,
+// public/logo.svg (the Fang T icon, Blood orange).
 //
 //   npm run build:icons
 //
-// The app bar and the sign-in page show public/logo.svg itself. The script writes:
+// The app bar and the sign-in page show public/logo.svg itself. The script
+// writes:
 //
-// - public/favicon.ico: the icon at 32 x 32 (PNG data), for browsers without SVG icons.
-// - public/images/icon-192.png and icon-512.png: the icon of the installed app, for public/manifest.webmanifest.
-// - public/images/icon-maskable-512.png: the icon on a full square, for the manifest. Android cuts it to its own shape.
-//   The T is in the inner 80% circle, so no part of it is cut.
-// - public/images/apple-touch-icon.png: the icon on a full square at 180 x 180, for the iOS home screen. iOS rounds the
-//   corners.
-// - docs/images/logo.png and design/logo/trackula-logo.svg: the icon and the word "Trackula", 1200 x 360, on a
-//   transparent background. The word comes from design/logo/word.svg. It is a shape, not text, so the logo is the same
+// - public/favicon.ico: the icon at 32 x 32 (PNG data), for browsers without
+//   SVG icons.
+// - public/images/icon-192.png and icon-512.png: the icon of the installed app,
+//   for public/manifest.webmanifest.
+// - public/images/icon-maskable-512.png: the icon on a full square, for the
+//   manifest. Android cuts it to its own shape. The T is in the inner 80%
+//   circle, so no part of it is cut.
+// - public/images/apple-touch-icon.png: the icon on a full square at 180 x 180,
+//   for the iOS home screen. iOS rounds the corners.
+// - docs/images/logo.png and design/logo/trackula-logo.svg: the icon and the
+//   word "Trackula", 1200 x 360, on a transparent background. The word comes
+//   from design/logo/word.svg. It is a shape, not text, so the logo is the same
 //   on a computer without the font.
-// - design/logo/trackula-icon-512.png and trackula-icon-square.svg: the icon, and the icon without round corners.
+// - design/logo/trackula-icon-512.png and trackula-icon-square.svg: the icon,
+//   and the icon without round corners.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -23,7 +30,11 @@ const icon = readFileSync(join(root, 'public/logo.svg'), 'utf8');
 
 /** The icon without its round corners. */
 const square = icon.replace(' rx="112"', '');
-if (square === icon) throw new Error('public/logo.svg has no round corners (rx="112"): change scripts/build-icons.js.');
+if (square === icon) {
+  throw new Error(
+    'public/logo.svg has no round corners (rx="112"): change scripts/build-icons.js.',
+  );
+}
 
 const word = readFileSync(join(root, 'design/logo/word.svg'), 'utf8');
 const logo =
@@ -49,7 +60,11 @@ async function writePng(svg, file, width, height = width) {
   await page.setContent(
     `<style>body { margin: 0 } body > svg { display: block; width: ${width}px; height: ${height}px }</style>${svg}`,
   );
-  await page.screenshot({ path: join(root, file), type: 'png', omitBackground: true });
+  await page.screenshot({
+    path: join(root, file),
+    type: 'png',
+    omitBackground: true,
+  });
   console.log(`${file}: ${width} x ${height}`);
 }
 

@@ -21,26 +21,46 @@ describe('LogEntry', () => {
   const metrics = byId(weight, water, meditate);
   const d29 = Day.of(2026, 9, 29);
   const d30 = Day.of(2026, 9, 30);
-  const log = parseLog(rows(['date', 'weight', 'meditate', 'water'], ['2026-09-30', 82.1, 'x']), metrics).table;
+  const log = parseLog(
+    rows(['date', 'weight', 'meditate', 'water'], ['2026-09-30', 82.1, 'x']),
+    metrics,
+  ).table;
 
   test('a check metric clears a day with x, and x on a day with x changes nothing', () => {
-    expect(planValue(meditate, d30, null, log)).toStrictEqual(new SetCell(2, 2, null));
+    expect(planValue(meditate, d30, null, log)).toStrictEqual(
+      new SetCell(2, 2, null),
+    );
     expect(planValue(meditate, d30, 1, log)).toBeNull();
   });
 
   test('a day without a row gets a new row with x, and a clear of it changes nothing', () => {
-    expect(planValue(meditate, d29, 1, log)).toStrictEqual(new AppendRow(d29, 2, 'x'));
-    expect(new AppendRow(d29, 2, 'x').toCells()).toEqual(['2026-09-29', '', 'x']);
+    expect(planValue(meditate, d29, 1, log)).toStrictEqual(
+      new AppendRow(d29, 2, 'x'),
+    );
+    expect(new AppendRow(d29, 2, 'x').toCells()).toEqual([
+      '2026-09-29',
+      '',
+      'x',
+    ]);
     expect(planValue(meditate, d29, null, log)).toBeNull();
   });
 
   test('cellValue gives x or an empty cell for a check metric, and the number for number metrics', () => {
-    expect([1, 0, null].map((v) => cellValue(meditate, v))).toEqual(['x', null, null]);
-    expect([cellValue(weight, 81.9), cellValue(water, null)]).toEqual([81.9, null]);
+    expect([1, 0, null].map((v) => cellValue(meditate, v))).toEqual([
+      'x',
+      null,
+      null,
+    ]);
+    expect([cellValue(weight, 81.9), cellValue(water, null)]).toEqual([
+      81.9,
+      null,
+    ]);
   });
 
   test('a number sets the cell of the day row', () => {
-    expect(planNumber(weight, d30, 81.9, log)).toStrictEqual(new SetCell(2, 1, 81.9));
+    expect(planNumber(weight, d30, 81.9, log)).toStrictEqual(
+      new SetCell(2, 1, 81.9),
+    );
     expect(planNumber(water, d30, 5, log)).toStrictEqual(new SetCell(2, 3, 5));
     expect(planNumber(weight, d30, 82.1, log)).toBeNull();
   });
@@ -52,17 +72,30 @@ describe('LogEntry', () => {
   });
 
   test('planValue sets the value of each kind, and null clears it', () => {
-    expect(planValue(meditate, d30, null, log)).toStrictEqual(new SetCell(2, 2, null));
-    expect(planValue(weight, d30, 81.9, log)).toStrictEqual(new SetCell(2, 1, 81.9));
-    expect(planValue(weight, d30, null, log)).toStrictEqual(new SetCell(2, 1, null));
+    expect(planValue(meditate, d30, null, log)).toStrictEqual(
+      new SetCell(2, 2, null),
+    );
+    expect(planValue(weight, d30, 81.9, log)).toStrictEqual(
+      new SetCell(2, 1, 81.9),
+    );
+    expect(planValue(weight, d30, null, log)).toStrictEqual(
+      new SetCell(2, 1, null),
+    );
     expect(planValue(weight, d30, 82.1, log)).toBeNull();
   });
 
   test('count applies the taps to the latest value', () => {
-    expect(planCount(water, d30, [{ delta: 1 }, { delta: 1 }], log)).toStrictEqual(new SetCell(2, 3, 2));
+    expect(
+      planCount(water, d30, [{ delta: 1 }, { delta: 1 }], log),
+    ).toStrictEqual(new SetCell(2, 3, 2));
     const write = planCount(water, d29, [{ delta: 1 }], log);
     expect(write).toBeInstanceOf(AppendRow);
-    expect(/** @type {AppendRow} */ (write).toCells()).toEqual(['2026-09-29', '', '', 1]);
+    expect(/** @type {AppendRow} */ (write).toCells()).toEqual([
+      '2026-09-29',
+      '',
+      '',
+      1,
+    ]);
     expect(planCount(water, d29, [{ delta: -1 }], log)).toBeNull();
   });
 
@@ -73,13 +106,17 @@ describe('LogEntry', () => {
       icon: 'footprint',
       goal: new NumberGoal({ atLeast: 8000 }),
     });
-    expect(() => planNumber(steps, d30, 1, log)).toThrow(MissingColumnException);
+    expect(() => planNumber(steps, d30, 1, log)).toThrow(
+      MissingColumnException,
+    );
   });
 
   test('applyCountSteps adds and subtracts', () => {
     expect(applyCountSteps(null, [{ delta: 1 }])).toBe(1);
     expect(applyCountSteps(3, [{ delta: -1 }])).toBe(2);
-    expect(applyCountSteps(3, [{ delta: 1 }, { delta: 1 }, { delta: -1 }])).toBe(4);
+    expect(
+      applyCountSteps(3, [{ delta: 1 }, { delta: 1 }, { delta: -1 }]),
+    ).toBe(4);
   });
 
   test('applyCountSteps gives 0 or less as an empty cell, also between steps', () => {
@@ -94,8 +131,13 @@ describe('LogEntry', () => {
 
   test('a metric day is a text key that gives back its metric id and its day', () => {
     expect(metricDayKey('water', d30)).toBe('water|2026-09-30');
-    expect(metricDayKey('water', d30)).toBe(metricDayKey('water', Day.of(2026, 9, 30)));
-    expect(parseMetricDay(metricDayKey('Score:a|b', d30))).toEqual({ metricId: 'Score:a|b', day: d30 });
+    expect(metricDayKey('water', d30)).toBe(
+      metricDayKey('water', Day.of(2026, 9, 30)),
+    );
+    expect(parseMetricDay(metricDayKey('Score:a|b', d30))).toEqual({
+      metricId: 'Score:a|b',
+      day: d30,
+    });
     expect(() => parseMetricDay('water')).toThrow();
   });
 

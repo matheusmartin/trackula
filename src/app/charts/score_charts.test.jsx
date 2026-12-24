@@ -19,7 +19,11 @@ describe('ScoreCharts', () => {
       />,
     );
     expect(screen.getByText('No score yet')).toBeTruthy();
-    expect(screen.getByText('Record a day on the Today page. Then the score and its charts show here.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Record a day on the Today page. Then the score and its charts show here.',
+      ),
+    ).toBeTruthy();
   });
 
   test('the best day has its date in the small line, so that a narrow tile does not cut it', () => {

@@ -1,4 +1,5 @@
-/* compare_charts.jsx: the change table. Spaces of 4 px between the cells, and no space at the edges. */
+/* compare_charts.jsx: the change table. Spaces of 4 px between the cells, and
+   no space at the edges. */
 .change-table {
   inline-size: calc(100% + 8px);
   margin: -4px;
@@ -22,7 +23,8 @@
   white-space: nowrap;
 }
 
-/* A row label: at most 2 lines, at the end, with a space of 4 px before the cells. */
+/* A row label: at most 2 lines, at the end, with a space of 4 px before the
+   cells. */
 .change-table-label {
   box-sizing: border-box;
   padding: 0 var(--space-1) 0 0;
@@ -46,7 +48,8 @@
   vertical-align: middle;
 }
 
-/* The fill of a cell: 28 px high, with the number in the middle. The element sets --fill. */
+/* The fill of a cell: 28 px high, with the number in the middle. The element
+   sets --fill. */
 .change-table-fill {
   display: flex;
   align-items: center;

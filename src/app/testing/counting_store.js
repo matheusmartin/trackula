@@ -4,9 +4,11 @@ import { Store } from '../../data/store.js';
 /** @import { Snapshot } from '../../data/store.js' */
 
 /**
- * A {@link Store} that counts the calls of `inner`, for the UI tests. With `failWrites`, each write fails at once, as
- * without a network. With a `gate`, each write waits until the test opens the gate, and then fails if `failWrites`.
- * With a `loadGate`, each load waits until the test opens that gate.
+ * A {@link Store} that counts the calls of `inner`, for the UI tests. With
+ * `failWrites`, each write fails at once, as without a network. With a `gate`,
+ * each write waits until the test opens the gate, and then fails if
+ * `failWrites`. With a `loadGate`, each load waits until the test opens that
+ * gate.
  */
 export class CountingStore extends Store {
   /** @param {Store} inner */
@@ -19,7 +21,8 @@ export class CountingStore extends Store {
     /** @type {any[]} */
     this.metricsWrites = [];
     /**
-     * The data of the last load. The page loads after each write, so this has the result of the last write.
+     * The data of the last load. The page loads after each write, so this has
+     * the result of the last write.
      * @type {Snapshot | null}
      */
     this.last = null;

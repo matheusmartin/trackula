@@ -2,8 +2,17 @@ import { describe, expect, test } from 'vitest';
 import { Day } from '../model/day.js';
 import { planCount, planValue } from '../model/log_entry.js';
 import { CheckMetric, NumberGoal } from '../model/metric.js';
-import { planDeleteMetric, planMoveMetric, planSaveMetric } from '../model/metrics_write.js';
-import { LOG_TITLE, METRICS_TITLE, metricsHeader, parseMetrics } from '../model/parse.js';
+import {
+  planDeleteMetric,
+  planMoveMetric,
+  planSaveMetric,
+} from '../model/metrics_write.js';
+import {
+  LOG_TITLE,
+  METRICS_TITLE,
+  metricsHeader,
+  parseMetrics,
+} from '../model/parse.js';
 import { goalRulePattern } from './sheets_store.js';
 import { FakeSheets } from './testing/fake_sheets.js';
 
@@ -23,17 +32,47 @@ describe('SheetsStore', () => {
     new FakeSheets({
       metrics: [
         [...metricsHeader],
-        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80'],
-        ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
-        ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 'at least 4'],
+        [
+          'weight',
+          'Weight',
+          'number',
+          'kg',
+          0.1,
+          'body',
+          'monitor_weight',
+          'at most 80',
+        ],
+        [
+          'meditate',
+          'Meditate',
+          'check',
+          '',
+          '',
+          'habits',
+          'self_improvement',
+          'yes',
+        ],
+        [
+          'water',
+          'Water',
+          'count',
+          'glasses',
+          1,
+          'habits',
+          'water_drop',
+          'at least 4',
+        ],
       ],
       log: [
         ['date', 'weight', 'meditate', 'water'],
-        // Weight 1 (at most 80), meditate 1 (x), water 0.5 (2 of 4): 2.5 / 3 = 83.3.
+        // Weight 1 (at most 80), meditate 1 (x), water 0.5 (2 of 4): 2.5 / 3 =
+        // 83.3.
         [d1.serial, 79.5, 'x', 2],
-        // Weight 0, meditate 0 (no x), water 0 (no value after the first value): 0.
+        // Weight 0, meditate 0 (no x), water 0 (no value after the first
+        // value): 0.
         [d2.serial, 82, ''],
-        // Only a date: meditate 0 and water 0. Weight has no value, so it does not count: 0.
+        // Only a date: meditate 0 and water 0. Weight has no value, so it does
+        // not count: 0.
         [d3.serial],
       ],
       logColumns: 4,
@@ -44,21 +83,26 @@ describe('SheetsStore', () => {
    * @param {string} id
    * @returns {Promise<Metric>}
    */
-  const metric = async (fake, id) => /** @type {Metric} */ ((await fake.store.load()).metrics.find((m) => m.id === id));
+  const metric = async (fake, id) =>
+    /** @type {Metric} */ (
+      (await fake.store.load()).metrics.find((m) => m.id === id)
+    );
 
   /**
    * @param {FakeSheets} fake
    * @param {string} id
    * @returns {Promise<NumberMetric>}
    */
-  const numberMetric = async (fake, id) => /** @type {NumberMetric} */ (await metric(fake, id));
+  const numberMetric = async (fake, id) =>
+    /** @type {NumberMetric} */ (await metric(fake, id));
 
   /**
    * @param {FakeSheets} fake
    * @param {string} id
    * @returns {Promise<CheckMetric>}
    */
-  const checkMetric = async (fake, id) => /** @type {CheckMetric} */ (await metric(fake, id));
+  const checkMetric = async (fake, id) =>
+    /** @type {CheckMetric} */ (await metric(fake, id));
 
   /**
    * The write of `write` in a list, or an empty list if it is null.
@@ -83,7 +127,11 @@ describe('SheetsStore', () => {
     expect(fake.logColumn('Score')).toEqual([12, null, null]);
     expect(snapshot.warnings).toEqual([]);
     // The Score column is not a metric, and not a deleted metric.
-    expect([...snapshot.log.columns.keys()]).toEqual(['weight', 'meditate', 'water']);
+    expect([...snapshot.log.columns.keys()]).toEqual([
+      'weight',
+      'meditate',
+      'water',
+    ]);
     expect(snapshot.deleted).toEqual([]);
   });
 
@@ -136,7 +184,11 @@ describe('SheetsStore', () => {
     ];
     for (const goal of goals) {
       const parsed = ['check', 'number'].some(
-        (kind) => parseMetrics([metricsHeader, ['x', 'X', kind, '', '', '', 'check', goal]]).items.length > 0,
+        (kind) =>
+          parseMetrics([
+            metricsHeader,
+            ['x', 'X', kind, '', '', '', 'check', goal],
+          ]).items.length > 0,
       );
       expect(rule.test(goal.toLowerCase()), goal).toBe(parsed);
     }
@@ -171,23 +223,31 @@ describe('SheetsStore', () => {
     const water = await numberMetric(fake, 'water');
     const d4 = Day.of(2026, 10, 2);
 
-    const added = await fake.store.change((log) => planCount(water, d4, [{ delta: 1 }, { delta: 1 }], log));
+    const added = await fake.store.change((log) =>
+      planCount(water, d4, [{ delta: 1 }, { delta: 1 }], log),
+    );
     expect(added.log.valueAt('water', d4)).toBe(2);
     expect(fake.logColumn('water')).toEqual([2, null, null, 2]);
 
     fake.calls.length = 0;
     await fake.store.change((log) => planCount(water, d2, [{ delta: 1 }], log));
     expect(fake.logColumn('water')).toEqual([2, 1, null, 2]);
-    expect(fake.calls.filter((c) => !c.startsWith('GET'))).toEqual(['PUT Log!D3']);
+    expect(fake.calls.filter((c) => !c.startsWith('GET'))).toEqual([
+      'PUT Log!D3',
+    ]);
   });
 
   test('a sheet without the goal column has no valid metric', async () => {
     const fake = sheet();
-    for (const row of fake.metrics) row.pop();
+    for (const row of fake.metrics) {
+      row.pop();
+    }
     const snapshot = await fake.store.load();
     // Without the goal column, no row has a goal: each row is invalid.
     expect(snapshot.metrics.map((m) => m.id)).toEqual([]);
-    expect(snapshot.warnings.filter((w) => w.includes('no goal')).length).toBe(3);
+    expect(snapshot.warnings.filter((w) => w.includes('no goal')).length).toBe(
+      3,
+    );
   });
 
   test('a Log tab with only the date header gets the metric columns in one change', async () => {
@@ -220,17 +280,35 @@ describe('SheetsStore', () => {
     expect(snapshot.log.valueAt('water', d4)).toBe(2);
     expect(snapshot.log.valueAt('meditate', d4)).toBe(1);
     // A load before the first plan, and one after each write.
-    expect(fake.calls.filter((c) => c === 'GET values:batchGet').length).toBe(3);
+    expect(fake.calls.filter((c) => c === 'GET values:batchGet').length).toBe(
+      3,
+    );
   });
 
   test('changeMetrics adds a metric row and its Log column with its rule', async () => {
     const fake = sheet();
     await fake.store.load();
     fake.numberRuleColumns.length = 0;
-    const read = new CheckMetric({ id: 'read', name: '=Read', icon: 'menu_book', group: 'habits' });
+    const read = new CheckMetric({
+      id: 'read',
+      name: '=Read',
+      icon: 'menu_book',
+      group: 'habits',
+    });
 
-    const snapshot = await fake.store.changeMetrics((table) => planSaveMetric(table, read));
-    expect(fake.metrics[4]).toEqual(['read', '=Read', 'check', '', '', 'habits', 'menu_book', 'yes']);
+    const snapshot = await fake.store.changeMetrics((table) =>
+      planSaveMetric(table, read),
+    );
+    expect(fake.metrics[4]).toEqual([
+      'read',
+      '=Read',
+      'check',
+      '',
+      '',
+      'habits',
+      'menu_book',
+      'yes',
+    ]);
     expect(snapshot.metrics.at(-1)).toEqual(read);
     expect(fake.log[0][4]).toBe('read');
     expect(snapshot.log.columns.get('read')).toBe(4);
@@ -247,9 +325,19 @@ describe('SheetsStore', () => {
     const snapshot = await fake.store.changeMetrics((table) =>
       planSaveMetric(table, weight.copy({ isCount: true, goal })),
     );
-    expect(fake.metrics[1]).toEqual(['weight', 'Weight', 'count', 'kg', 0.1, 'body', 'monitor_weight', 'at least 2']);
+    expect(fake.metrics[1]).toEqual([
+      'weight',
+      'Weight',
+      'count',
+      'kg',
+      0.1,
+      'body',
+      'monitor_weight',
+      'at least 2',
+    ]);
     expect(snapshot.metrics[0]).toEqual(weight.copy({ isCount: true, goal }));
-    // The rules are set again: the weight column of the Log tab keeps its number rule.
+    // The rules are set again: the weight column of the Log tab keeps its
+    // number rule.
     expect(fake.numberRuleColumns).toContain('B');
   });
 
@@ -257,11 +345,19 @@ describe('SheetsStore', () => {
     const fake = sheet();
     await fake.store.load();
 
-    const moved = await fake.store.changeMetrics((table) => listOfNotNull(planMoveMetric(table, 'water', true)));
-    expect(moved.metrics.map((m) => m.id)).toEqual(['weight', 'water', 'meditate']);
+    const moved = await fake.store.changeMetrics((table) =>
+      listOfNotNull(planMoveMetric(table, 'water', true)),
+    );
+    expect(moved.metrics.map((m) => m.id)).toEqual([
+      'weight',
+      'water',
+      'meditate',
+    ]);
     expect(fake.metrics[2][0]).toBe('water');
 
-    const deleted = await fake.store.changeMetrics((table) => [planDeleteMetric(table, 'meditate')]);
+    const deleted = await fake.store.changeMetrics((table) => [
+      planDeleteMetric(table, 'meditate'),
+    ]);
     expect(deleted.metrics.map((m) => m.id)).toEqual(['weight', 'water']);
     expect(fake.metrics.length).toBe(3);
     expect(deleted.deleted.map((d) => d.id)).toEqual(['meditate']);
@@ -270,13 +366,22 @@ describe('SheetsStore', () => {
 
   test('changeMetrics adds rows to a full tab and the goal column to an older tab', async () => {
     const fake = sheet();
-    for (const row of fake.metrics) row.pop();
+    for (const row of fake.metrics) {
+      row.pop();
+    }
     fake.rowCounts.set(METRICS_TITLE, 4);
     fake.columnCounts.set(METRICS_TITLE, 7);
     await fake.store.load();
 
-    const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book', goalIsYes: false });
-    const snapshot = await fake.store.changeMetrics((table) => planSaveMetric(table, read));
+    const read = new CheckMetric({
+      id: 'read',
+      name: 'Read',
+      icon: 'menu_book',
+      goalIsYes: false,
+    });
+    const snapshot = await fake.store.changeMetrics((table) =>
+      planSaveMetric(table, read),
+    );
     expect(fake.rowCounts.get(METRICS_TITLE)).toBe(5);
     expect(fake.columnCounts.get(METRICS_TITLE)).toBe(8);
     expect(fake.metrics[0][7]).toBe('goal');
@@ -286,8 +391,9 @@ describe('SheetsStore', () => {
 });
 
 /**
- * The JSON of the `:batchUpdate` requests, field by field. The code writes the JSON itself, so these tests find a
- * wrong field name before the real API does. The expected JSON is in the form of the Sheets API v4 reference.
+ * The JSON of the `:batchUpdate` requests, field by field. The code writes the
+ * JSON itself, so these tests find a wrong field name before the real API does.
+ * The expected JSON is in the form of the Sheets API v4 reference.
  */
 describe('SheetsRequests', () => {
   /**
@@ -312,7 +418,8 @@ describe('SheetsRequests', () => {
    * @param {string} text
    * @returns {string}
    */
-  const formula = (text) => `{"type": "CUSTOM_FORMULA", "values": [{"userEnteredValue": ${JSON.stringify(text)}}]}`;
+  const formula = (text) =>
+    `{"type": "CUSTOM_FORMULA", "values": [{"userEnteredValue": ${JSON.stringify(text)}}]}`;
 
   const metricsRules = [
     rule(
@@ -341,7 +448,12 @@ describe('SheetsRequests', () => {
   ];
 
   test('ensureTabs adds both tabs with their headers and rules', async () => {
-    const fake = new FakeSheets({ metrics: [], log: [], logColumns: 26, tabs: new Set() });
+    const fake = new FakeSheets({
+      metrics: [],
+      log: [],
+      logColumns: 26,
+      tabs: new Set(),
+    });
     await fake.store.ensureTabs();
 
     /**
@@ -351,7 +463,12 @@ describe('SheetsRequests', () => {
     const addSheet = (title) =>
       `{"addSheet": {"properties": {"title": "${title}", "gridProperties": {"frozenRowCount": 1}}}}`;
     expect(fake.requests).toEqual(
-      [addSheet(METRICS_TITLE), addSheet(LOG_TITLE), ...metricsRules, ...dateRules].map(json),
+      [
+        addSheet(METRICS_TITLE),
+        addSheet(LOG_TITLE),
+        ...metricsRules,
+        ...dateRules,
+      ].map(json),
     );
     expect(fake.metrics).toEqual([metricsHeader]);
     expect(fake.log).toEqual([['date']]);
@@ -373,16 +490,36 @@ describe('SheetsRequests', () => {
     const fake = new FakeSheets({
       metrics: [
         [...metricsHeader],
-        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'at most 80'],
-        ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
+        [
+          'weight',
+          'Weight',
+          'number',
+          'kg',
+          0.1,
+          'body',
+          'monitor_weight',
+          'at most 80',
+        ],
+        [
+          'meditate',
+          'Meditate',
+          'check',
+          '',
+          '',
+          'habits',
+          'self_improvement',
+          'yes',
+        ],
       ],
       log: [['date', 'meditate', 'weight', 'gone', 'Score']],
       logColumns: 5,
     });
     await fake.store.refreshRules();
 
-    const clearRules = '{"setDataValidation": {"range": {"sheetId": 1, "startRowIndex": 1}}}';
-    const check = '{"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "x"}]}';
+    const clearRules =
+      '{"setDataValidation": {"range": {"sheetId": 1, "startRowIndex": 1}}}';
+    const check =
+      '{"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "x"}]}';
     expect(fake.requests).toEqual(
       [
         clearRules,
@@ -397,7 +534,19 @@ describe('SheetsRequests', () => {
 
   test('a new column appends the dimension that the Log tab needs', async () => {
     const fake = new FakeSheets({
-      metrics: [[...metricsHeader], ['water', 'Water', 'count', 'glasses', 1, 'habits', 'water_drop', 'at least 8']],
+      metrics: [
+        [...metricsHeader],
+        [
+          'water',
+          'Water',
+          'count',
+          'glasses',
+          1,
+          'habits',
+          'water_drop',
+          'at least 8',
+        ],
+      ],
       log: [['date']],
       logColumns: 1,
     });

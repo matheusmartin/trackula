@@ -8,9 +8,16 @@ describe('Notice', () => {
   test('an error is in a live region and its button calls the action', () => {
     let tries = 0;
     const { container } = render(
-      <Notice text="No network." kind={NoticeKind.ERROR} action="Try again" onAction={() => tries++} />,
+      <Notice
+        text="No network."
+        kind={NoticeKind.ERROR}
+        action="Try again"
+        onAction={() => tries++}
+      />,
     );
-    expect(container.querySelector('[aria-live="polite"]')?.textContent).toContain('No network.');
+    expect(
+      container.querySelector('[aria-live="polite"]')?.textContent,
+    ).toContain('No network.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
@@ -20,7 +27,12 @@ describe('Notice', () => {
   test('a warning has the warning colours and its button', () => {
     let shows = 0;
     const { container } = render(
-      <Notice text="2 problems in the sheet." kind={NoticeKind.WARNING} action="Show" onAction={() => shows++} />,
+      <Notice
+        text="2 problems in the sheet."
+        kind={NoticeKind.WARNING}
+        action="Show"
+        onAction={() => shows++}
+      />,
     );
     expect(container.querySelector('.notice-warning')).toBeTruthy();
     expect(container.querySelector('[aria-live]')).toBeNull();

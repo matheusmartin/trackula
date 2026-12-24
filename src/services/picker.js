@@ -15,14 +15,16 @@ import { ScriptException, loadScript } from './scripts.js';
  */
 
 /**
- * The builder of the Picker. Each function gives the builder again, except `build`.
+ * The builder of the Picker. Each function gives the builder again, except
+ * `build`.
  * @typedef {object} PickerBuilder
  * @property {(view: DocsView) => PickerBuilder} addView
  * @property {(token: string) => PickerBuilder} setOAuthToken
  * @property {(key: string) => PickerBuilder} setDeveloperKey
  * @property {(appId: string) => PickerBuilder} setAppId
  * @property {(title: string) => PickerBuilder} setTitle
- * @property {(callback: (result: PickerResult) => void) => PickerBuilder} setCallback
+ * @property {(callback: (result: PickerResult) => void) => PickerBuilder}
+ *     setCallback
  * @property {() => { setVisible: (visible: boolean) => void }} build
  */
 
@@ -45,15 +47,18 @@ import { ScriptException, loadScript } from './scripts.js';
 /**
  * The part of `gapi` that this file uses.
  * @typedef {object} Gapi
- * @property {(name: string, options: GapiLoadOptions) => void} load Loads the module `name`, for example `picker`.
+ * @property {(name: string, options: GapiLoadOptions) => void} load Loads the
+ *     module `name`, for example `picker`.
  */
 
 /** The error text if the Picker cannot load. */
 const LOAD_ERROR = 'Cannot load the Google Picker.';
 
 /**
- * Opens the Google Picker with the user's spreadsheets. Gives the ID of the picked spreadsheet, or null if the user
- * cancels. Throws a {@link ScriptException} if the Picker cannot load, also after 10 seconds without the Picker module.
+ * Opens the Google Picker with the user's spreadsheets. Gives the ID of the
+ * picked spreadsheet, or null if the user cancels. Throws a
+ * {@link ScriptException} if the Picker cannot load, also after 10 seconds
+ * without the Picker module.
  *
  * Picking a file gives this app `drive.file` access to it. See
  * https://developers.google.com/workspace/drive/picker/guides/overview
@@ -65,7 +70,12 @@ export async function pickSpreadsheet(accessToken, config = Config.build) {
   await loadScript('https://apis.google.com/js/api.js', LOAD_ERROR);
   await new Promise((resolve, reject) => {
     const onError = () => reject(new ScriptException(LOAD_ERROR));
-    gapi().load('picker', { callback: () => resolve(undefined), onerror: onError, timeout: 10000, ontimeout: onError });
+    gapi().load('picker', {
+      callback: () => resolve(undefined),
+      onerror: onError,
+      timeout: 10000,
+      ontimeout: onError,
+    });
   });
 
   const picker = pickerApi();

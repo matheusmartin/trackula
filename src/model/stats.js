@@ -21,53 +21,79 @@ import { roundHalfAwayFromZero } from './numbers.js';
  */
 
 /**
- * The numbers and charts of a check metric in a period. The streaks and the strength count the days that reach the
- * goal: the days with `x` for the goal `yes`, and the days without `x` for the goal `no`. The other numbers count the
- * days with `x`. See {@link checkStats}.
+ * The numbers and charts of a check metric in a period. The streaks and the
+ * strength count the days that reach the goal: the days with `x` for the goal
+ * `yes`, and the days without `x` for the goal `no`. The other numbers count
+ * the days with `x`. See {@link checkStats}.
  */
 export class CheckStats {
   /** @param {CheckStatsFields} fields */
-  constructor({ days, checked, currentStreak, streaks, weekdayRates, strength }) {
+  constructor({
+    days,
+    checked,
+    currentStreak,
+    streaks,
+    weekdayRates,
+    strength,
+  }) {
     /** The number of days in the period. */
     this.days = days;
     /** The number of days with `x` in the period. */
     this.checked = checked;
     /**
-     * Consecutive days that reach the goal, up to the last day of the period. The days before the period also count.
+     * Consecutive days that reach the goal, up to the last day of the period.
+     * The days before the period also count.
      */
     this.currentStreak = currentStreak;
-    /** The lengths of the runs of days that reach the goal in the period, oldest first. */
+    /**
+     * The lengths of the runs of days that reach the goal in the period, oldest
+     * first.
+     */
     this.streaks = streaks;
-    /** The share of days with `x` for each weekday, Monday first. Null if the period has no such weekday. */
+    /**
+     * The share of days with `x` for each weekday, Monday first. Null if the
+     * period has no such weekday.
+     */
     this.weekdayRates = weekdayRates;
     /**
-     * The habit strength of each day of the period, from 0 to 1. It goes up on each day that reaches the goal, and
-     * down on the other days that count in the score. See {@link strength}.
+     * The habit strength of each day of the period, from 0 to 1. It goes up on
+     * each day that reaches the goal, and down on the other days that count in
+     * the score. See {@link strength}.
      */
     this.strength = strength;
     Object.freeze(this);
   }
 
-  /** @returns {number} The share of days with `x` in the period, from 0 to 1. */
+  /**
+   * @returns {number} The share of days with `x` in the period, from 0 to 1.
+   */
   get rate() {
     return this.days === 0 ? 0 : this.checked / this.days;
   }
 
-  /** @returns {number} The longest run of days that reach the goal in the period. */
+  /**
+   * @returns {number} The longest run of days that reach the goal in the
+   *     period.
+   */
   get longestStreak() {
-    return this.streaks.reduce((longest, streak) => Math.max(longest, streak), 0);
+    return this.streaks.reduce(
+      (longest, streak) => Math.max(longest, streak),
+      0,
+    );
   }
 }
 
 /**
- * The habit strength grows with each good day and goes down slowly on other days, as in Loop Habit Tracker. It is an
- * exponential moving average with this weight for each new day. See {@link strength}.
+ * The habit strength grows with each good day and goes down slowly on other
+ * days, as in Loop Habit Tracker. It is an exponential moving average with this
+ * weight for each new day. See {@link strength}.
  */
 export const STRENGTH_WEIGHT = 0.05;
 
 /**
- * `days` without today if `values` has no value on today. Today is not over: a day without a value yet is not a missed
- * day. Example: before the first value of the day, the rate of a check metric does not go down.
+ * `days` without today if `values` has no value on today. Today is not over: a
+ * day without a value yet is not a missed day. Example: before the first value
+ * of the day, the rate of a check metric does not go down.
  * @template T
  * @param {Day[]} days The days of a period, oldest first.
  * @param {Map<Day, T>} values
@@ -82,25 +108,31 @@ export function withoutOpenToday(days, values, today) {
  * The numbers of a check metric for the period `days`.
  *
  * - `checked`: the days with `x`.
- * - `points`: the points of the metric on each day that it counts in the score, also before the period. See
- *   `pointsByMetric` in `score.js`. A day with 1 point reaches the goal. The streaks and the strength use them.
- * - `days`: the days of the period, oldest first, without today if today is not over (see {@link withoutOpenToday}).
+ * - `points`: the points of the metric on each day that it counts in the score,
+ *   also before the period. See `pointsByMetric` in `score.js`. A day with 1
+ *   point reaches the goal. The streaks and the strength use them.
+ * - `days`: the days of the period, oldest first, without today if today is not
+ *   over (see {@link withoutOpenToday}).
  *
- * Example: Coffee with the goal `no` and `x` on Monday only. Tuesday to Sunday give a streak of 6 days, but the rate
- * is 1/7.
+ * Example: Coffee with the goal `no` and `x` on Monday only. Tuesday to Sunday
+ * give a streak of 6 days, but the rate is 1/7.
  * @param {Set<Day>} checked
  * @param {Map<Day, number>} points
  * @param {Day[]} days
  * @returns {CheckStats}
  */
 export function checkStats(checked, points, days) {
-  const reached = new Set([...points].flatMap(([day, p]) => (p === 1 ? [day] : [])));
+  const reached = new Set(
+    [...points].flatMap(([day, p]) => (p === 1 ? [day] : [])),
+  );
   return new CheckStats({
     days: days.length,
     checked: days.filter((d) => checked.has(d)).length,
     currentStreak: currentStreak(reached, days.at(-1) ?? null),
     streaks: streaks(reached, days),
-    weekdayRates: [1, 2, 3, 4, 5, 6, 7].map((weekday) => weekdayRate(checked, days, weekday)),
+    weekdayRates: [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
+      weekdayRate(checked, days, weekday),
+    ),
     strength: strength(points, days),
   });
 }
@@ -134,12 +166,15 @@ function streaks(reached, days) {
  */
 function currentStreak(reached, last) {
   let streak = 0;
-  for (let d = last; d !== null && reached.has(d); d = d.addDays(-1)) streak++;
+  for (let d = last; d !== null && reached.has(d); d = d.addDays(-1)) {
+    streak++;
+  }
   return streak;
 }
 
 /**
- * The share of the days of `checked` among the days of `days` on `weekday`. Null if `days` has no such weekday.
+ * The share of the days of `checked` among the days of `days` on `weekday`.
+ * Null if `days` has no such weekday.
  * @param {Set<Day>} checked
  * @param {Day[]} days
  * @param {number} weekday
@@ -152,9 +187,11 @@ function weekdayRate(checked, days, weekday) {
 }
 
 /**
- * The strength of each day of `days`, from 0 to 1. `values`: the result of each day, from 0 (bad) to 1 (good), also
- * before `days`. Each day with a value moves the strength {@link STRENGTH_WEIGHT} of the way to the value. A day
- * without a value does not change it. Before the first value, the strength is 0.
+ * The strength of each day of `days`, from 0 to 1. `values`: the result of each
+ * day, from 0 (bad) to 1 (good), also before `days`. Each day with a value
+ * moves the strength {@link STRENGTH_WEIGHT} of the way to the value. A day
+ * without a value does not change it. Before the first value, the strength is
+ * 0.
  *
  * Example: 1 on 20 days gives 0.64 (1 − 0.95^20). Then 0 on one day gives 0.61.
  * @param {Map<Day, number>} values
@@ -202,16 +239,25 @@ export class CountStats {
     this.logged = logged;
     /** The day with the highest value. Null if no day has a value. */
     this.best = best;
-    /** The average of the days with a value for each weekday, Monday first. Null if no such day has a value. */
+    /**
+     * The average of the days with a value for each weekday, Monday first. Null
+     * if no such day has a value.
+     */
     this.weekdayAverages = weekdayAverages;
-    /** For each value (rounded to a whole number), the number of days with it, from the lowest value. */
+    /**
+     * For each value (rounded to a whole number), the number of days with it,
+     * from the lowest value.
+     */
     this.distribution = distribution;
     /** The total up to each day of the period. */
     this.running = running;
     Object.freeze(this);
   }
 
-  /** @returns {number | null} The average of the days with a value. Null if no day has a value. */
+  /**
+   * @returns {number | null} The average of the days with a value. Null if no
+   *     day has a value.
+   */
   get average() {
     return this.logged === 0 ? null : this.total / this.logged;
   }
@@ -240,8 +286,12 @@ export function countStats(values, days) {
     total,
     logged: present.length,
     best: highest(present),
-    weekdayAverages: [1, 2, 3, 4, 5, 6, 7].map((weekday) => average(present.filter((p) => p.day.weekday === weekday))),
-    distribution: [...counts].map(([value, n]) => ({ value, days: n })).sort((a, b) => a.value - b.value),
+    weekdayAverages: [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
+      average(present.filter((p) => p.day.weekday === weekday)),
+    ),
+    distribution: [...counts]
+      .map(([value, n]) => ({ value, days: n }))
+      .sort((a, b) => a.value - b.value),
     running,
   });
 }
@@ -250,7 +300,8 @@ export function countStats(values, days) {
  * A range of values and the number of days in it.
  * @typedef {object} Bin
  * @property {number} from The lowest value of the range.
- * @property {number} to The end of the range. The last range of a histogram includes it.
+ * @property {number} to The end of the range. The last range of a histogram
+ *     includes it.
  * @property {number} days The number of days with a value in the range.
  */
 
@@ -271,7 +322,10 @@ export class NumberStats {
   constructor({ latest, change, low, high, values, histogram }) {
     /** The last value of the period. Null if no day has a value. */
     this.latest = latest;
-    /** The last value minus the first value of the period. Null with fewer than 2 values. */
+    /**
+     * The last value minus the first value of the period. Null with fewer than
+     * 2 values.
+     */
     this.change = change;
     /** The first day with the lowest value. Null if no day has a value. */
     this.low = low;
@@ -279,7 +333,10 @@ export class NumberStats {
     this.high = high;
     /** The value of each day of the period. Null if the day has no value. */
     this.values = values;
-    /** The values in {@link HISTOGRAM_BINS} ranges of the same width, from the lowest value. */
+    /**
+     * The values in {@link HISTOGRAM_BINS} ranges of the same width, from the
+     * lowest value.
+     */
     this.histogram = histogram;
     Object.freeze(this);
   }
@@ -289,12 +346,17 @@ export class NumberStats {
     return this.values.filter((v) => v !== null).length;
   }
 
-  /** @returns {number | null} The average of the days with a value. Null if no day has a value. */
+  /**
+   * @returns {number | null} The average of the days with a value. Null if no
+   *     day has a value.
+   */
   get average() {
     const logged = this.logged;
     if (logged === 0) return null;
     let sum = 0;
-    for (const v of this.values) if (v !== null) sum += v;
+    for (const v of this.values) {
+      if (v !== null) sum += v;
+    }
     return sum / logged;
   }
 }
@@ -312,7 +374,10 @@ export function numberStats(values, days) {
   const present = presentDays(values, days);
   return new NumberStats({
     latest: present.at(-1) ?? null,
-    change: present.length < 2 ? null : present[present.length - 1].value - present[0].value,
+    change:
+      present.length < 2
+        ? null
+        : present[present.length - 1].value - present[0].value,
     low: lowest(present),
     high: highest(present),
     values: days.map((d) => values.get(d) ?? null),
@@ -321,8 +386,8 @@ export function numberStats(values, days) {
 }
 
 /**
- * The values of `present` in {@link HISTOGRAM_BINS} ranges. One range if all values are equal. Empty if `present` is
- * empty.
+ * The values of `present` in {@link HISTOGRAM_BINS} ranges. One range if all
+ * values are equal. Empty if `present` is empty.
  * @param {DayValue[]} present
  * @returns {Bin[]}
  */
@@ -332,8 +397,14 @@ function histogram(present) {
   const high = present.reduce((max, p) => Math.max(max, p.value), -Infinity);
   const width = high === low ? 1 : (high - low) / HISTOGRAM_BINS;
   const counts = Array(high === low ? 1 : HISTOGRAM_BINS).fill(0);
-  for (const p of present) counts[Math.min(counts.length - 1, Math.floor((p.value - low) / width))]++;
-  return counts.map((n, i) => ({ from: low + i * width, to: low + (i + 1) * width, days: n }));
+  for (const p of present) {
+    counts[Math.min(counts.length - 1, Math.floor((p.value - low) / width))]++;
+  }
+  return counts.map((n, i) => ({
+    from: low + i * width,
+    to: low + (i + 1) * width,
+    days: n,
+  }));
 }
 
 /**
@@ -360,20 +431,24 @@ function presentDays(values, days) {
 function highest(values) {
   /** @type {DayValue | null} */
   let high = null;
-  for (const p of values) if (high === null || p.value > high.value) high = p;
+  for (const p of values) {
+    if (high === null || p.value > high.value) high = p;
+  }
   return high;
 }
 
 /**
- * The first day with the lowest value of `values`. Null if `values` is empty. It compares with `<`, so -0 and 0 are
- * equal.
+ * The first day with the lowest value of `values`. Null if `values` is empty.
+ * It compares with `<`, so -0 and 0 are equal.
  * @param {DayValue[]} values
  * @returns {DayValue | null}
  */
 function lowest(values) {
   /** @type {DayValue | null} */
   let low = null;
-  for (const p of values) if (low === null || p.value < low.value) low = p;
+  for (const p of values) {
+    if (low === null || p.value < low.value) low = p;
+  }
   return low;
 }
 
@@ -385,7 +460,9 @@ function lowest(values) {
 function average(values) {
   if (values.length === 0) return null;
   let sum = 0;
-  for (const p of values) sum += p.value;
+  for (const p of values) {
+    sum += p.value;
+  }
   return sum / values.length;
 }
 
@@ -397,7 +474,8 @@ function average(values) {
  */
 
 /**
- * The ranges of streak lengths in days, for {@link streakLengths}. The last range has no end.
+ * The ranges of streak lengths in days, for {@link streakLengths}. The last
+ * range has no end.
  * @type {StreakRange[]}
  */
 export const streakRanges = [
@@ -411,17 +489,22 @@ export const streakRanges = [
 ];
 
 /**
- * The number of `streaks` in each range of {@link streakRanges}. Example: streaks 1, 2, 2, 5 → 1, 2, 0, 1, 0, 0, 0.
+ * The number of `streaks` in each range of {@link streakRanges}. Example:
+ * streaks 1, 2, 2, 5 → 1, 2, 0, 1, 0, 0, 0.
  * @param {number[]} streaks
  * @returns {number[]}
  */
 export function streakLengths(streaks) {
-  return streakRanges.map(({ from, to }) => streaks.filter((s) => s >= from && (to === null || s <= to)).length);
+  return streakRanges.map(
+    ({ from, to }) =>
+      streaks.filter((s) => s >= from && (to === null || s <= to)).length,
+  );
 }
 
 /**
- * The weekday with the highest of `averages`, Monday first: 1 is Monday, 7 is Sunday. Null if no weekday has a value.
- * If 2 weekdays have the same average, the first one. Example: {@link CountStats#weekdayAverages} of the score.
+ * The weekday with the highest of `averages`, Monday first: 1 is Monday, 7 is
+ * Sunday. Null if no weekday has a value. If 2 weekdays have the same average,
+ * the first one. Example: {@link CountStats#weekdayAverages} of the score.
  * @param {(number | null)[]} averages
  * @returns {number | null}
  */

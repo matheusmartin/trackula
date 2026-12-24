@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/preact';
 import { useEffect, useState } from 'preact/hooks';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Day } from '../../model/day.js';
@@ -8,7 +15,12 @@ import { SetMetricCells } from '../../model/metrics_write.js';
 import { Route } from '../../model/route.js';
 import { SampleStore } from '../../data/testing/sample_store.js';
 import { errorText } from '../errors.js';
-import { NavigatorContext, Navigator, useNavigator, useRoute } from '../navigation.js';
+import {
+  NavigatorContext,
+  Navigator,
+  useNavigator,
+  useRoute,
+} from '../navigation.js';
 import { CountingStore } from '../testing/counting_store.js';
 import { FakeHistory } from '../testing/fake_platform.js';
 import { pickEmoji } from '../testing/pick_emoji.js';
@@ -47,8 +59,9 @@ afterEach(() => {
 });
 
 /**
- * The metrics screen with the data of `store`, as the Today page shows it: the page loads the data, and each write
- * changes the `Metrics` tab and loads the data again. See `writeMetrics` in sheet_data.js.
+ * The metrics screen with the data of `store`, as the Today page shows it: the
+ * page loads the data, and each write changes the `Metrics` tab and loads the
+ * data again. See `writeMetrics` in sheet_data.js.
  * @param {object} props
  * @param {CountingStore} props.store
  * @param {boolean} props.hasMouse
@@ -64,7 +77,8 @@ function Host({ store, hasMouse }) {
   }, [store]);
 
   /**
-   * @param {(table: import('../../model/metrics_table.js').MetricsTable) => MetricsWrite[]} plan
+   * @param {(table: import('../../model/metrics_table.js').MetricsTable) =>
+   *     MetricsWrite[]} plan
    * @param {() => void} onDone
    */
   async function onWrite(plan, onDone) {
@@ -94,7 +108,8 @@ function Host({ store, hasMouse }) {
 }
 
 /**
- * Shows the metrics screen. `before` writes to the store before the first load. `hasMouse` as on a desktop computer.
+ * Shows the metrics screen. `before` writes to the store before the first load.
+ * `hasMouse` as on a desktop computer.
  * @param {object} [options]
  * @param {MetricsWrite | null} [options.before]
  * @param {boolean} [options.hasMouse]
@@ -118,7 +133,9 @@ async function showPage({ before = null, hasMouse = false } = {}) {
  * @returns {HTMLInputElement}
  */
 function field(label) {
-  return /** @type {HTMLInputElement} */ (screen.getByRole('textbox', { name: label }));
+  return /** @type {HTMLInputElement} */ (
+    screen.getByRole('textbox', { name: label })
+  );
 }
 
 /**
@@ -161,7 +178,9 @@ async function waitUntil(check) {
  * @returns {HTMLButtonElement}
  */
 function button(name) {
-  return /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name }));
+  return /** @type {HTMLButtonElement} */ (
+    screen.getByRole('button', { name })
+  );
 }
 
 describe('MetricsPage', () => {
@@ -222,26 +241,41 @@ describe('MetricsPage', () => {
     expect(button('Move Weight up').disabled).toBe(true);
     click('Move Waist up');
     await waitUntil(() => expect(store.last?.metrics[0].id).toBe('waist'));
-    expect(store.last?.metrics.slice(0, 2).map((m) => m.id)).toEqual(['waist', 'weight']);
+    expect(store.last?.metrics.slice(0, 2).map((m) => m.id)).toEqual([
+      'waist',
+      'weight',
+    ]);
   });
 
   test('with a mouse, a drag moves a metric and the rows have no arrows', async () => {
     // Each row is 84 px high.
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(84);
     await showPage({ hasMouse: true });
-    expect(screen.queryByRole('button', { name: 'Move Weight down' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Move Weight down' }),
+    ).toBeNull();
     expect(screen.getByText(/Drag a metric to move it\./)).toBeTruthy();
 
-    // Weight goes down past Waist and past the middle of Morning teeth: it lands at the place of Morning teeth.
+    // Weight goes down past Waist and past the middle of Morning teeth: it
+    // lands at the place of Morning teeth.
     const row = screen.getByText('Weight');
     const pointer = { pointerId: 1, pointerType: 'mouse', button: 0 };
     fireEvent.pointerDown(row, { ...pointer, clientY: 100 });
-    for (let i = 1; i <= 20; i++) fireEvent.pointerMove(row, { ...pointer, clientY: 100 + (84 * 1.7 * i) / 20 });
+    for (let i = 1; i <= 20; i++) {
+      fireEvent.pointerMove(row, {
+        ...pointer,
+        clientY: 100 + (84 * 1.7 * i) / 20,
+      });
+    }
     fireEvent.pointerUp(row, { ...pointer, clientY: 100 + 84 * 1.7 });
     fireEvent.click(row);
 
     await waitUntil(() => expect(store.last?.metrics[2].id).toBe('weight'));
-    expect(store.last?.metrics.slice(0, 3).map((m) => m.id)).toEqual(['waist', 'teeth', 'weight']);
+    expect(store.last?.metrics.slice(0, 3).map((m) => m.id)).toEqual([
+      'waist',
+      'teeth',
+      'weight',
+    ]);
     // The click of the drop does not open the form.
     expect(screen.queryByRole('heading', { name: 'Edit metric' })).toBeNull();
   });
@@ -256,7 +290,10 @@ describe('MetricsPage', () => {
     await showPage({ hasMouse: true });
     fireEvent.keyDown(button('Move Waist'), { key: 'ArrowUp' });
     await waitUntil(() => expect(store.last?.metrics[0].id).toBe('waist'));
-    expect(store.last?.metrics.slice(0, 2).map((m) => m.id)).toEqual(['waist', 'weight']);
+    expect(store.last?.metrics.slice(0, 2).map((m) => m.id)).toEqual([
+      'waist',
+      'weight',
+    ]);
   });
 
   test('a form has its own address, and the Back button of the browser asks before it discards changes', async () => {
@@ -286,7 +323,11 @@ describe('MetricsPage', () => {
         <Host store={store} hasMouse={false} />
       </NavigatorContext.Provider>,
     );
-    await screen.findByRole('heading', { name: 'Edit metric' }, { timeout: TIMEOUT });
+    await screen.findByRole(
+      'heading',
+      { name: 'Edit metric' },
+      { timeout: TIMEOUT },
+    );
     expect(field('Name').value).toBe('Water');
     cleanup();
 
@@ -305,12 +346,22 @@ describe('MetricsPage', () => {
     await showPage();
     fireEvent.click(screen.getByText('Water'));
     click('Delete metric');
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete metric' }));
-    await screen.findByRole('heading', { name: 'Deleted metrics' }, { timeout: TIMEOUT });
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Delete metric',
+      }),
+    );
+    await screen.findByRole(
+      'heading',
+      { name: 'Deleted metrics' },
+      { timeout: TIMEOUT },
+    );
     expect(store.last?.metrics.some((m) => m.id === 'water')).toBe(false);
 
     click('Restore');
-    expect(screen.getByRole('heading', { name: 'Restore metric' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Restore metric' }),
+    ).toBeTruthy();
     await pickEmoji('droplet');
     click('Count');
     // A restored metric needs a goal.
@@ -322,19 +373,26 @@ describe('MetricsPage', () => {
     const water = store.last?.metrics.at(-1);
     expect(water?.id).toBe('water');
     expect(water?.name).toBe('Water');
-    expect(store.last?.log.entries.some((e) => e.metricId === 'water')).toBe(true);
+    expect(store.last?.log.entries.some((e) => e.metricId === 'water')).toBe(
+      true,
+    );
   });
 
   test('the problems of the Log tab show above the metrics', async () => {
     const column = (await store.load()).log.columns.get('weight');
     await store.apply(new SetCell(2, /** @type {number} */ (column), 'heavy'));
     await showPage();
-    const heading = screen.getByRole('heading', { name: 'Other problems in the sheet' });
+    const heading = screen.getByRole('heading', {
+      name: 'Other problems in the sheet',
+    });
     expect(heading).toBeTruthy();
     expect(screen.getByText(/Log row 2, column [A-Z]+: /)).toBeTruthy();
     // Before the list of the metrics.
     const weight = screen.getByText('Weight');
-    expect(heading.compareDocumentPosition(weight) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      heading.compareDocumentPosition(weight) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   test('fix a row without icon', async () => {
@@ -373,7 +431,11 @@ describe('MetricsPage', () => {
     });
     click('Fix');
     expect(screen.getByRole('heading', { name: 'Fix row 11' })).toBeTruthy();
-    expect(screen.getByText('No goal. Use for example at least 8, at most 80, or between 7 and 9.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'No goal. Use for example at least 8, at most 80, or between 7 and 9.',
+      ),
+    ).toBeTruthy();
 
     click('Save');
     expect(screen.getByText('Enter a number.')).toBeTruthy();
@@ -381,7 +443,9 @@ describe('MetricsPage', () => {
     click('Save');
     await waitForList();
     const steps = store.last?.metrics.at(-1);
-    expect(steps instanceof NumberMetric ? steps.goal : null).toEqual(new NumberGoal({ atLeast: 8000 }));
+    expect(steps instanceof NumberMetric ? steps.goal : null).toEqual(
+      new NumberGoal({ atLeast: 8000 }),
+    );
     expect(store.last?.metricsTable.invalid).toEqual([]);
   });
 
@@ -401,12 +465,18 @@ describe('MetricsPage', () => {
       ),
     });
     click('Fix');
-    expect(screen.getByText('Invalid goal "2". Write at least or at most before the number.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Invalid goal "2". Write at least or at most before the number.',
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('In the sheet: at least 2')).toBeTruthy();
     click('Save');
     await waitForList();
     const fruit = store.last?.metrics.at(-1);
-    expect(fruit instanceof NumberMetric ? fruit.goal : null).toEqual(new NumberGoal({ atLeast: 2 }));
+    expect(fruit instanceof NumberMetric ? fruit.goal : null).toEqual(
+      new NumberGoal({ atLeast: 2 }),
+    );
     expect(store.last?.metricsTable.invalid).toEqual([]);
   });
 
@@ -423,22 +493,44 @@ describe('MetricsPage', () => {
 
   test('a wide screen shows the list and the form side by side, and Back goes to the list', async () => {
     // A content width of 1000 px: 2 panes.
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 800));
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 1000, 800),
+    );
     await showPage();
-    expect(screen.getByRole('heading', { name: 'No metric open' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'No metric open' }),
+    ).toBeTruthy();
     click('Water Count · glasses · Nutrition');
-    await screen.findByRole('heading', { name: 'Edit metric' }, { timeout: TIMEOUT });
+    await screen.findByRole(
+      'heading',
+      { name: 'Edit metric' },
+      { timeout: TIMEOUT },
+    );
     // The list stays, with the metric of the form marked.
     expect(screen.getByRole('heading', { name: 'Metrics' })).toBeTruthy();
     const water = screen.getByRole('button', { name: /^Water / });
     expect(water.getAttribute('aria-current')).toBe('true');
     // Another metric takes the place of the form in the history.
     click('Walk Count · min · Activities');
-    await waitFor(() => expect(field('Name').value).toBe('Walk'), { timeout: TIMEOUT });
-    expect(screen.getByRole('button', { name: /^Walk / }).getAttribute('aria-current')).toBe('true');
-    expect(screen.getByRole('button', { name: /^Water / }).getAttribute('aria-current')).toBeNull();
+    await waitFor(() => expect(field('Name').value).toBe('Walk'), {
+      timeout: TIMEOUT,
+    });
+    expect(
+      screen
+        .getByRole('button', { name: /^Walk / })
+        .getAttribute('aria-current'),
+    ).toBe('true');
+    expect(
+      screen
+        .getByRole('button', { name: /^Water / })
+        .getAttribute('aria-current'),
+    ).toBeNull();
     navigator.back();
-    await screen.findByRole('heading', { name: 'No metric open' }, { timeout: TIMEOUT });
+    await screen.findByRole(
+      'heading',
+      { name: 'No metric open' },
+      { timeout: TIMEOUT },
+    );
   });
 
   test('Back closes the screen', async () => {

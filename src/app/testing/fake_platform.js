@@ -1,4 +1,5 @@
-// The platform of the UI tests: no browser storage, no browser history and no Google sign-in.
+// The platform of the UI tests: no browser storage, no browser history and no
+// Google sign-in.
 import { Day } from '../../model/day.js';
 import { Config } from '../../services/config.js';
 import { SampleStore } from '../../data/testing/sample_store.js';
@@ -7,13 +8,16 @@ import { CountingStore } from './counting_store.js';
 /** @import { BrowserHistory, Platform, Session } from '../platform.js' */
 
 /**
- * A {@link BrowserHistory} in memory, as the history of a browser tab: a list of entries and the current one. `depth`
- * is the position of the current entry. `userBack()` is the Back button of the browser. As in a browser, the function
+ * A {@link BrowserHistory} in memory, as the history of a browser tab: a list
+ * of entries and the current one. `depth` is the position of the current entry.
+ * `userBack()` is the Back button of the browser. As in a browser, the function
  * of `onChange` runs after a back, not during it.
  * @implements {BrowserHistory}
  */
 export class FakeHistory {
-  /** @param {string} [hash] The address of the first page, for example `#/days`. */
+  /**
+   * @param {string} [hash] The address of the first page, for example `#/days`.
+   */
   constructor(hash = '') {
     /**
      * @private
@@ -71,7 +75,8 @@ export class FakeHistory {
 }
 
 /**
- * A {@link Session} that picks the spreadsheet `sheet-1` and keeps sample data in memory. See {@link SampleStore}.
+ * A {@link Session} that picks the spreadsheet `sheet-1` and keeps sample data
+ * in memory. See {@link SampleStore}.
  * @implements {Session}
  */
 export class FakeSession {
@@ -106,7 +111,8 @@ export class FakeSession {
 }
 
 /**
- * A {@link Platform} for the UI tests. `signIn` gives a {@link FakeSession} with sample data.
+ * A {@link Platform} for the UI tests. `signIn` gives a {@link FakeSession}
+ * with sample data.
  * @implements {Platform}
  */
 export class FakePlatform {
@@ -115,7 +121,8 @@ export class FakePlatform {
    * @param {Config} [options.config]
    * @param {boolean} [options.hasMouse]
    * @param {string | null} [options.savedSpreadsheetId]
-   * @param {string} [options.hash] The address of the first page, for example `#/metric/weight`.
+   * @param {string} [options.hash] The address of the first page, for example
+   *     `#/metric/weight`.
    */
   constructor({
     config = new Config('123-abc.apps.googleusercontent.com', 'key'),
@@ -130,7 +137,9 @@ export class FakePlatform {
      * @type {Map<string, string>}
      */
     this.prefs = new Map();
-    if (savedSpreadsheetId != null) this.prefs.set('spreadsheetId', savedSpreadsheetId);
+    if (savedSpreadsheetId != null) {
+      this.prefs.set('spreadsheetId', savedSpreadsheetId);
+    }
     this.history = new FakeHistory(hash);
     this.todayValue = Day.of(2026, 10, 3);
     /**

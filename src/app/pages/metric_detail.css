@@ -1,4 +1,5 @@
-/* metric_detail.jsx and score_page.jsx: the title, the period panel, the charts and the calendar, in a column. */
+/* metric_detail.jsx and score_page.jsx: the title, the period panel, the charts
+   and the calendar, in a column. */
 .metric-detail {
   display: flex;
   flex-direction: column;
@@ -38,12 +39,15 @@
   color: var(--on-surface-variant);
 }
 
-/* A scroll to the Days card keeps it below the app bar and the thin row of the period. */
+/* A scroll to the Days card keeps it below the app bar and the thin row of the
+   period. */
 .metric-detail-days {
-  scroll-margin-block: calc(var(--app-bar-height) + 44px + var(--space-4)) var(--space-4);
+  scroll-margin-block: calc(var(--app-bar-height) + 44px + var(--space-4))
+    var(--space-4);
 }
 
-/* PeriodBar in period.jsx: the span chips, the dates with arrows and the day strip, in a soft card. */
+/* PeriodBar in period.jsx: the span chips, the dates with arrows and the day
+   strip, in a soft card. */
 .period-panel {
   display: flex;
   flex-direction: column;
@@ -59,7 +63,8 @@
   gap: var(--space-1);
 }
 
-/* Wide screens: the chips on the left and the dates on the right, in one row. */
+/* Wide screens: the chips on the left and the dates on the right, in one
+   row. */
 .period-panel-wide .period-panel-top {
   flex-direction: row;
   align-items: center;
@@ -99,7 +104,8 @@
   padding-inline: var(--space-1);
 }
 
-/* The thin row after a scroll: below the app bar, with no space of its own in the column. */
+/* The thin row after a scroll: below the app bar, with no space of its own in
+   the column. */
 .period-row {
   position: sticky;
   inset-block-start: var(--app-bar-height);
@@ -108,8 +114,9 @@
   margin-block-start: calc(-1 * var(--space-4));
 }
 
-/* The page keeps the height of the row free at the top for the focus (see useStickyHeight). The row itself is in that
-   height: its negative scroll margin keeps a focus on it from scrolling the page. */
+/* The page keeps the height of the row free at the top for the focus (see
+   useStickyHeight). The row itself is in that height: its negative scroll
+   margin keeps a focus on it from scrolling the page. */
 .period-row-button {
   scroll-margin-block-start: calc(-44px - var(--space-2));
   display: flex;
@@ -157,7 +164,8 @@
   border-radius: 0 0 var(--radius-m) var(--radius-m);
 }
 
-/* The charts. A side drag of a finger goes to the page code, and a vertical drag scrolls the page. */
+/* The charts. A side drag of a finger goes to the page code, and a vertical
+   drag scrolls the page. */
 .charts-area {
   display: flex;
   flex-direction: column;

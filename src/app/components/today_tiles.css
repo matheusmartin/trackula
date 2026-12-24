@@ -1,5 +1,6 @@
-/* today_tiles.jsx: one tile for each metric, in runs of the same kind. Number tiles: 1 column on phones, 2 on wider
-   screens. The other tiles: 2 columns on phones, as many columns of --tile-min-width as fit on wider screens. */
+/* today_tiles.jsx: one tile for each metric, in runs of the same kind. Number
+   tiles: 1 column on phones, 2 on wider screens. The other tiles: 2 columns on
+   phones, as many columns of --tile-min-width as fit on wider screens. */
 .today-tiles {
   display: flex;
   flex-direction: column;
@@ -27,8 +28,8 @@
 }
 
 /*
- * A tile without a value: the container colour with a thin outline. The outline is a shadow in the tile, so that it
- * does not change its size.
+ * A tile without a value: the container colour with a thin outline. The outline
+ * is a shadow in the tile, so that it does not change its size.
  */
 .tile {
   position: relative;
@@ -41,8 +42,9 @@
   transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* A tile with a value shows its points as a day cell: the grey cell colour, with the brand gradient at the opacity
-   --cell-fill (today_tiles.jsx sets it), above the grey colour and below the content. */
+/* A tile with a value shows its points as a day cell: the grey cell colour,
+   with the brand gradient at the opacity --cell-fill (today_tiles.jsx sets it),
+   above the grey colour and below the content. */
 .tile-value {
   isolation: isolate;
   overflow: hidden;
@@ -66,7 +68,8 @@
   color: var(--on-cell);
 }
 
-/* A number tile with a value: no outline. A number is a measurement, so its tile has no fill of points. */
+/* A number tile with a value: no outline. A number is a measurement, so its
+   tile has no fill of points. */
 .tile-number-filled {
   box-shadow: none;
 }
@@ -85,7 +88,8 @@
   letter-spacing: inherit;
   text-align: start;
   white-space: normal;
-  /* Count tiles use double taps: no double-tap zoom, no text selection and no iOS menu. */
+  /* Count tiles use double taps: no double-tap zoom, no text selection and no
+     iOS menu. */
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -117,8 +121,9 @@
   align-items: flex-start;
 }
 
-/* A symbol is a text box of 28 px for an icon of 24 px, with the icon in the middle. So the mark is 2 px below the
-   top of the tile content, and a row with a mark is 28 px high. */
+/* A symbol is a text box of 28 px for an icon of 24 px, with the icon in the
+   middle. So the mark is 2 px below the top of the tile content, and a row with
+   a mark is 28 px high. */
 .tile-top > .symbol,
 .tile-counter-row > .symbol {
   margin-block: 2px;

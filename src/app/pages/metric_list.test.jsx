@@ -11,7 +11,8 @@ afterEach(() => {
 });
 
 /**
- * Shows the list of weight, water and meditate, and returns the list of the calls of its handlers.
+ * Shows the list of weight, water and meditate, and returns the list of the
+ * calls of its handlers.
  * @param {boolean} hasMouse
  * @returns {string[]}
  */
@@ -24,8 +25,12 @@ function showList(hasMouse) {
       busy={false}
       hasMouse={hasMouse}
       onEdit={(/** @type {Metric} */ m) => calls.push(`edit ${m.id}`)}
-      onMove={(/** @type {Metric} */ m, /** @type {boolean} */ up) => calls.push(`move ${m.id} ${up ? 'up' : 'down'}`)}
-      onDrop={(/** @type {Metric} */ m, /** @type {Metric} */ other) => calls.push(`drop ${m.id} at ${other.id}`)}
+      onMove={(/** @type {Metric} */ m, /** @type {boolean} */ up) =>
+        calls.push(`move ${m.id} ${up ? 'up' : 'down'}`)
+      }
+      onDrop={(/** @type {Metric} */ m, /** @type {Metric} */ other) =>
+        calls.push(`drop ${m.id} at ${other.id}`)
+      }
     />,
   );
   return calls;
@@ -37,7 +42,9 @@ function showList(hasMouse) {
  * @returns {HTMLButtonElement}
  */
 function button(name) {
-  return /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name }));
+  return /** @type {HTMLButtonElement} */ (
+    screen.getByRole('button', { name })
+  );
 }
 
 describe('MetricList', () => {
@@ -75,11 +82,17 @@ describe('MetricList', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(84);
     const calls = showList(true);
 
-    // Weight goes down past Water and past the middle of Meditate: it lands at the place of Meditate.
+    // Weight goes down past Water and past the middle of Meditate: it lands at
+    // the place of Meditate.
     const row = screen.getByText('Weight');
     const pointer = { pointerId: 1, pointerType: 'mouse', button: 0 };
     fireEvent.pointerDown(row, { ...pointer, clientY: 100 });
-    for (let i = 1; i <= 20; i++) fireEvent.pointerMove(row, { ...pointer, clientY: 100 + (84 * 1.7 * i) / 20 });
+    for (let i = 1; i <= 20; i++) {
+      fireEvent.pointerMove(row, {
+        ...pointer,
+        clientY: 100 + (84 * 1.7 * i) / 20,
+      });
+    }
     fireEvent.pointerUp(row, { ...pointer, clientY: 100 + 84 * 1.7 });
     fireEvent.click(row);
 

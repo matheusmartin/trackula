@@ -11,7 +11,8 @@
   color: inherit;
 }
 
-/* The highlight of the mouse and of the keyboard focus: a circle of 40 px in the button of 48 px. */
+/* The highlight of the mouse and of the keyboard focus: a circle of 40 px in
+   the button of 48 px. */
 .app-icon-button::after {
   inset: 4px;
 }

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Day, monthOf } from '../../model/day.js';
 import { monthTitle, shortDay } from '../../model/format.js';
@@ -63,7 +69,9 @@ async function showScore(text) {
  * @returns {HTMLButtonElement}
  */
 function button(name) {
-  return /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name }));
+  return /** @type {HTMLButtonElement} */ (
+    screen.getByRole('button', { name })
+  );
 }
 
 describe('ScorePage', () => {
@@ -95,18 +103,21 @@ describe('ScorePage', () => {
 
   test('the score view compares the halves of the period and shows the score of each day in the calendar', async () => {
     await showScore('change');
-    // At All, no day comes before the window. The change compares the halves of the window, so it has values.
+    // At All, no day comes before the window. The change compares the halves of
+    // the window, so it has values.
     expect(button('All data').getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByText('No values in this period.')).toBeNull();
     // The Days card shows the score of each day.
-    expect(screen.getByRole('heading', { name: 'Days', level: 3 })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Days', level: 3 }),
+    ).toBeTruthy();
   });
 
   test('the score view has only the charts that show different data', async () => {
     await showScore('Weekday averages');
     expect(screen.getByText('Average per day')).toBeTruthy();
-    // These charts showed again the days, the weekdays or the change that the other charts show, or were not useful:
-    // points by metric and habit links.
+    // These charts showed again the days, the weekdays or the change that the
+    // other charts show, or were not useful: points by metric and habit links.
     for (const title of [
       'This week and last week',
       'Above and below your average',
@@ -125,7 +136,8 @@ describe('ScorePage', () => {
 
   test('the score table has a week and a month switch, by group or by metric of one group', async () => {
     await showScore('Score by group');
-    // All metrics with 2 or more groups: the table is by group. "This week and the 4 weeks before" is gone (P4).
+    // All metrics with 2 or more groups: the table is by group. "This week and
+    // the 4 weeks before" is gone (P4).
     expect(screen.queryByText(/and the 4 weeks before$/)).toBeNull();
     expect(button('Week').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('More than the week before')).toBeTruthy();
@@ -143,20 +155,31 @@ describe('ScorePage', () => {
     expect(screen.getByText(monthTitle(monthOf(today)))).toBeTruthy();
     expect(screen.getByRole('img', { name: /^1 Oct: score / })).toBeTruthy();
     // Today has no value in the sample data: no score yet.
-    expect(screen.getByRole('img', { name: `${shortDay(today)}: no score` })).toBeTruthy();
+    expect(
+      screen.getByRole('img', { name: `${shortDay(today)}: no score` }),
+    ).toBeTruthy();
     expect(button('Next month').disabled).toBe(true);
     fireEvent.click(button('Previous month'));
-    expect(screen.getByText(monthTitle(monthOf(Day.of(2026, 9, 1))))).toBeTruthy();
+    expect(
+      screen.getByText(monthTitle(monthOf(Day.of(2026, 9, 1)))),
+    ).toBeTruthy();
     expect(screen.getByRole('img', { name: /^30 Sep: score / })).toBeTruthy();
   });
 
   test('a tap on a bar of the average per day shows its month in the Days card', async () => {
     await showScore('Average per day');
-    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    const scroll = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(() => {});
     expect(button('Next month').disabled).toBe(true);
-    // At All, the first bar is the oldest week of the data: not the month of today.
-    const chart = /** @type {HTMLElement} */ (screen.getByRole('heading', { name: 'Average per day' }).parentElement);
-    fireEvent.click(/** @type {Element} */ (chart.querySelector('.chart-column-target')));
+    // At All, the first bar is the oldest week of the data: not the month of
+    // today.
+    const chart = /** @type {HTMLElement} */ (
+      screen.getByRole('heading', { name: 'Average per day' }).parentElement
+    );
+    fireEvent.click(
+      /** @type {Element} */ (chart.querySelector('.chart-column-target')),
+    );
     expect(button('Next month').disabled).toBe(false);
     expect(screen.queryByText(monthTitle(monthOf(today)))).toBeNull();
     expect(scroll).toHaveBeenCalledTimes(1);
@@ -164,12 +187,17 @@ describe('ScorePage', () => {
 
   test('the weekday averages of all metrics stack the groups and of one group do not', async () => {
     await showScore('Weekday averages');
-    const stacked = 'The average score on each weekday, from the days with a score. Each tone is a group.';
+    const stacked =
+      'The average score on each weekday, from the days with a score. Each tone is a group.';
     expect(screen.getByText(stacked)).toBeTruthy();
     // The legends have each group name, and the group chips have it too.
     expect(screen.getAllByText('Hygiene').length).toBeGreaterThanOrEqual(2);
     fireEvent.click(screen.getAllByText('Hygiene')[0]);
-    await screen.findByText('The average score on each weekday, from the days with a score.', {}, { timeout: TIMEOUT });
+    await screen.findByText(
+      'The average score on each weekday, from the days with a score.',
+      {},
+      { timeout: TIMEOUT },
+    );
     expect(screen.queryByText(stacked)).toBeNull();
   });
 });

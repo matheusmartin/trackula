@@ -24,7 +24,10 @@ export class Snapshot {
     /** The `Log` tab. */
     this.log = log;
     this.warnings = warnings;
-    /** The `Log` columns without a metric, in column order. See `deletedMetrics` in `deleted_metric.js`. */
+    /**
+     * The `Log` columns without a metric, in column order. See `deletedMetrics`
+     * in `deleted_metric.js`.
+     */
     this.deleted = deleted;
     Object.freeze(this);
   }
@@ -36,13 +39,15 @@ export class Snapshot {
 }
 
 /**
- * A plan of a change to the `Log` tab: it gets the latest `Log` tab and gives the write, or null if nothing changes.
+ * A plan of a change to the `Log` tab: it gets the latest `Log` tab and gives
+ * the write, or null if nothing changes.
  * @typedef {(log: LogTable) => LogWrite | null} LogPlan
  */
 
 /**
- * The storage of the metrics and the log. `SheetsStore` uses Google Sheets. The tests use `testing/sample_store.js`, with
- * sample data in memory. A subclass gives `refreshRules`, `load`, `apply` and `applyMetrics`.
+ * The storage of the metrics and the log. `SheetsStore` uses Google Sheets. The
+ * tests use `testing/sample_store.js`, with sample data in memory. A subclass
+ * gives `refreshRules`, `load`, `apply` and `applyMetrics`.
  * @abstract
  */
 export class Store {
@@ -65,8 +70,8 @@ export class Store {
   }
 
   /**
-   * Writes `write`. Callers use {@link Store#change} or {@link Store#changeAll}, which plan the write on the latest
-   * data.
+   * Writes `write`. Callers use {@link Store#change} or
+   * {@link Store#changeAll}, which plan the write on the latest data.
    * @abstract
    * @param {LogWrite} _write
    * @returns {Promise<void>}
@@ -76,8 +81,8 @@ export class Store {
   }
 
   /**
-   * Writes `write` to the `Metrics` tab. Callers use {@link Store#changeMetrics}, which plans the write on the latest
-   * data.
+   * Writes `write` to the `Metrics` tab. Callers use
+   * {@link Store#changeMetrics}, which plans the write on the latest data.
    * @abstract
    * @param {MetricsWrite} _write
    * @returns {Promise<void>}
@@ -87,24 +92,30 @@ export class Store {
   }
 
   /**
-   * Reads the latest data, writes the changes of `plan` to the `Metrics` tab, sets the rules again and reads the data
-   * again. The last load adds the `Log` column of a new metric.
+   * Reads the latest data, writes the changes of `plan` to the `Metrics` tab,
+   * sets the rules again and reads the data again. The last load adds the `Log`
+   * column of a new metric.
    *
-   * The rules follow the new kinds and the new columns. See {@link Store#refreshRules}.
+   * The rules follow the new kinds and the new columns. See
+   * {@link Store#refreshRules}.
    * @param {(metricsTable: MetricsTable) => MetricsWrite[]} plan
    * @returns {Promise<Snapshot>}
    */
   async changeMetrics(plan) {
     const writes = plan((await this.load()).metricsTable);
-    for (const write of writes) await this.applyMetrics(write);
+    for (const write of writes) {
+      await this.applyMetrics(write);
+    }
     if (writes.length > 0) await this.refreshRules();
     return this.load();
   }
 
   /**
-   * Reads the latest data, writes the change of `plan` on it, and reads the data again.
+   * Reads the latest data, writes the change of `plan` on it, and reads the
+   * data again.
    *
-   * The read before the write keeps row numbers correct after manual edits in the sheet.
+   * The read before the write keeps row numbers correct after manual edits in
+   * the sheet.
    * @param {LogPlan} plan
    * @returns {Promise<Snapshot>}
    */
@@ -113,8 +124,8 @@ export class Store {
   }
 
   /**
-   * Runs `plans` one after the other, each on the latest data. So a plan sees the row that an earlier plan added for
-   * the same day.
+   * Runs `plans` one after the other, each on the latest data. So a plan sees
+   * the row that an earlier plan added for the same day.
    * @param {LogPlan[]} plans
    * @returns {Promise<Snapshot>}
    */

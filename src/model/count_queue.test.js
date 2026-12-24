@@ -37,7 +37,9 @@ describe('CountQueue', () => {
    * @returns {Map<MetricDay, number[]>}
    */
   function deltas(pending) {
-    return new Map([...pending].map(([key, steps]) => [key, steps.map((s) => s.delta)]));
+    return new Map(
+      [...pending].map(([key, steps]) => [key, steps.map((s) => s.delta)]),
+    );
   }
 
   /**
@@ -45,7 +47,8 @@ describe('CountQueue', () => {
    * @returns {LogTable}
    */
   function log(...rows) {
-    return parseLog([['date', 'water', 'walk', 'meditate'], ...rows], metrics).table;
+    return parseLog([['date', 'water', 'walk', 'meditate'], ...rows], metrics)
+      .table;
   }
 
   /**
@@ -55,7 +58,9 @@ describe('CountQueue', () => {
    */
   function queueOf(taps) {
     const queue = new CountQueue();
-    for (const [metricId, day, step] of taps) queue.add(metricId, day, step);
+    for (const [metricId, day, step] of taps) {
+      queue.add(metricId, day, step);
+    }
     return queue;
   }
 
@@ -93,7 +98,10 @@ describe('CountQueue', () => {
     expect(queue.isSending).toBe(true);
 
     const current = log(['2026-09-30', 3, 20]);
-    expect(plans.map((plan) => plan(current))).toStrictEqual([new SetCell(2, 1, 5), new SetCell(2, 2, 30)]);
+    expect(plans.map((plan) => plan(current))).toStrictEqual([
+      new SetCell(2, 1, 5),
+      new SetCell(2, 2, 30),
+    ]);
   });
 
   test('a plan adds the taps to the latest value, not to the value at the tap', () => {
@@ -165,6 +173,10 @@ describe('CountQueue', () => {
     const [plan] = queue.send(metrics);
     const write = plan(log());
     expect(write).toBeInstanceOf(AppendRow);
-    expect(/** @type {AppendRow} */ (write).toCells()).toEqual(['2026-10-01', '', 10]);
+    expect(/** @type {AppendRow} */ (write).toCells()).toEqual([
+      '2026-10-01',
+      '',
+      10,
+    ]);
   });
 });

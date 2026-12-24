@@ -10,9 +10,10 @@ import './setup_page.css';
 /** @import { Session } from '../platform.js' */
 
 /**
- * The page where the user picks a spreadsheet from their Drive with the Google Picker: an empty state in the middle,
- * with the main button below it. While the Picker is open or the app prepares the sheet, the button is disabled and a
- * progress circle shows.
+ * The page where the user picks a spreadsheet from their Drive with the Google
+ * Picker: an empty state in the middle, with the main button below it. While
+ * the Picker is open or the app prepares the sheet, the button is disabled and
+ * a progress circle shows.
  * @param {object} props
  * @param {Session} props.session
  * @param {(spreadsheetId: string) => void} props.onConnected
@@ -53,7 +54,9 @@ export function SetupPage({ session, onConnected }) {
     >
       <div class="setup-actions">
         {error != null && <Notice text={error} kind={NoticeKind.ERROR} />}
-        {busy && <Progress text="Pick a sheet in the Google window. Then the app prepares it." />}
+        {busy && (
+          <Progress text="Pick a sheet in the Google window. Then the app prepares it." />
+        )}
         <Button
           variant="main"
           text="Choose sheet"

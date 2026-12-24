@@ -2,7 +2,12 @@
 import { deletedMetrics } from '../model/deleted_metric.js';
 import { AppendRow, SetCell } from '../model/log_entry.js';
 import { CHECK_VALUE, CheckMetric, NumberMetric } from '../model/metric.js';
-import { AddMetricsColumns, DeleteMetricRow, MoveMetricRow, SetMetricCells } from '../model/metrics_write.js';
+import {
+  AddMetricsColumns,
+  DeleteMetricRow,
+  MoveMetricRow,
+  SetMetricCells,
+} from '../model/metrics_write.js';
 import {
   HeaderException,
   LOG_TITLE,
@@ -23,66 +28,82 @@ import { Snapshot, Store } from './store.js';
 /** @import { Cell, LegacyCell, TextDateRow } from '../model/parse.js' */
 /** @import { JsonObject, SheetsClient } from './sheets_client.js' */
 
-/** A number in {@link goalRulePattern}: an optional minus sign, digits, and optional decimals after a period. */
+/**
+ * A number in {@link goalRulePattern}: an optional minus sign, digits, and
+ * optional decimals after a period.
+ */
 const GOAL_RULE_NUMBER = '-?[0-9]+([.][0-9]+)?';
 
 /**
- * The text of a valid goal in the Sheets rule of the `goal` column, in lowercase: `yes` or `no` for check metrics. For
- * number and count metrics: a direction and a number, or `between` and 2 numbers. Examples: `at most 80`,
- * `between 7 and 9`. It accepts the same goals as the parser, but it does not compare the goal with the kind, or the 2
- * numbers of `between`.
+ * The text of a valid goal in the Sheets rule of the `goal` column, in
+ * lowercase: `yes` or `no` for check metrics. For number and count metrics: a
+ * direction and a number, or `between` and 2 numbers. Examples: `at most 80`,
+ * `between 7 and 9`. It accepts the same goals as the parser, but it does not
+ * compare the goal with the kind, or the 2 numbers of `between`.
  */
 export const goalRulePattern =
   `^ *(yes|no|(at +least|at +most) *${GOAL_RULE_NUMBER}` +
   `|between +${GOAL_RULE_NUMBER} +and +${GOAL_RULE_NUMBER}) *$`;
 
 /**
- * A tab of the spreadsheet: its ID in the Sheets API, and its number of columns and rows.
+ * A tab of the spreadsheet: its ID in the Sheets API, and its number of columns
+ * and rows.
  * @typedef {object} Tab
  * @property {number} tabId
  * @property {number} columnCount
  * @property {number} rowCount
  */
 
-/** The store of a Trackula spreadsheet in Google Sheets. See docs/data-model.md. */
+/**
+ * The store of a Trackula spreadsheet in Google Sheets. See docs/data-model.md.
+ */
 export class SheetsStore extends Store {
-  /** @type {SheetsClient} */
-  #api;
+  /**
+   * @type {SheetsClient}
+   * @private
+   */
+  api;
 
   /**
-   * True until {@link SheetsStore#load} tried once to change text dates to real dates. Once is enough: the parser reads
-   * both.
+   * True until {@link SheetsStore#load} tried once to change text dates to real
+   * dates. Once is enough: the parser reads both.
+   * @private
    */
-  #mayHaveTextDates = true;
+  mayHaveTextDates = true;
 
   /** @param {SheetsClient} api */
   constructor(api) {
     super();
-    this.#api = api;
+    this.api = api;
   }
 
   /** @returns {string} The ID of the spreadsheet. */
   get spreadsheetId() {
-    return this.#api.spreadsheetId;
+    return this.api.spreadsheetId;
   }
 
   /**
    * Adds the `Metrics` and `Log` tabs to the spreadsheet if they are missing.
    *
-   * A new `Metrics` tab gets its header and data validation, and no metrics. A new `Log` tab gets the `date` column.
-   * {@link SheetsStore#load} adds the metric columns. Existing tabs and other tabs do not change.
+   * A new `Metrics` tab gets its header and data validation, and no metrics. A
+   * new `Log` tab gets the `date` column. {@link SheetsStore#load} adds the
+   * metric columns. Existing tabs and other tabs do not change.
    * @returns {Promise<void>}
    */
   async ensureTabs() {
-    const tabs = await this.#tabs();
-    const missing = [METRICS_TITLE, LOG_TITLE].filter((title) => !tabs.has(title));
+    const tabs = await this.tabs();
+    const missing = [METRICS_TITLE, LOG_TITLE].filter(
+      (title) => !tabs.has(title),
+    );
     if (missing.length === 0) return;
-    const newTabIds = await this.#addTabs(missing);
-    await this.#writeHeaders(new Set(newTabIds.keys()));
+    const newTabIds = await this.addTabs(missing);
+    await this.writeHeaders(new Set(newTabIds.keys()));
     const metricsTabId = newTabIds.get(METRICS_TITLE);
     const logTabId = newTabIds.get(LOG_TITLE);
-    await this.#api.batchUpdate([
-      ...(metricsTabId === undefined ? [] : metricsRules(metricsTabId, metricsHeader)),
+    await this.api.batchUpdate([
+      ...(metricsTabId === undefined
+        ? []
+        : metricsRules(metricsTabId, metricsHeader)),
       ...(logTabId === undefined ? [] : dateRules(logTabId)),
     ]);
   }
@@ -91,10 +112,15 @@ export class SheetsStore extends Store {
    * Adds a tab with a frozen header row for each of `titles`.
    * @param {string[]} titles
    * @returns {Promise<Map<string, number>>} The ID of each new tab, by title.
+   * @private
    */
-  async #addTabs(titles) {
-    const response = await this.#api.batchUpdate(
-      titles.map((title) => ({ addSheet: { properties: { title, gridProperties: { frozenRowCount: 1 } } } })),
+  async addTabs(titles) {
+    const response = await this.api.batchUpdate(
+      titles.map((title) => ({
+        addSheet: {
+          properties: { title, gridProperties: { frozenRowCount: 1 } },
+        },
+      })),
     );
     return new Map(
       /** @type {JsonObject[]} */ (response.replies).map((reply) => {
@@ -105,94 +131,123 @@ export class SheetsStore extends Store {
   }
 
   /**
-   * Writes the header row of the new tabs `titles`: the column names of `Metrics`, and the `date` header of `Log`.
+   * Writes the header row of the new tabs `titles`: the column names of
+   * `Metrics`, and the `date` header of `Log`.
    * @param {Set<string>} titles
    * @returns {Promise<void>}
+   * @private
    */
-  #writeHeaders(titles) {
-    return this.#api.batchUpdateValues('RAW', [
-      ...(titles.has(METRICS_TITLE) ? [{ range: `${METRICS_TITLE}!A1`, values: [metricsHeader] }] : []),
-      ...(titles.has(LOG_TITLE) ? [{ range: `${LOG_TITLE}!A1`, values: [['date']] }] : []),
+  writeHeaders(titles) {
+    return this.api.batchUpdateValues('RAW', [
+      ...(titles.has(METRICS_TITLE)
+        ? [{ range: `${METRICS_TITLE}!A1`, values: [metricsHeader] }]
+        : []),
+      ...(titles.has(LOG_TITLE)
+        ? [{ range: `${LOG_TITLE}!A1`, values: [['date']] }]
+        : []),
     ]);
   }
 
   /**
-   * Sets the data validation rules of both tabs again, from the current headers and metric kinds. So sheets made by an
-   * older app version accept new values, for example kind `check` or `x`, and new columns get their rule.
+   * Sets the data validation rules of both tabs again, from the current headers
+   * and metric kinds. So sheets made by an older app version accept new values,
+   * for example kind `check` or `x`, and new columns get their rule.
    *
-   * - `Metrics`: the rules go to the columns with the matching header names, so moved columns keep their rules. First
-   *   it removes all validation rules below row 1, so a moved column leaves no old rule behind.
-   * - `Log`: the date column gets its date format and rule. Each metric column gets the rule of its metric kind, so a
-   *   kind change also changes the rule.
+   * - `Metrics`: the rules go to the columns with the matching header names, so
+   *   moved columns keep their rules. First it removes all validation rules
+   *   below row 1, so a moved column leaves no old rule behind.
+   * - `Log`: the date column gets its date format and rule. Each metric column
+   *   gets the rule of its metric kind, so a kind change also changes the rule.
    *
    * It changes only validation rules, not data.
    * @returns {Promise<void>}
    */
   async refreshRules() {
-    const tabs = await this.#tabs();
+    const tabs = await this.tabs();
     const metricsTab = tabs.get(METRICS_TITLE);
     if (metricsTab === undefined) return;
     const logTab = tabs.get(LOG_TITLE);
-    const ranges = await this.#api.batchGet(
-      logTab === undefined ? [METRICS_TITLE] : [METRICS_TITLE, `${LOG_TITLE}!1:1`],
+    const ranges = await this.api.batchGet(
+      logTab === undefined
+        ? [METRICS_TITLE]
+        : [METRICS_TITLE, `${LOG_TITLE}!1:1`],
     );
     const metricRows = ranges[0];
     const logHeader = logTab === undefined ? [] : (ranges[1][0] ?? []);
-    const header = (metricRows[0] ?? []).map((cell) => cellText(cell).trim().toLowerCase());
-    await this.#api.batchUpdate([
+    const header = (metricRows[0] ?? []).map((cell) =>
+      cellText(cell).trim().toLowerCase(),
+    );
+    await this.api.batchUpdate([
       clearRules(metricsTab.tabId),
       ...metricsRules(metricsTab.tabId, header),
       ...(logTab === undefined
         ? []
-        : [...dateRules(logTab.tabId), ...logValueRules(logTab.tabId, logHeader, metricsById(metricRows))]),
+        : [
+            ...dateRules(logTab.tabId),
+            ...logValueRules(logTab.tabId, logHeader, metricsById(metricRows)),
+          ]),
     ]);
   }
 
   /**
    * Reads both tabs and validates each row.
    *
-   * Before it parses the `Log` tab, it brings the tab up to date (see `#migrate`).
+   * Before it parses the `Log` tab, it brings the tab up to date (see
+   * `#migrate`).
    * @returns {Promise<Snapshot>}
    */
   async load() {
-    const [metricRows, logRows] = await this.#api.batchGet([METRICS_TITLE, LOG_TITLE]);
+    const [metricRows, logRows] = await this.api.batchGet([
+      METRICS_TITLE,
+      LOG_TITLE,
+    ]);
     const metrics = parseMetrics(metricRows);
     const byId = new Map(metrics.items.map((m) => [m.id, m]));
-    if (await this.#migrate(logRows, byId)) return this.load();
+    if (await this.migrate(logRows, byId)) return this.load();
     const log = parseLog(logRows, byId);
     const warnings = [...metrics.warnings, ...log.warnings];
-    const ids = new Set([...byId.keys(), ...metrics.invalid.map((row) => row.id)]);
-    return new Snapshot({ metricsTable: metrics, log: log.table, warnings, deleted: deletedMetrics(logRows, ids) });
+    const ids = new Set([
+      ...byId.keys(),
+      ...metrics.invalid.map((row) => row.id),
+    ]);
+    return new Snapshot({
+      metricsTable: metrics,
+      log: log.table,
+      warnings,
+      deleted: deletedMetrics(logRows, ids),
+    });
   }
 
   /**
-   * Makes one change to bring the `Log` tab up to date, if it needs one. Returns true after a change: then read the
-   * data again.
+   * Makes one change to bring the `Log` tab up to date, if it needs one.
+   * Returns true after a change: then read the data again.
    *
-   * The changes, in this order: add a column for each metric without one, change text dates to real dates (see
-   * `textDateRows` in `parse.js`), and change the check values of old app versions to `x` or to an empty cell (see
+   * The changes, in this order: add a column for each metric without one,
+   * change text dates to real dates (see `textDateRows` in `parse.js`), and
+   * change the check values of old app versions to `x` or to an empty cell (see
    * `legacyCheckCells` in `parse.js`).
    * @param {Cell[][]} logRows
    * @param {Map<string, Metric>} metrics
    * @returns {Promise<boolean>}
+   * @private
    */
-  async #migrate(logRows, metrics) {
+  async migrate(logRows, metrics) {
     const header = logRows[0] ?? [];
     const present = new Set(header.map((c) => cellText(c).trim()));
     const missing = [...metrics.keys()].filter((id) => !present.has(id));
     if (missing.length > 0) {
-      await this.#addColumns(missing, header.length, metrics);
+      await this.addColumns(missing, header.length, metrics);
       return true;
     }
-    const textDates = this.#mayHaveTextDates ? textDateRows(logRows) : [];
+    const textDates = this.mayHaveTextDates ? textDateRows(logRows) : [];
     if (textDates.length > 0) {
-      this.#mayHaveTextDates = false;
-      await this.#writeRealDates(textDates);
+      this.mayHaveTextDates = false;
+      await this.writeRealDates(textDates);
       return true;
     }
     const legacy = legacyCheckCells(logRows, metrics);
     if (legacy.length > 0) {
-      await this.#writeLegacyChecks(legacy);
+      await this.writeLegacyChecks(legacy);
       return true;
     }
     return false;
@@ -202,24 +257,31 @@ export class SheetsStore extends Store {
    * Writes each date of `rows` again as a real date, with the date format.
    * @param {TextDateRow[]} rows
    * @returns {Promise<void>}
+   * @private
    */
-  async #writeRealDates(rows) {
-    const logTab = getValue(await this.#tabs(), LOG_TITLE);
-    await this.#api.batchUpdate([dateFormat(logTab.tabId)]);
-    // USER_ENTERED: Sheets reads the YYYY-MM-DD text as a real date, as when you type it.
-    await this.#api.batchUpdateValues(
+  async writeRealDates(rows) {
+    const logTab = getValue(await this.tabs(), LOG_TITLE);
+    await this.api.batchUpdate([dateFormat(logTab.tabId)]);
+    // USER_ENTERED: Sheets reads the YYYY-MM-DD text as a real date, as when
+    // you type it.
+    await this.api.batchUpdateValues(
       'USER_ENTERED',
-      rows.map((r) => ({ range: `${LOG_TITLE}!A${r.row}`, values: [[r.date.toString()]] })),
+      rows.map((r) => ({
+        range: `${LOG_TITLE}!A${r.row}`,
+        values: [[r.date.toString()]],
+      })),
     );
   }
 
   /**
-   * Writes the new value of each of `cells`: `x`, or an empty text that clears the cell.
+   * Writes the new value of each of `cells`: `x`, or an empty text that clears
+   * the cell.
    * @param {LegacyCell[]} cells
    * @returns {Promise<void>}
+   * @private
    */
-  #writeLegacyChecks(cells) {
-    return this.#api.batchUpdateValues(
+  writeLegacyChecks(cells) {
+    return this.api.batchUpdateValues(
       'RAW',
       cells.map((c) => ({ range: cell(c.row, c.column), values: [[c.value]] })),
     );
@@ -232,70 +294,101 @@ export class SheetsStore extends Store {
    */
   async apply(write) {
     if (write instanceof AppendRow) {
-      // USER_ENTERED: Sheets reads the YYYY-MM-DD text as a real date, as when you type it.
-      // The other cells are numbers, or `x`, which stay as they are.
-      await this.#api.append(`${LOG_TITLE}!A1`, [write.toCells()], 'USER_ENTERED');
+      // USER_ENTERED: Sheets reads the YYYY-MM-DD text as a real date, as when
+      // you type it. The other cells are numbers, or `x`, which stay as they
+      // are.
+      await this.api.append(
+        `${LOG_TITLE}!A1`,
+        [write.toCells()],
+        'USER_ENTERED',
+      );
     } else if (write instanceof SetCell) {
       if (write.value === null) {
-        await this.#api.clear(cell(write.row, write.column));
+        await this.api.clear(cell(write.row, write.column));
       } else {
-        await this.#api.update(cell(write.row, write.column), [[write.value]], 'RAW');
+        await this.api.update(
+          cell(write.row, write.column),
+          [[write.value]],
+          'RAW',
+        );
       }
     }
   }
 
   /**
-   * Writes `write` to the `Metrics` tab. A cell write uses `RAW`, so that a text such as `=1+1` or `08` stays as it
-   * is. A write after the last row or column of the tab first adds rows or columns to it.
+   * Writes `write` to the `Metrics` tab. A cell write uses `RAW`, so that a
+   * text such as `=1+1` or `08` stays as it is. A write after the last row or
+   * column of the tab first adds rows or columns to it.
    * @param {MetricsWrite} write
    * @returns {Promise<void>}
    */
   async applyMetrics(write) {
-    const tab = getValue(await this.#tabs(), METRICS_TITLE);
+    const tab = getValue(await this.tabs(), METRICS_TITLE);
     if (write instanceof SetMetricCells) {
       const needed = write.row - tab.rowCount;
-      if (needed > 0) await this.#api.batchUpdate([appendDimension(tab, 'ROWS', needed)]);
-      await this.#api.batchUpdateValues(
+      if (needed > 0) {
+        await this.api.batchUpdate([appendDimension(tab, 'ROWS', needed)]);
+      }
+      await this.api.batchUpdateValues(
         'RAW',
-        [...write.cells].map(([c, value]) => ({ range: metricsCell(write.row, c), values: [[value]] })),
+        [...write.cells].map(([c, value]) => ({
+          range: metricsCell(write.row, c),
+          values: [[value]],
+        })),
       );
     } else if (write instanceof AddMetricsColumns) {
       const needed = write.start + write.names.length - tab.columnCount;
-      if (needed > 0) await this.#api.batchUpdate([appendDimension(tab, 'COLUMNS', needed)]);
-      await this.#api.update(metricsCell(1, write.start), [write.names], 'RAW');
+      if (needed > 0) {
+        await this.api.batchUpdate([appendDimension(tab, 'COLUMNS', needed)]);
+      }
+      await this.api.update(metricsCell(1, write.start), [write.names], 'RAW');
     } else if (write instanceof DeleteMetricRow) {
-      await this.#api.batchUpdate([{ deleteDimension: { range: rowRange(tab, write.row) } }]);
+      await this.api.batchUpdate([
+        { deleteDimension: { range: rowRange(tab, write.row) } },
+      ]);
     } else if (write instanceof MoveMetricRow) {
-      await this.#api.batchUpdate([
-        { moveDimension: { source: rowRange(tab, write.row), destinationIndex: write.before - 1 } },
+      await this.api.batchUpdate([
+        {
+          moveDimension: {
+            source: rowRange(tab, write.row),
+            destinationIndex: write.before - 1,
+          },
+        },
       ]);
     }
   }
 
   /**
-   * Adds a column with each of `headers` and its validation rule, after `width` columns. A header is a metric id of
-   * `metrics`.
+   * Adds a column with each of `headers` and its validation rule, after `width`
+   * columns. A header is a metric id of `metrics`.
    * @param {string[]} headers
    * @param {number} width
    * @param {Map<string, Metric>} metrics
    * @returns {Promise<void>}
+   * @private
    */
-  async #addColumns(headers, width, metrics) {
-    const logTab = getValue(await this.#tabs(), LOG_TITLE);
+  async addColumns(headers, width, metrics) {
+    const logTab = getValue(await this.tabs(), LOG_TITLE);
     // Column A is always `date`, even if the header row is empty.
     const start = width === 0 ? 1 : width;
     const needed = start + headers.length - logTab.columnCount;
     /** @type {JsonObject[]} */
     const requests = [];
     if (needed > 0) {
-      requests.push({ appendDimension: { sheetId: logTab.tabId, dimension: 'COLUMNS', length: needed } });
+      requests.push({
+        appendDimension: {
+          sheetId: logTab.tabId,
+          dimension: 'COLUMNS',
+          length: needed,
+        },
+      });
     }
     headers.forEach((header, i) => {
       const rule = logColumnRule(logTab.tabId, start + i, header, metrics);
       if (rule !== null) requests.push(rule);
     });
-    await this.#api.batchUpdate(requests);
-    await this.#api.update(
+    await this.api.batchUpdate(requests);
+    await this.api.update(
       `${LOG_TITLE}!${columnLetter(width === 0 ? 0 : start)}1`,
       [[...(width === 0 ? ['date'] : []), ...headers]],
       'RAW',
@@ -305,9 +398,12 @@ export class SheetsStore extends Store {
   /**
    * The tabs of the spreadsheet, by title.
    * @returns {Promise<Map<string, Tab>>}
+   * @private
    */
-  async #tabs() {
-    const spreadsheet = await this.#api.get('sheets.properties(sheetId,title,gridProperties(columnCount,rowCount))');
+  async tabs() {
+    const spreadsheet = await this.api.get(
+      'sheets.properties(sheetId,title,gridProperties(columnCount,rowCount))',
+    );
     return new Map(
       /** @type {JsonObject[]} */ (spreadsheet.sheets ?? []).map((tab) => {
         const properties = tab.properties;
@@ -339,8 +435,9 @@ function getValue(map, key) {
 }
 
 /**
- * The valid metrics of `metricRows`, by id. Empty if the `Metrics` tab has no complete header: then
- * {@link SheetsStore#load} shows the error, and the `Log` rules wait until the tab is valid.
+ * The valid metrics of `metricRows`, by id. Empty if the `Metrics` tab has no
+ * complete header: then {@link SheetsStore#load} shows the error, and the `Log`
+ * rules wait until the tab is valid.
  * @param {Cell[][]} metricRows
  * @returns {Map<string, Metric>}
  */
@@ -391,10 +488,16 @@ function appendDimension(tab, dimension, length) {
  * @returns {JsonObject}
  */
 function rowRange(tab, row) {
-  return { sheetId: tab.tabId, dimension: 'ROWS', startIndex: row - 1, endIndex: row };
+  return {
+    sheetId: tab.tabId,
+    dimension: 'ROWS',
+    startIndex: row - 1,
+    endIndex: row,
+  };
 }
 
-// Data validation rules. See "Layer 2" in docs/data-model.md. The Sheets API calls a tab ID `sheetId`.
+// Data validation rules. See "Layer 2" in docs/data-model.md. The Sheets API
+// calls a tab ID `sheetId`.
 
 /**
  * The cells of `column` of the tab `tabId`, below the header row.
@@ -403,7 +506,12 @@ function rowRange(tab, row) {
  * @returns {JsonObject}
  */
 function columnRange(tabId, column) {
-  return { sheetId: tabId, startRowIndex: 1, startColumnIndex: column, endColumnIndex: column + 1 };
+  return {
+    sheetId: tabId,
+    startRowIndex: 1,
+    startColumnIndex: column,
+    endColumnIndex: column + 1,
+  };
 }
 
 /**
@@ -421,7 +529,12 @@ function clearRules(tabId) {
  * @returns {JsonObject}
  */
 function rule(range, condition) {
-  return { setDataValidation: { range, rule: { condition, strict: true, showCustomUi: true } } };
+  return {
+    setDataValidation: {
+      range,
+      rule: { condition, strict: true, showCustomUi: true },
+    },
+  };
 }
 
 /**
@@ -457,41 +570,53 @@ function oneOf(items) {
  */
 function metricsRules(tabId, header) {
   /**
-   * The rule of the column `name`, with the condition for its first cell below the header. Null if the column is
-   * missing.
+   * The rule of the column `name`, with the condition for its first cell below
+   * the header. Null if the column is missing.
    * @param {string} name
    * @param {(cell: string) => JsonObject} conditionOf
    * @returns {JsonObject | null}
    */
   const at = (name, conditionOf) => {
     const i = header.indexOf(name);
-    return i < 0 ? null : rule(columnRange(tabId, i), conditionOf(`${columnLetter(i)}2`));
+    return i < 0
+      ? null
+      : rule(columnRange(tabId, i), conditionOf(`${columnLetter(i)}2`));
   };
 
   return [
     at('kind', () => oneOf(['check', 'number', 'count'])),
-    // A Material Symbols name, or a short text such as an emoji. Some emojis have up to 11 characters in Sheets.
-    at('icon', (c) => formula(`=OR(REGEXMATCH(${c}, "^[a-z0-9_]+$"), LEN(${c}) <= 16)`)),
-    // TO_TEXT: a number cell is text for the rule, so a number alone, such as 8, is invalid.
-    at('goal', (c) => formula(`=REGEXMATCH(LOWER(TO_TEXT(${c})), "${goalRulePattern}")`)),
+    // A Material Symbols name, or a short text such as an emoji. Some emojis
+    // have up to 11 characters in Sheets.
+    at('icon', (c) =>
+      formula(`=OR(REGEXMATCH(${c}, "^[a-z0-9_]+$"), LEN(${c}) <= 16)`),
+    ),
+    // TO_TEXT: a number cell is text for the rule, so a number alone, such as
+    // 8, is invalid.
+    at('goal', (c) =>
+      formula(`=REGEXMATCH(LOWER(TO_TEXT(${c})), "${goalRulePattern}")`),
+    ),
   ].filter((r) => r !== null);
 }
 
 /**
- * The `date` column of the `Log` tab `tabId`: a real date, shown as YYYY-MM-DD in every locale, and a valid-date
- * rule.
+ * The `date` column of the `Log` tab `tabId`: a real date, shown as YYYY-MM-DD
+ * in every locale, and a valid-date rule.
  *
- * The rule also gives a date picker in Sheets. A cell has only one rule, so Sheets does not block a second row for the
- * same day: the app warns about it.
+ * The rule also gives a date picker in Sheets. A cell has only one rule, so
+ * Sheets does not block a second row for the same day: the app warns about it.
  * @param {number} tabId
  * @returns {JsonObject[]}
  */
 function dateRules(tabId) {
-  return [dateFormat(tabId), rule(columnRange(tabId, 0), { type: 'DATE_IS_VALID' })];
+  return [
+    dateFormat(tabId),
+    rule(columnRange(tabId, 0), { type: 'DATE_IS_VALID' }),
+  ];
 }
 
 /**
- * Formats `Log!A2:A` of the tab `tabId` as a date with the pattern YYYY-MM-DD. The header row stays text.
+ * Formats `Log!A2:A` of the tab `tabId` as a date with the pattern YYYY-MM-DD.
+ * The header row stays text.
  * @param {number} tabId
  * @returns {JsonObject}
  */
@@ -499,14 +624,19 @@ function dateFormat(tabId) {
   return {
     repeatCell: {
       range: columnRange(tabId, 0),
-      cell: { userEnteredFormat: { numberFormat: { type: 'DATE', pattern: 'yyyy-mm-dd' } } },
+      cell: {
+        userEnteredFormat: {
+          numberFormat: { type: 'DATE', pattern: 'yyyy-mm-dd' },
+        },
+      },
       fields: 'userEnteredFormat.numberFormat',
     },
   };
 }
 
 /**
- * The rules of the metric columns of the `Log` tab `tabId`, from its `header`. Other columns get no rule.
+ * The rules of the metric columns of the `Log` tab `tabId`, from its `header`.
+ * Other columns get no rule.
  * @param {number} tabId
  * @param {Cell[]} header
  * @param {Map<string, Metric>} metrics
@@ -523,10 +653,12 @@ function logValueRules(tabId, header, metrics) {
 }
 
 /**
- * The rule for the `Log` column `column` with `header`: a dropdown with `x` for a check metric, a number for number
- * and count metrics. Null for other columns, for example of a deleted metric.
+ * The rule for the `Log` column `column` with `header`: a dropdown with `x` for
+ * a check metric, a number for number and count metrics. Null for other
+ * columns, for example of a deleted metric.
  *
- * {@link SheetsStore#refreshRules} sets it again each time the app opens the sheet, so it follows kind changes.
+ * {@link SheetsStore#refreshRules} sets it again each time the app opens the
+ * sheet, so it follows kind changes.
  * @param {number} tabId
  * @param {number} column
  * @param {string} header
@@ -537,6 +669,10 @@ function logColumnRule(tabId, column, header, metrics) {
   const metric = metrics.get(header);
   let ruleCondition = null;
   if (metric instanceof CheckMetric) ruleCondition = oneOf([CHECK_VALUE]);
-  else if (metric instanceof NumberMetric) ruleCondition = formula(`=ISNUMBER(${columnLetter(column)}2)`);
-  return ruleCondition === null ? null : rule(columnRange(tabId, column), ruleCondition);
+  else if (metric instanceof NumberMetric) {
+    ruleCondition = formula(`=ISNUMBER(${columnLetter(column)}2)`);
+  }
+  return ruleCondition === null
+    ? null
+    : rule(columnRange(tabId, column), ruleCondition);
 }

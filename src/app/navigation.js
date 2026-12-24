@@ -6,16 +6,20 @@ import { Route } from '../model/route.js';
 /** @import { BrowserHistory } from './platform.js' */
 
 /**
- * Keeps the screen of the app and the address of the browser tab the same. The Back button of the browser, and the
- * back gesture of a phone, go to the screen before and do not leave the app.
+ * Keeps the screen of the app and the address of the browser tab the same. The
+ * Back button of the browser, and the back gesture of a phone, go to the screen
+ * before and do not leave the app.
  *
- * - {@link go} opens a screen on top: a detail screen, the metrics screen or a form. It adds a history entry.
- * - {@link show} changes the screen without an entry: the views of the navigation.
- * - {@link back} goes to the screen before. Without one, for example after a link to a metric, it shows the parent of
- *   the screen (see `Route.parent`).
+ * - {@link go} opens a screen on top: a detail screen, the metrics screen or a
+ *   form. It adds a history entry.
+ * - {@link show} changes the screen without an entry: the views of the
+ *   navigation.
+ * - {@link back} goes to the screen before. Without one, for example after a
+ *   link to a metric, it shows the parent of the screen (see `Route.parent`).
  *
- * A screen can keep the user on it with a guard (see {@link useLeaveGuard}), for example a form with changes. When the
- * guard stops a Back of the browser, the entry of the screen comes back.
+ * A screen can keep the user on it with a guard (see {@link useLeaveGuard}),
+ * for example a form with changes. When the guard stops a Back of the browser,
+ * the entry of the screen comes back.
  */
 export class Navigator {
   /** @param {BrowserHistory} history */
@@ -25,7 +29,8 @@ export class Navigator {
     /** The screen that the app shows. */
     this.route = Route.parse(history.hash());
     /**
-     * The position of the current history entry: 0 for the first screen. Back stays in the app while it is above 0.
+     * The position of the current history entry: 0 for the first screen. Back
+     * stays in the app while it is above 0.
      * @private
      */
     this.index = history.index();
@@ -41,13 +46,15 @@ export class Navigator {
      */
     this.guard = null;
     /**
-     * True while a back runs that the guard must not stop: the close of a form after a save or a discard.
+     * True while a back runs that the guard must not stop: the close of a form
+     * after a save or a discard.
      * @private
      */
     this.forced = false;
     /**
-     * True from a back of the app until the browser shows the entry before. A second back in that time does nothing,
-     * so that two closes of one screen do not go back two screens.
+     * True from a back of the app until the browser shows the entry before. A
+     * second back in that time does nothing, so that two closes of one screen
+     * do not go back two screens.
      * @private
      */
     this.backing = false;
@@ -65,7 +72,8 @@ export class Navigator {
   }
 
   /**
-   * Opens the screen `route` on top of the current screen, with a new history entry.
+   * Opens the screen `route` on top of the current screen, with a new history
+   * entry.
    * @param {Route} route
    */
   go(route) {
@@ -76,7 +84,8 @@ export class Navigator {
   }
 
   /**
-   * Shows the screen `route` in place of the current screen, without a new history entry.
+   * Shows the screen `route` in place of the current screen, without a new
+   * history entry.
    * @param {Route} route
    */
   show(route) {
@@ -86,9 +95,10 @@ export class Navigator {
   }
 
   /**
-   * Goes to the screen before, as the Back button of the browser does. Without a screen before, shows the parent of the
-   * screen, or the Today view.
-   * @param {boolean} [force] True if the guard must not stop it. Example: the close of a form after a save.
+   * Goes to the screen before, as the Back button of the browser does. Without
+   * a screen before, shows the parent of the screen, or the Today view.
+   * @param {boolean} [force] True if the guard must not stop it. Example: the
+   *     close of a form after a save.
    */
   back(force = false) {
     if (this.backing) return;
@@ -105,7 +115,8 @@ export class Navigator {
   }
 
   /**
-   * Sets the guard of the current screen. It gets the next screen and gives true to stay.
+   * Sets the guard of the current screen. It gets the next screen and gives
+   * true to stay.
    * @param {(to: Route) => boolean} guard
    * @returns {() => void} The function that removes the guard.
    */
@@ -127,7 +138,8 @@ export class Navigator {
   }
 
   /**
-   * The browser went to another entry: the screen of its address shows, unless the guard stops it.
+   * The browser went to another entry: the screen of its address shows, unless
+   * the guard stops it.
    * @private
    */
   changed() {
@@ -152,12 +164,19 @@ export class Navigator {
    */
   set(route) {
     this.route = route;
-    for (const listener of this.listeners) listener(route);
+    for (const listener of this.listeners) {
+      listener(route);
+    }
   }
 }
 
-/** The {@link Navigator} of the App. Null without the App, for example in a test of one form. */
-export const NavigatorContext = createContext(/** @type {Navigator | null} */ (null));
+/**
+ * The {@link Navigator} of the App. Null without the App, for example in a test
+ * of one form.
+ */
+export const NavigatorContext = createContext(
+  /** @type {Navigator | null} */ (null),
+);
 
 /**
  * The {@link Navigator} of the App. A screen that changes the screen needs it.
@@ -165,7 +184,11 @@ export const NavigatorContext = createContext(/** @type {Navigator | null} */ (n
  */
 export function useNavigator() {
   const navigator = useContext(NavigatorContext);
-  if (navigator == null) throw new Error('No Navigator: put the screen in a NavigatorContext.Provider.');
+  if (navigator == null) {
+    throw new Error(
+      'No Navigator: put the screen in a NavigatorContext.Provider.',
+    );
+  }
   return navigator;
 }
 
@@ -184,8 +207,9 @@ export function useRoute(navigator) {
 }
 
 /**
- * While the screen shows, `stays` gets each next screen before it shows, and gives true to stay on this screen.
- * Example: a form with changes stays and asks if the user wants to discard them. Without a {@link Navigator}, it does
+ * While the screen shows, `stays` gets each next screen before it shows, and
+ * gives true to stay on this screen. Example: a form with changes stays and
+ * asks if the user wants to discard them. Without a {@link Navigator}, it does
  * nothing.
  * @param {(to: Route) => boolean} stays
  */

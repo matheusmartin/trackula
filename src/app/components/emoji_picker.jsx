@@ -13,8 +13,9 @@ import './emoji_picker.css';
 let loadedEmojis = null;
 
 /**
- * The emojis of the file `emoji.txt`. See design/emoji/make.py. The build puts the file in a separate part, so the
- * browser downloads it only when a picker opens, not with the app. Null if the file does not load.
+ * The emojis of the file `emoji.txt`. See design/emoji/make.py. The build puts
+ * the file in a separate part, so the browser downloads it only when a picker
+ * opens, not with the app. Null if the file does not load.
  * @returns {Promise<Emoji[] | null>}
  */
 async function loadEmojis() {
@@ -28,29 +29,38 @@ async function loadEmojis() {
   }
 }
 
-/** The space between the border of the grid and the emoji buttons, in CSS pixels. emoji_picker.css has it too. */
+/**
+ * The space between the border of the grid and the emoji buttons, in CSS
+ * pixels. emoji_picker.css has it too.
+ */
 const GRID_PADDING = 3;
 
-/** The number of emoji rows that a Page Up or a Page Down key moves: the rows that the grid shows. */
+/**
+ * The number of emoji rows that a Page Up or a Page Down key moves: the rows
+ * that the grid shows.
+ */
 const PAGE_ROWS = 6;
 
 /**
- * The emoji picker of the metrics form: a grid of a fixed height, which scrolls, with all the emojis that the app can
- * show, in the order of Unicode and with the default skin tone. A click on an emoji calls `onPick` with the emoji. The
- * emojis use the emoji font of the device.
+ * The emoji picker of the metrics form: a grid of a fixed height, which
+ * scrolls, with all the emojis that the app can show, in the order of Unicode
+ * and with the default skin tone. A click on an emoji calls `onPick` with the
+ * emoji. The emojis use the emoji font of the device.
  *
- * `selected` is the icon of the form: its emoji has a frame. When the grid opens, it scrolls to that emoji.
+ * `selected` is the icon of the form: its emoji has a frame. When the grid
+ * opens, it scrolls to that emoji.
  *
- * The grid is one stop of the Tab key: the arrow keys, Home, End, Page Up and Page Down move the focus between the
- * emojis.
+ * The grid is one stop of the Tab key: the arrow keys, Home, End, Page Up and
+ * Page Down move the focus between the emojis.
  * @param {object} props
  * @param {string} props.selected
  * @param {(emoji: string) => void} props.onPick
  * @returns {JSX.Element}
  */
 export function EmojiPicker({ selected, onPick }) {
-  // Null until the list loads. Also with a loaded list, the grid shows after the first paint: the form shows at once,
-  // also on a slow phone, and the grid comes a moment later.
+  // Null until the list loads. Also with a loaded list, the grid shows after
+  // the first paint: the form shows at once, also on a slow phone, and the grid
+  // comes a moment later.
   const [emojis, setEmojis] = useState(/** @type {Emoji[] | null} */ (null));
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -64,9 +74,11 @@ export function EmojiPicker({ selected, onPick }) {
       active = false;
     };
   }, []);
-  if (emojis != null) return <EmojiGrid emojis={emojis} selected={selected} onPick={onPick} />;
-  // An empty grid of the same size, so that the page does not move when the grid shows. The text shows only while the
-  // list downloads.
+  if (emojis != null) {
+    return <EmojiGrid emojis={emojis} selected={selected} onPick={onPick} />;
+  }
+  // An empty grid of the same size, so that the page does not move when the
+  // grid shows. The text shows only while the list downloads.
   return (
     <div class="emoji-grid emoji-grid-empty">
       <p class="emoji-picker-help body-small">
@@ -91,10 +103,12 @@ export function EmojiPicker({ selected, onPick }) {
 function EmojiGrid({ emojis, selected, onPick }) {
   const grid = useRef(/** @type {HTMLDivElement | null} */ (null));
   const selectedIndex = emojis.findIndex((emoji) => emoji.text === selected);
-  // The button that the Tab key goes to: the selected emoji, else the first emoji.
+  // The button that the Tab key goes to: the selected emoji, else the first
+  // emoji.
   const [focusIndex, setFocusIndex] = useState(Math.max(0, selectedIndex));
 
-  // Only when the grid opens: a click on an emoji does not move the grid. The row of the emoji goes to the top.
+  // Only when the grid opens: a click on an emoji does not move the grid. The
+  // row of the emoji goes to the top.
   useLayoutEffect(() => {
     const button = buttonAt(selectedIndex);
     if (grid.current != null && button != null && selectedIndex > 0) {
@@ -116,7 +130,8 @@ function EmojiGrid({ emojis, selected, onPick }) {
    * @returns {number} The index of the emoji button of `target`, or -1.
    */
   function indexOf(target) {
-    const button = target instanceof Element ? target.closest('[data-index]') : null;
+    const button =
+      target instanceof Element ? target.closest('[data-index]') : null;
     return button instanceof HTMLElement ? Number(button.dataset.index) : -1;
   }
 
@@ -132,8 +147,12 @@ function EmojiGrid({ emojis, selected, onPick }) {
   function onKeyDown(event) {
     const from = indexOf(event.target);
     if (from < 0 || grid.current == null) return;
-    // The columns of `repeat(auto-fill, minmax(48px, 1fr))`. 1 without a layout, as in the tests.
-    const columns = Math.max(1, Math.floor((grid.current.clientWidth - 2 * GRID_PADDING) / TOUCH_TARGET));
+    // The columns of `repeat(auto-fill, minmax(48px, 1fr))`. 1 without a
+    // layout, as in the tests.
+    const columns = Math.max(
+      1,
+      Math.floor((grid.current.clientWidth - 2 * GRID_PADDING) / TOUCH_TARGET),
+    );
     /** @type {Record<string, number>} */
     const moves = {
       ArrowLeft: from - 1,
@@ -155,12 +174,23 @@ function EmojiGrid({ emojis, selected, onPick }) {
   }
 
   return (
-    <div class="emoji-grid" ref={grid} role="group" aria-label="Emojis" onClick={onClick} onKeyDown={onKeyDown}>
+    <div
+      class="emoji-grid"
+      ref={grid}
+      role="group"
+      aria-label="Emojis"
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+    >
       {emojis.map((emoji, i) => (
         <button
           key={emoji.text}
           type="button"
-          class={i === selectedIndex ? 'emoji-button emoji-button-selected' : 'emoji-button'}
+          class={
+            i === selectedIndex
+              ? 'emoji-button emoji-button-selected'
+              : 'emoji-button'
+          }
           data-index={i}
           tabIndex={i === focusIndex ? 0 : -1}
           title={emoji.name}

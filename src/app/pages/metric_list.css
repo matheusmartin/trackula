@@ -4,8 +4,9 @@
   overflow: hidden;
 }
 
-/* A row and the line above it. While a drag moves a row, the other rows move to make space for it. After the drop,
-   the rows are at their new places at once. */
+/* A row and the line above it. While a drag moves a row, the other rows move to
+   make space for it. After the drop, the rows are at their new places at
+   once. */
 .metric-list-item {
   position: relative;
   border-radius: 0;
@@ -16,7 +17,8 @@
   border-block-start: 1px solid var(--outline-variant);
 }
 
-/* The metric of the open form, next to the list: the selected colour of the navigation. */
+/* The metric of the open form, next to the list: the selected colour of the
+   navigation. */
 .metric-list-item-selected {
   color: var(--on-primary-container);
   background-color: var(--primary-container);
@@ -44,7 +46,8 @@
     0 1px 3px rgb(0 0 0 / 0.3);
 }
 
-/* A metric: the button of the full row opens the form. The arrows or the handle are on top of it, at the end. */
+/* A metric: the button of the full row opens the form. The arrows or the handle
+   are on top of it, at the end. */
 .metric-row {
   --actions: 96px;
   position: relative;
@@ -75,8 +78,8 @@
   outline-offset: -2px;
 }
 
-/* The highlight of the row also shows when the mouse is on the arrows or on the handle, and while a drag moves the
-   row. */
+/* The highlight of the row also shows when the mouse is on the arrows or on the
+   handle, and while a drag moves the row. */
 .metric-row:hover > .metric-row-edit::after,
 .metric-list-item-dragged .metric-row-edit::after {
   opacity: 0.1;
@@ -99,7 +102,8 @@
   align-items: center;
 }
 
-/* The drag handle. The row shows the highlight of the mouse. The handle shows the focus of the keyboard. */
+/* The drag handle. The row shows the highlight of the mouse. The handle shows
+   the focus of the keyboard. */
 .metric-handle {
   cursor: grab;
 }

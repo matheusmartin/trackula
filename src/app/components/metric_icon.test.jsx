@@ -13,11 +13,15 @@ describe('MetricIcon', () => {
   test('an emoji is text', () => {
     const { container } = render(<MetricIcon icon="💧" large />);
     expect(container.querySelector('i.symbol')).toBeNull();
-    expect(container.querySelector('.metric-icon-large')?.textContent).toBe('💧');
+    expect(container.querySelector('.metric-icon-large')?.textContent).toBe(
+      '💧',
+    );
   });
 
   test('the chip is hidden from screen readers', () => {
     const { container } = render(<MetricIcon icon="pill" />);
-    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
   });
 });

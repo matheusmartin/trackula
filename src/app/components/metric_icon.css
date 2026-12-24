@@ -8,7 +8,8 @@
   inline-size: 32px;
   block-size: 32px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--outline-variant));
+  border: 1px solid
+    color-mix(in srgb, var(--primary) 12%, var(--outline-variant));
   border-radius: var(--radius-s);
   color: var(--primary);
   background-color: var(--surface-container-lowest);

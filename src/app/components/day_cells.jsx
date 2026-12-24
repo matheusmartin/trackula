@@ -10,27 +10,35 @@ import { NumberEditor } from './number_editor.jsx';
 
 /** @import { JSX } from 'preact' */
 /** @import { Day } from '../../model/day.js' */
-/** @import { CountStep, LogTable, MetricDay } from '../../model/log_entry.js' */
+/**
+ * @import { CountStep, LogTable, MetricDay } from '../../model/log_entry.js'
+ */
 /** @import { Metric } from '../../model/metric.js' */
 
 /**
- * The day cells of some metrics, with their inputs and their editor. See {@link useDayCells}.
+ * The day cells of some metrics, with their inputs and their editor. See
+ * {@link useDayCells}.
  * @typedef {object} DayCells
- * @property {(metric: Metric) => Map<Day, number>} valuesOf The value of each day of `metric`. For a check metric: 1
- *   for `x`.
- * @property {(metric: Metric, day: Day, showsDay?: boolean) => JSX.Element} cell The cell of `metric` on `day`. With
- *   `showsDay`, the cell also shows the day number.
- * @property {(metric: Metric) => JSX.Element | null} editorOf The open editor of `metric`. Null if it has none.
- * @property {boolean} todayOpen True if no metric has a value on today. Today is not over, so it has no score yet.
+ * @property {(metric: Metric) => Map<Day, number>} valuesOf The value of each
+ *     day of `metric`. For a check metric: 1 for `x`.
+ * @property {(metric: Metric, day: Day, showsDay?: boolean) => JSX.Element}
+ *     cell The cell of `metric` on `day`. With `showsDay`, the cell also shows
+ *     the day number.
+ * @property {(metric: Metric) => JSX.Element | null} editorOf The open editor
+ *     of `metric`. Null if it has none.
+ * @property {boolean} todayOpen True if no metric has a value on today. Today
+ *     is not over, so it has no score yet.
  */
 
 /**
- * The day cells of `metrics` and their inputs. The Days screen and the calendar of the detail screen use them.
+ * The day cells of `metrics` and their inputs. The Days screen and the calendar
+ * of the detail screen use them.
  *
  * - Check: a click writes `x`, or clears the day if it has `x`.
- * - Count: see `CountInput`. A count has no reset: it goes to empty with subtractions.
- * - Number: a click opens the {@link NumberEditor} for that metric and day. A second click closes it. One editor is
- *   open at a time.
+ * - Count: see `CountInput`. A count has no reset: it goes to empty with
+ *   subtractions.
+ * - Number: a click opens the {@link NumberEditor} for that metric and day. A
+ *   second click closes it. One editor is open at a time.
  *
  * The cells show the count taps of `pending` at once.
  * @param {object} props
@@ -38,15 +46,28 @@ import { NumberEditor } from './number_editor.jsx';
  * @param {LogTable} props.log
  * @param {Day} props.today
  * @param {boolean} props.busy
- * @param {(metric: Metric, day: Day, value: number | null) => void} props.onRecord Sets the value of a day: 1 for `x`
- *   of a check metric. Null clears the day. See `planValue`.
- * @param {Map<MetricDay, CountStep[]>} props.pending Count taps that are not written yet.
- * @param {(metric: NumberMetric, day: Day, step: CountStep) => void} props.onCount
+ * @param {(metric: Metric, day: Day, value: number | null) => void}
+ *     props.onRecord Sets the value of a day: 1 for `x` of a check metric. Null
+ *     clears the day. See `planValue`.
+ * @param {Map<MetricDay, CountStep[]>} props.pending Count taps that are not
+ *     written yet.
+ * @param {(metric: NumberMetric, day: Day, step: CountStep) => void}
+ *     props.onCount
  * @returns {DayCells}
  */
-export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCount }) {
+export function useDayCells({
+  metrics,
+  log,
+  today,
+  busy,
+  onRecord,
+  pending,
+  onCount,
+}) {
   // The metric and day open in the editor.
-  const [editing, setEditing] = useState(/** @type {MetricDay | null} */ (null));
+  const [editing, setEditing] = useState(
+    /** @type {MetricDay | null} */ (null),
+  );
   const countInput = useCountInput();
   // The latest count function: a touch tap runs after a wait.
   const latestOnCount = useRef(onCount);
@@ -95,19 +116,28 @@ export function useDayCells({ metrics, log, today, busy, onRecord, pending, onCo
       countInput={m instanceof NumberMetric && m.isCount ? countInput : null}
       showsDay={showsDay}
       onAdd={(sign) => {
-        if (m instanceof NumberMetric) latestOnCount.current(m, d, { delta: sign * m.step });
+        if (m instanceof NumberMetric) {
+          latestOnCount.current(m, d, { delta: sign * m.step });
+        }
       }}
       onClick={() => click(m, d)}
     />
   );
 
   /**
-   * The editor of a `number` metric if it is open. An empty day starts at the value of the nearest other day.
+   * The editor of a `number` metric if it is open. An empty day starts at the
+   * value of the nearest other day.
    * @param {Metric} m
    * @returns {JSX.Element | null}
    */
   function editorOf(m) {
-    if (!(m instanceof NumberMetric) || open == null || open.metricId !== m.id) return null;
+    if (
+      !(m instanceof NumberMetric) ||
+      open == null ||
+      open.metricId !== m.id
+    ) {
+      return null;
+    }
     const d = open.day;
     const values = valuesOf(m);
     const near = nearestDay(values.keys(), d);

@@ -3,9 +3,11 @@ import { Config } from './config.js';
 import { pickSpreadsheet } from './picker.js';
 import { ScriptException, loadScript } from './scripts.js';
 
-/** @import { DocsView, Gapi, GapiLoadOptions, PickerBuilder, PickerResult } from './picker.js' */
+/** @import { DocsView, Gapi, GapiLoadOptions } from './picker.js' */
+/** @import { PickerBuilder, PickerResult } from './picker.js' */
 
-// Node.js cannot load the scripts of the Picker: the test puts a fake `gapi` and a fake Picker in their place.
+// Node.js cannot load the scripts of the Picker: the test puts a fake `gapi`
+// and a fake Picker in their place.
 vi.mock('./scripts.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   loadScript: vi.fn(async () => {}),
@@ -14,10 +16,13 @@ vi.mock('./scripts.js', async (importOriginal) => ({
 const config = new Config('123456-abc.apps.googleusercontent.com', 'key-1');
 
 /**
- * Puts a fake `gapi` and a fake `google.picker` in place. The Picker gives each result of `results` when it shows.
+ * Puts a fake `gapi` and a fake `google.picker` in place. The Picker gives each
+ * result of `results` when it shows.
  * @param {PickerResult[]} results
- * @param {(options: GapiLoadOptions) => void} [load] Does the load of the Picker module. The default load works.
- * @returns {Record<string, unknown>} The settings that the code gave to `gapi` and to the Picker.
+ * @param {(options: GapiLoadOptions) => void} [load] Does the load of the
+ *     Picker module. The default load works.
+ * @returns {Record<string, unknown>} The settings that the code gave to `gapi`
+ *     and to the Picker.
  */
 function fakePicker(results, load = (options) => options.callback()) {
   /** @type {Record<string, unknown>} */
@@ -42,7 +47,9 @@ function fakePicker(results, load = (options) => options.callback()) {
     build: () => ({
       setVisible: (visible) => {
         settings.visible = visible;
-        for (const result of results) callback(result);
+        for (const result of results) {
+          callback(result);
+        }
       },
     }),
   };
@@ -54,7 +61,8 @@ function fakePicker(results, load = (options) => options.callback()) {
       load(options);
     },
   };
-  // A function that gives an object is a constructor: `new PickerBuilder()` gives `builder`.
+  // A function that gives an object is a constructor: `new PickerBuilder()`
+  // gives `builder`.
   vi.stubGlobal('gapi', gapi);
   vi.stubGlobal('google', {
     picker: {
@@ -80,9 +88,14 @@ describe('pickSpreadsheet', () => {
   });
 
   test('gives the ID of the picked spreadsheet', async () => {
-    const settings = fakePicker([{ action: 'picked', docs: [{ id: 'sheet-1' }] }]);
+    const settings = fakePicker([
+      { action: 'picked', docs: [{ id: 'sheet-1' }] },
+    ]);
     expect(await pickSpreadsheet('token-1', config)).toBe('sheet-1');
-    expect(loadScript).toHaveBeenCalledWith('https://apis.google.com/js/api.js', 'Cannot load the Google Picker.');
+    expect(loadScript).toHaveBeenCalledWith(
+      'https://apis.google.com/js/api.js',
+      'Cannot load the Google Picker.',
+    );
     expect(settings).toEqual({
       module: 'picker',
       timeout: 10000,
@@ -102,7 +115,10 @@ describe('pickSpreadsheet', () => {
   });
 
   test('waits after other actions', async () => {
-    fakePicker([{ action: 'loaded' }, { action: 'picked', docs: [{ id: 'sheet-1' }] }]);
+    fakePicker([
+      { action: 'loaded' },
+      { action: 'picked', docs: [{ id: 'sheet-1' }] },
+    ]);
     expect(await pickSpreadsheet('token-1', config)).toBe('sheet-1');
   });
 
@@ -117,6 +133,8 @@ describe('pickSpreadsheet', () => {
       new ScriptException('Cannot load the Google Picker.'),
     );
     fakePicker([], (options) => options.onerror());
-    await expect(pickSpreadsheet('token-1', config)).rejects.toBeInstanceOf(ScriptException);
+    await expect(pickSpreadsheet('token-1', config)).rejects.toBeInstanceOf(
+      ScriptException,
+    );
   });
 });

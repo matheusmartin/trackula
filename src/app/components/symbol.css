@@ -1,5 +1,5 @@
-/* symbol.jsx: a Material Symbols icon in a square of --symbol-size (24 px if not set). The font draws the icon of the
-   name in the text (a ligature). */
+/* symbol.jsx: a Material Symbols icon in a square of --symbol-size (24 px if
+   not set). The font draws the icon of the name in the text (a ligature). */
 .symbol {
   --symbol-size: 24px;
   display: inline-flex;

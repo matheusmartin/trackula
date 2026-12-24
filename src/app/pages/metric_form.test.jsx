@@ -1,7 +1,17 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { CheckMetric, NumberGoal, NumberMetric } from '../../model/metric.js';
-import { GoalDirection, MetricDraft, MetricKind } from '../../model/metric_draft.js';
+import {
+  GoalDirection,
+  MetricDraft,
+  MetricKind,
+} from '../../model/metric_draft.js';
 import { pickEmoji } from '../testing/pick_emoji.js';
 import { FormSetup, MetricForm } from './metric_form.jsx';
 
@@ -57,7 +67,9 @@ function showForm(setup, takenIds = new Set()) {
  * @returns {HTMLInputElement}
  */
 function field(label) {
-  return /** @type {HTMLInputElement} */ (screen.getByRole('textbox', { name: label }));
+  return /** @type {HTMLInputElement} */ (
+    screen.getByRole('textbox', { name: label })
+  );
 }
 
 /**
@@ -79,16 +91,23 @@ function click(name) {
 
 describe('MetricForm', () => {
   test('a new metric gets an id from its name that is not taken, and the form does not show it', async () => {
-    showForm(new FormSetup({ title: 'Add metric', initial: new MetricDraft() }), new Set(['read']));
+    showForm(
+      new FormSetup({ title: 'Add metric', initial: new MetricDraft() }),
+      new Set(['read']),
+    );
     type('Name', 'Read');
     await pickEmoji('books');
     expect(screen.queryByText(/read_2/)).toBeNull();
     click('Save');
-    expect(saved).toEqual([new CheckMetric({ id: 'read_2', name: 'Read', icon: '📚' })]);
+    expect(saved).toEqual([
+      new CheckMetric({ id: 'read_2', name: 'Read', icon: '📚' }),
+    ]);
   });
 
   test('an emoji of the picker becomes the icon, and the form has no icon field', async () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     expect(screen.queryByRole('textbox', { name: 'Icon' })).toBeNull();
     await pickEmoji('balance scale');
     click('Save');
@@ -96,10 +115,14 @@ describe('MetricForm', () => {
   });
 
   test('the form shows the goal as in the sheet and the points of the goal', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     expect(screen.getByText('In the sheet: between 75 and 80')).toBeTruthy();
     const terms = screen.getAllByRole('term').map((term) => term.textContent);
-    const points = screen.getAllByRole('definition').map((definition) => definition.textContent);
+    const points = screen
+      .getAllByRole('definition')
+      .map((definition) => definition.textContent);
     expect(terms).toEqual([
       '75 kg to 80 kg',
       '82.5 kg after 85 kgnearer to the range',
@@ -117,7 +140,9 @@ describe('MetricForm', () => {
   });
 
   test('between asks for a highest value above the lowest', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     type('Highest', '70');
     expect(screen.queryByText(/In the sheet/)).toBeNull();
     click('Save');
@@ -130,7 +155,11 @@ describe('MetricForm', () => {
     showForm(
       new FormSetup({
         title: 'Add metric',
-        initial: new MetricDraft({ name: 'Steps', icon: 'footprint', kind: MetricKind.COUNT }),
+        initial: new MetricDraft({
+          name: 'Steps',
+          icon: 'footprint',
+          kind: MetricKind.COUNT,
+        }),
       }),
     );
     expect(screen.getByRole('button', { name: 'At least' })).toBeTruthy();
@@ -141,9 +170,16 @@ describe('MetricForm', () => {
   });
 
   test('a text next to Save names the fields with errors', async () => {
-    showForm(new FormSetup({ title: 'Add metric', initial: new MetricDraft({ kind: MetricKind.COUNT }) }));
+    showForm(
+      new FormSetup({
+        title: 'Add metric',
+        initial: new MetricDraft({ kind: MetricKind.COUNT }),
+      }),
+    );
     click('Save');
-    expect(screen.getByText('Correct these fields: Name, Icon, Target.')).toBeTruthy();
+    expect(
+      screen.getByText('Correct these fields: Name, Icon, Target.'),
+    ).toBeTruthy();
 
     type('Name', 'Steps');
     await pickEmoji('footprints');
@@ -151,7 +187,9 @@ describe('MetricForm', () => {
   });
 
   test('close and cancel close a form without changes at once', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     click('Close without saving');
     click('Cancel');
     expect(screen.queryByText('Discard changes?')).toBeNull();
@@ -159,11 +197,15 @@ describe('MetricForm', () => {
   });
 
   test('close and cancel ask before they discard changes', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     type('Name', 'Mass');
 
     click('Close without saving');
-    expect(screen.getByRole('dialog', { name: 'Discard changes?' })).toBeTruthy();
+    expect(
+      screen.getByRole('dialog', { name: 'Discard changes?' }),
+    ).toBeTruthy();
     click('Keep editing');
     expect(closes).toBe(0);
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -175,9 +217,17 @@ describe('MetricForm', () => {
   });
 
   test('the group has its own panel, after the name and the icon', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
-    const titles = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(titles()).toEqual(['Name and icon', 'Group', 'Kind and unit', 'Goal']);
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
+    const titles = () =>
+      screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(titles()).toEqual([
+      'Name and icon',
+      'Group',
+      'Kind and unit',
+      'Goal',
+    ]);
     expect(field('Group').getAttribute('enterkeyhint')).toBe('next');
     click('Check');
     expect(titles()).toEqual(['Name and icon', 'Group', 'Kind', 'Goal']);
@@ -186,7 +236,9 @@ describe('MetricForm', () => {
   });
 
   test('a group chip sets the group, and Save gives the metric', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     click('Health');
     click('Save');
     expect(saved).toEqual([
@@ -212,31 +264,56 @@ describe('MetricForm', () => {
       }),
     );
     const kinds = within(screen.getByRole('group', { name: 'Kind' }));
-    expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Check' })).disabled).toBe(false);
-    expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Number' })).disabled).toBe(true);
-    expect(/** @type {HTMLButtonElement} */ (kinds.getByRole('button', { name: 'Count' })).disabled).toBe(true);
+    expect(
+      /** @type {HTMLButtonElement} */ (
+        kinds.getByRole('button', { name: 'Check' })
+      ).disabled,
+    ).toBe(false);
+    expect(
+      /** @type {HTMLButtonElement} */ (
+        kinds.getByRole('button', { name: 'Number' })
+      ).disabled,
+    ).toBe(true);
+    expect(
+      /** @type {HTMLButtonElement} */ (
+        kinds.getByRole('button', { name: 'Count' })
+      ).disabled,
+    ).toBe(true);
   });
 
   test('delete asks first', () => {
     showForm(
-      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight', deleteQuestion: 'Delete "Weight"?' }),
+      new FormSetup({
+        title: 'Edit metric',
+        initial: weight,
+        id: 'weight',
+        deleteQuestion: 'Delete "Weight"?',
+      }),
     );
     click('Delete metric');
     const dialog = screen.getByRole('dialog', { name: 'Delete metric?' });
     expect(within(dialog).getByText('Delete "Weight"?')).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete metric' }));
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Delete metric' }),
+    );
     expect(deletes).toBe(1);
-    expect(screen.getByRole('button', { name: 'Close without saving' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Close without saving' }),
+    ).toBeTruthy();
   });
 
   test('the form starts at the top of the page', () => {
     window.scrollTo(0, 500);
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     expect(window.scrollY).toBe(0);
   });
 
   test('the number fields show the number keyboard, and Enter goes to the next field', () => {
-    showForm(new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }));
+    showForm(
+      new FormSetup({ title: 'Edit metric', initial: weight, id: 'weight' }),
+    );
     expect(field('Name').inputMode).toBe('text');
     expect(field('Step').inputMode).toBe('decimal');
     expect(field('Lowest').inputMode).toBe('decimal');

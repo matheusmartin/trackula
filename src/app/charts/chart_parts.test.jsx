@@ -25,7 +25,9 @@ describe('ChartParts', () => {
 
   test('the last small card of a row that is not full fills the row', () => {
     // 1000 px: 3 columns.
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 400));
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 1000, 400),
+    );
     /**
      * @param {string} key
      * @param {boolean} wide
@@ -34,10 +36,16 @@ describe('ChartParts', () => {
     const item = (key, wide) => ({ key, wide, content: () => <p>{key}</p> });
     render(
       <ChartGrid
-        items={[item('values', true), item('donut', false), item('weekdays', false), item('streaks', true)]}
+        items={[
+          item('values', true),
+          item('donut', false),
+          item('weekdays', false),
+          item('streaks', true),
+        ]}
       />,
     );
-    const card = (/** @type {string} */ key) => /** @type {HTMLElement} */ (screen.getByText(key).parentElement);
+    const card = (/** @type {string} */ key) =>
+      /** @type {HTMLElement} */ (screen.getByText(key).parentElement);
     expect(card('donut').className).toBe('chart-grid-item');
     expect(card('weekdays').className).toBe('chart-grid-item chart-grid-fill');
     expect(card('weekdays').style.getPropertyValue('--chart-span')).toBe('2');

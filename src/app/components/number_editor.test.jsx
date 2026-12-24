@@ -15,11 +15,13 @@ const weight = new NumberMetric({
 });
 
 /**
- * Shows the editor and returns the values that it sends, and `close` for each close.
+ * Shows the editor and returns the values that it sends, and `close` for each
+ * close.
  * @param {object} options
  * @param {number | null} options.current
  * @param {number | null} [options.start]
- * @param {boolean} [options.closes] True for the editor of a table cell, with Close and Clear.
+ * @param {boolean} [options.closes] True for the editor of a table cell, with
+ *     Close and Clear.
  * @returns {(number | null | 'close')[]}
  */
 function showEditor({ current, start = 82, closes = false }) {
@@ -47,7 +49,9 @@ function ruler() {
 
 /** @returns {HTMLInputElement} */
 function field() {
-  return /** @type {HTMLInputElement} */ (screen.getByRole('textbox', { name: 'Weight kg' }));
+  return /** @type {HTMLInputElement} */ (
+    screen.getByRole('textbox', { name: 'Weight kg' })
+  );
 }
 
 const touch = { pointerId: 1, pointerType: 'touch', button: 0 };
@@ -56,11 +60,21 @@ describe('NumberEditor', () => {
   test('a drag moves one step for each tick without a jump at the start, and the release sends the value', () => {
     const calls = showEditor({ current: 82, start: null });
     fireEvent.pointerDown(ruler(), { ...touch, clientX: 200 });
-    // The touch slop and 1 pixel: the drag starts, and the value does not change.
-    fireEvent.pointerMove(ruler(), { ...touch, clientX: 200 - (TOUCH_SLOP + 1) });
-    fireEvent.pointerMove(ruler(), { ...touch, clientX: 200 - (TOUCH_SLOP + 1) - 3 * TICK });
+    // The touch slop and 1 pixel: the drag starts, and the value does not
+    // change.
+    fireEvent.pointerMove(ruler(), {
+      ...touch,
+      clientX: 200 - (TOUCH_SLOP + 1),
+    });
+    fireEvent.pointerMove(ruler(), {
+      ...touch,
+      clientX: 200 - (TOUCH_SLOP + 1) - 3 * TICK,
+    });
     expect(calls).toEqual([]);
-    fireEvent.pointerUp(ruler(), { ...touch, clientX: 200 - (TOUCH_SLOP + 1) - 3 * TICK });
+    fireEvent.pointerUp(ruler(), {
+      ...touch,
+      clientX: 200 - (TOUCH_SLOP + 1) - 3 * TICK,
+    });
 
     // 3 ticks to the left give 82.3.
     expect(calls).toEqual([82.3]);
@@ -107,7 +121,9 @@ describe('NumberEditor', () => {
     fireEvent.input(field(), { target: { value: 'heavy' } });
     fireEvent.keyDown(field(), { key: 'Enter' });
     expect(calls).toEqual([]);
-    expect(screen.getByRole('alert').textContent).toBe('Enter a number, for example 82.0.');
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Enter a number, for example 82.0.',
+    );
   });
 
   test('Escape gives the value of the day again', () => {

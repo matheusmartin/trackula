@@ -12,7 +12,11 @@ import { TodayTiles } from './today_tiles.jsx';
 afterEach(cleanup);
 
 const today = Day.of(2026, 10, 3);
-const meditate = new CheckMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
+const meditate = new CheckMetric({
+  id: 'meditate',
+  name: 'Meditate',
+  icon: 'self_improvement',
+});
 const water = new NumberMetric({
   id: 'water',
   name: 'Water',
@@ -29,14 +33,20 @@ const coffee = water.copy({
 });
 
 /**
- * Shows the tiles of `metrics` on an empty log, and returns the values and the taps that they give.
+ * Shows the tiles of `metrics` on an empty log, and returns the values and the
+ * taps that they give.
  * @param {Metric[]} metrics
  * @param {boolean} [busy]
  * @param {Map<MetricDay, CountStep[]>} [pending] Default: no taps.
  * @param {Map<string, Map<DayType, number>>} [points] Default: no points.
  * @returns {string[]}
  */
-function showTiles(metrics, busy = false, pending = new Map(), points = new Map()) {
+function showTiles(
+  metrics,
+  busy = false,
+  pending = new Map(),
+  points = new Map(),
+) {
   /** @type {string[]} */
   const calls = [];
   render(
@@ -46,7 +56,9 @@ function showTiles(metrics, busy = false, pending = new Map(), points = new Map(
       today={today}
       busy={busy}
       onRecord={(m, d, value) => calls.push(`${m.id} ${d} ${value}`)}
-      onCount={(m, d, step) => calls.push(`${m.id} ${d} ${step.delta > 0 ? '+' : ''}${step.delta}`)}
+      onCount={(m, d, step) =>
+        calls.push(`${m.id} ${d} ${step.delta > 0 ? '+' : ''}${step.delta}`)
+      }
       pending={pending}
       points={points}
     />,
@@ -68,9 +80,13 @@ describe('TodayTiles', () => {
     const tile = (/** @type {string} */ name) =>
       screen.getByRole(name === 'Meditate' ? 'checkbox' : 'button', { name });
     // 6 of 8 glasses: full, as each count. The tooltip gives the points.
-    expect(tile('Water').className).toBe('tile tile-button tile-count tile-value tile-full');
+    expect(tile('Water').className).toBe(
+      'tile tile-button tile-count tile-value tile-full',
+    );
     expect(tile('Water').title).toMatch(/^6, 0\.8 points\./);
-    expect(tile('Coffee').className).toBe('tile tile-button tile-count tile-value tile-full');
+    expect(tile('Coffee').className).toBe(
+      'tile tile-button tile-count tile-value tile-full',
+    );
     expect(tile('Meditate').className).toBe('tile tile-button');
   });
 
@@ -78,7 +94,9 @@ describe('TodayTiles', () => {
     showTiles([water, coffee]);
     expect(screen.queryByText('of 8 glasses')).toBeNull();
     expect(screen.queryByText('max 2.5')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Water' }).textContent).toContain('0');
+    expect(screen.getByRole('button', { name: 'Water' }).textContent).toContain(
+      '0',
+    );
   });
 
   test('a tap on a check tile records x at once, and there is no Save button', () => {
@@ -90,7 +108,11 @@ describe('TodayTiles', () => {
 
   test('a check tile waits while a write runs', () => {
     const calls = showTiles([meditate], true);
-    expect(/** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' })).disabled).toBe(true);
+    expect(
+      /** @type {HTMLButtonElement} */ (
+        screen.getByRole('checkbox', { name: 'Meditate' })
+      ).disabled,
+    ).toBe(true);
     expect(calls).toEqual([]);
   });
 

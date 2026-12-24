@@ -40,14 +40,55 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         metricsHeader,
-        ['weight', 'Weight', 'number', 'kg', 0.1, 'body', 'monitor_weight', 'between 75 and 80'],
-        ['meditate', 'Meditate', 'check', '', '', 'habits', 'self_improvement', 'yes'],
-        ['morning-shower', 'Morning shower', 'check', '', '', 'habits', '🚿', 'yes'],
-        ['water', 'Water', 'number', 'glasses', 1, 'habits', 'water_drop', 'at least 8'],
+        [
+          'weight',
+          'Weight',
+          'number',
+          'kg',
+          0.1,
+          'body',
+          'monitor_weight',
+          'between 75 and 80',
+        ],
+        [
+          'meditate',
+          'Meditate',
+          'check',
+          '',
+          '',
+          'habits',
+          'self_improvement',
+          'yes',
+        ],
+        [
+          'morning-shower',
+          'Morning shower',
+          'check',
+          '',
+          '',
+          'habits',
+          '🚿',
+          'yes',
+        ],
+        [
+          'water',
+          'Water',
+          'number',
+          'glasses',
+          1,
+          'habits',
+          'water_drop',
+          'at least 8',
+        ],
       ),
     );
     expect(p.warnings).toEqual([]);
-    expect(p.items.map((m) => m.id)).toEqual(['weight', 'meditate', 'morning-shower', 'water']);
+    expect(p.items.map((m) => m.id)).toEqual([
+      'weight',
+      'meditate',
+      'morning-shower',
+      'water',
+    ]);
     expect(p.items[0]).toBeInstanceOf(NumberMetric);
     expect(/** @type {NumberMetric} */ (p.items[0]).step).toBe(0.1);
     expect(p.items[1]).toBeInstanceOf(CheckMetric);
@@ -56,7 +97,18 @@ describe('Parse', () => {
   test('parseMetrics finds the columns by header name and ignores other columns such as per_day and active', () => {
     const p = parseMetrics(
       rows(
-        ['kind', 'id', 'per_day', 'name', 'unit', 'step', 'group', 'active', 'icon', 'goal'],
+        [
+          'kind',
+          'id',
+          'per_day',
+          'name',
+          'unit',
+          'step',
+          'group',
+          'active',
+          'icon',
+          'goal',
+        ],
         ['check', 'read', 'one', 'Read', '', '', '', false, '📖', 'yes'],
       ),
     );
@@ -95,7 +147,16 @@ describe('Parse', () => {
     const p = parseMetrics(
       rows(
         metricsHeader,
-        ['water', 'Water', 'number', 'glasses', 1, 'habits', 'water_drop', 'at least 8'],
+        [
+          'water',
+          'Water',
+          'number',
+          'glasses',
+          1,
+          'habits',
+          'water_drop',
+          'at least 8',
+        ],
         ['read', 'Read', 'check', '', '', 'habits', '📚', 'yes'],
         ['walk', 'Walk', 'check', '', '', 'habits', '', 'yes'],
       ),
@@ -106,7 +167,9 @@ describe('Parse', () => {
   });
 
   test('parseMetrics throws without the icon column', () => {
-    const e = thrown(() => parseMetrics(rows(['id', 'name', 'kind', 'unit', 'step', 'group'])));
+    const e = thrown(() =>
+      parseMetrics(rows(['id', 'name', 'kind', 'unit', 'step', 'group'])),
+    );
     expect(e).toBeInstanceOf(HeaderException);
     expect(/** @type {HeaderException} */ (e).missing).toEqual(['icon']);
   });
@@ -124,9 +187,27 @@ describe('Parse', () => {
         ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000'],
         ['coffee', 'Coffee', 'count', '', '', '', 'coffee', 'At  most 2'],
         ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'AT LEAST 7'],
-        ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', ' Between 75.5  and 80 '],
+        [
+          'weight',
+          'Weight',
+          'number',
+          'kg',
+          0.1,
+          '',
+          'monitor_weight',
+          ' Between 75.5  and 80 ',
+        ],
         ['fat', 'Body fat', 'number', '%', '', '', 'percent', 'at most20'],
-        ['temp', 'Temperature', 'number', '°C', '', '', 'thermostat', 'between -1.5 and 0'],
+        [
+          'temp',
+          'Temperature',
+          'number',
+          '°C',
+          '',
+          '',
+          'thermostat',
+          'between -1.5 and 0',
+        ],
       ),
     );
     expect(p.warnings).toEqual([]);
@@ -144,10 +225,26 @@ describe('Parse', () => {
   });
 
   test('parseMetrics reads the old kind yesno as check', () => {
-    const p = parseMetrics(rows(metricsHeader, ['smoke', 'Smoke', 'yesno', '', '', '', 'smoking_rooms', 'no']));
+    const p = parseMetrics(
+      rows(metricsHeader, [
+        'smoke',
+        'Smoke',
+        'yesno',
+        '',
+        '',
+        '',
+        'smoking_rooms',
+        'no',
+      ]),
+    );
     expect(p.warnings).toEqual([]);
     expect(p.items).toStrictEqual([
-      new CheckMetric({ id: 'smoke', name: 'Smoke', icon: 'smoking_rooms', goalIsYes: false }),
+      new CheckMetric({
+        id: 'smoke',
+        name: 'Smoke',
+        icon: 'smoking_rooms',
+        goalIsYes: false,
+      }),
     ]);
   });
 
@@ -157,10 +254,37 @@ describe('Parse', () => {
         metricsHeader,
         ['meditate', 'Meditate', 'check', '', '', '', 'check', 'maybe'],
         ['weight', 'Weight', 'number', 'kg', 0.1, '', 'monitor_weight', '< 75'],
-        ['waist', 'Waist', 'number', 'cm', 0.5, '', 'straighten', 'at most 90 from 95'],
+        [
+          'waist',
+          'Waist',
+          'number',
+          'cm',
+          0.5,
+          '',
+          'straighten',
+          'at most 90 from 95',
+        ],
         ['sleep', 'Sleep', 'number', 'h', '', '', 'bedtime', 'between 9 and 7'],
-        ['fat', 'Body fat', 'number', '%', '', '', 'percent', 'between 20 and 20'],
-        ['steps', 'Steps', 'count', '', '', '', 'footprint', 'at least 8000 trend'],
+        [
+          'fat',
+          'Body fat',
+          'number',
+          '%',
+          '',
+          '',
+          'percent',
+          'between 20 and 20',
+        ],
+        [
+          'steps',
+          'Steps',
+          'count',
+          '',
+          '',
+          '',
+          'footprint',
+          'at least 8000 trend',
+        ],
         ['water', 'Water', 'count', '', '', '', 'water_drop', 8],
         ['walk', 'Walk', 'count', '', '', '', 'directions_walk', ' 2.5 '],
         ['fruit', 'Fruit', 'count', '', '', '', 'nutrition', 'between 2'],
@@ -173,15 +297,27 @@ describe('Parse', () => {
     expect(p.warnings[0]).toContain('use yes or no');
     expect(p.warnings[1]).toContain('at most 80, or between 7 and 9.');
     expect(p.warnings[2]).toContain('invalid goal "at most 90 from 95"');
-    expect(p.warnings[3]).toContain('The first number must be below the second.');
-    expect(p.warnings[4]).toContain('The first number must be below the second.');
+    expect(p.warnings[3]).toContain(
+      'The first number must be below the second.',
+    );
+    expect(p.warnings[4]).toContain(
+      'The first number must be below the second.',
+    );
     expect(p.warnings[5]).toContain('invalid goal "at least 8000 trend"');
-    expect(p.warnings[6]).toContain('invalid goal "8". Write at least or at most before the number.');
-    expect(p.warnings[7]).toContain('invalid goal " 2.5 ". Write at least or at most before the number.');
+    expect(p.warnings[6]).toContain(
+      'invalid goal "8". Write at least or at most before the number.',
+    );
+    expect(p.warnings[7]).toContain(
+      'invalid goal " 2.5 ". Write at least or at most before the number.',
+    );
     expect(p.warnings[8]).toContain('invalid goal "between 2"');
     // The signs of older app versions.
-    expect(p.warnings[9]).toContain('invalid goal ">= 7". Use for example at least 8');
-    expect(p.warnings[10]).toContain('invalid goal "<=2". Use for example at least 8');
+    expect(p.warnings[9]).toContain(
+      'invalid goal ">= 7". Use for example at least 8',
+    );
+    expect(p.warnings[10]).toContain(
+      'invalid goal "<=2". Use for example at least 8',
+    );
   });
 
   test('parseMetrics skips a row without goal with a warning', () => {
@@ -195,9 +331,15 @@ describe('Parse', () => {
     );
     expect(p.items).toEqual([]);
     expect(p.invalid.map((r) => r.row)).toEqual([2, 3, 4]);
-    expect(p.invalid[0].problem).toBe('no goal. For a check metric, use yes or no.');
-    const numberProblem = 'no goal. Use for example at least 8, at most 80, or between 7 and 9.';
-    expect(p.invalid.slice(1).map((r) => r.problem)).toEqual([numberProblem, numberProblem]);
+    expect(p.invalid[0].problem).toBe(
+      'no goal. For a check metric, use yes or no.',
+    );
+    const numberProblem =
+      'no goal. Use for example at least 8, at most 80, or between 7 and 9.';
+    expect(p.invalid.slice(1).map((r) => r.problem)).toEqual([
+      numberProblem,
+      numberProblem,
+    ]);
   });
 
   test('parseMetrics reads a sheet without the goal column as rows without goal', () => {
@@ -214,37 +356,76 @@ describe('Parse', () => {
   });
 
   test('parseMetrics reads kind count as a number metric with bars', () => {
-    const p = parseMetrics(rows(metricsHeader, ['steps', 'Steps', 'count', '', 100, '', 'footprint', 'at least 8000']));
+    const p = parseMetrics(
+      rows(metricsHeader, [
+        'steps',
+        'Steps',
+        'count',
+        '',
+        100,
+        '',
+        'footprint',
+        'at least 8000',
+      ]),
+    );
     expect(p.items.length).toBe(1);
     expect(p.items[0]).toBeInstanceOf(NumberMetric);
     expect(/** @type {NumberMetric} */ (p.items[0]).isCount).toBe(true);
   });
 
   test('parseMetrics reads numbers in text cells without zeros at the end', () => {
-    const p = parseMetrics(rows(metricsHeader, ['year', 2026, 'number', '', '0.5', '', 7, 'at least 1']));
+    const p = parseMetrics(
+      rows(metricsHeader, [
+        'year',
+        2026,
+        'number',
+        '',
+        '0.5',
+        '',
+        7,
+        'at least 1',
+      ]),
+    );
     expect(p.items.length).toBe(1);
     const metric = /** @type {NumberMetric} */ (p.items[0]);
     expect(metric).toBeInstanceOf(NumberMetric);
     expect([metric.name, metric.step, metric.icon]).toEqual(['2026', 0.5, '7']);
-    const small = parseMetrics(rows(metricsHeader, ['x', 0.1234567, 'check', '', '', '', 'check', 1e-7]));
+    const small = parseMetrics(
+      rows(metricsHeader, ['x', 0.1234567, 'check', '', '', '', 'check', 1e-7]),
+    );
     expect(small.warnings.length).toBe(1);
     expect(small.warnings[0]).toContain('invalid goal "1e-7"');
   });
 
   test('parseLog reads numbers as text with a sign or without digits before or after the point', () => {
-    const p = parseLog(rows(['date', 'weight', 'water'], ['2026-09-30', '+82', '.5'], ['2026-10-01', '8.']), metrics);
+    const p = parseLog(
+      rows(
+        ['date', 'weight', 'water'],
+        ['2026-09-30', '+82', '.5'],
+        ['2026-10-01', '8.'],
+      ),
+      metrics,
+    );
     expect(p.warnings).toEqual([]);
     expect(p.table.entries.map((e) => e.value)).toEqual([82, 0.5, 8]);
   });
 
   test('the text of an exception is the message only', () => {
-    expect(new HeaderException(LOG_TITLE, ['date']).toString()).toBe('Tab "Log" has no column(s): date');
-    expect(new MissingColumnException('water').toString()).toBe('The log tab has no column "water".');
+    expect(new HeaderException(LOG_TITLE, ['date']).toString()).toBe(
+      'Tab "Log" has no column(s): date',
+    );
+    expect(new MissingColumnException('water').toString()).toBe(
+      'The log tab has no column "water".',
+    );
   });
 
   test('parseLog reads one row per day and one column per metric', () => {
     const p = parseLog(
-      rows(['date', 'weight', 'meditate', 'water'], ['2026-09-29', 82.4, '', 8], ['2026-09-30', '82.1', 'x', 5]),
+      rows(
+        ['date', 'weight', 'meditate', 'water'],
+        ['2026-09-29', 82.4, '', 8],
+        ['2026-09-30', '82.1', 'x', 5],
+      ),
       metrics,
     );
     expect(p.warnings).toEqual([]);
@@ -283,7 +464,10 @@ describe('Parse', () => {
   });
 
   test('parseLog reads real dates and old text dates', () => {
-    const p = parseLog(rows(['date', 'weight'], [46296, 81.9], ['2026-10-02', 82], [0, 83]), metrics);
+    const p = parseLog(
+      rows(['date', 'weight'], [46296, 81.9], ['2026-10-02', 82], [0, 83]),
+      metrics,
+    );
     expect(p.table.rows).toEqual(
       new Map([
         [Day.of(2026, 10, 1), 2],
@@ -296,7 +480,16 @@ describe('Parse', () => {
 
   test('textDateRows finds the dates stored as text only', () => {
     expect(
-      textDateRows(rows(['date', 'weight'], ['2026-10-01', 1], [46297, 2], ['01/10/2026', 3], [], ['2026-10-03'])),
+      textDateRows(
+        rows(
+          ['date', 'weight'],
+          ['2026-10-01', 1],
+          [46297, 2],
+          ['01/10/2026', 3],
+          [],
+          ['2026-10-03'],
+        ),
+      ),
     ).toEqual([
       { row: 2, date: Day.of(2026, 10, 1) },
       { row: 6, date: Day.of(2026, 10, 3) },
@@ -304,13 +497,23 @@ describe('Parse', () => {
   });
 
   test('parseLog reads x in any case and with spaces', () => {
-    const p = parseLog(rows(['date', 'meditate'], ['2026-09-28', 'x'], ['2026-09-29', ' X ']), metrics);
+    const p = parseLog(
+      rows(['date', 'meditate'], ['2026-09-28', 'x'], ['2026-09-29', ' X ']),
+      metrics,
+    );
     expect(p.warnings).toEqual([]);
-    expect([Day.of(2026, 9, 28), d29, d30].map((d) => p.table.valueAt('meditate', d))).toEqual([1, 1, null]);
+    expect(
+      [Day.of(2026, 9, 28), d29, d30].map((d) =>
+        p.table.valueAt('meditate', d),
+      ),
+    ).toEqual([1, 1, null]);
   });
 
   test('parseLog warns about other values of a check metric', () => {
-    const p = parseLog(rows(['date', 'meditate'], ['2026-09-29', 'maybe'], ['2026-09-30', 'no']), metrics);
+    const p = parseLog(
+      rows(['date', 'meditate'], ['2026-09-29', 'maybe'], ['2026-09-30', 'no']),
+      metrics,
+    );
     expect(p.table.entries).toEqual([]);
     expect(p.warnings.length).toBe(2);
     expect(p.warnings[0]).toContain('check value must be x');
@@ -344,20 +547,50 @@ describe('Parse', () => {
   });
 
   test('parseLog throws if column A is not date', () => {
-    expect(() => parseLog(rows(['day', 'weight']), metrics)).toThrow(HeaderException);
+    expect(() => parseLog(rows(['day', 'weight']), metrics)).toThrow(
+      HeaderException,
+    );
   });
 
   test('columnLetter', () => {
-    expect([0, 1, 25, 26, 27, 51, 52].map(columnLetter)).toEqual(['A', 'B', 'Z', 'AA', 'AB', 'AZ', 'BA']);
+    expect([0, 1, 25, 26, 27, 51, 52].map(columnLetter)).toEqual([
+      'A',
+      'B',
+      'Z',
+      'AA',
+      'AB',
+      'AZ',
+      'BA',
+    ]);
   });
 
   test('parseMetrics gives the row of each metric and the column of each header', () => {
     const t = parseMetrics(
       rows(
-        ['kind', 'id', 'per_day', 'name', 'unit', 'step', 'group', 'icon', 'goal'],
+        [
+          'kind',
+          'id',
+          'per_day',
+          'name',
+          'unit',
+          'step',
+          'group',
+          'icon',
+          'goal',
+        ],
         ['check', 'read', 'one', 'Read', '', '', '', 'menu_book', 'yes'],
         [],
-        ['number', 'weight', '', 'Weight', 'kg', 0.1, '', 'monitor_weight', 'at most 80'],
+        [
+          'number',
+          'weight',
+          '',
+          'Weight',
+          'kg',
+          0.1,
+          '',
+          'monitor_weight',
+          'at most 80',
+        ],
       ),
     );
     expect(t.rows).toEqual(
@@ -388,7 +621,10 @@ describe('Parse', () => {
     expect(walk.cells.get('group')).toBe('habits');
     expect(walk.problem.startsWith('no icon')).toBe(true);
     expect(t.invalid[1].problem).toBe('duplicate id "read"');
-    expect(t.warnings).toEqual([`Metrics row 2: ${walk.problem}`, 'Metrics row 4: duplicate id "read"']);
+    expect(t.warnings).toEqual([
+      `Metrics row 2: ${walk.problem}`,
+      'Metrics row 4: duplicate id "read"',
+    ]);
   });
 
   test('parseMetrics of an empty tab gives the header as the last row', () => {
@@ -422,10 +658,14 @@ describe('Parse', () => {
     );
     const e = thrown(() => parseMetricRow('water', cells('lots')));
     expect(e).toBeInstanceOf(InvalidMetricException);
-    expect(/** @type {Error} */ (e).message.startsWith('invalid goal "lots"')).toBe(true);
+    expect(
+      /** @type {Error} */ (e).message.startsWith('invalid goal "lots"'),
+    ).toBe(true);
     const empty = thrown(() => parseMetricRow('water', cells('')));
     expect(empty).toBeInstanceOf(InvalidMetricException);
-    expect(/** @type {Error} */ (empty).message.startsWith('no goal')).toBe(true);
+    expect(/** @type {Error} */ (empty).message.startsWith('no goal')).toBe(
+      true,
+    );
   });
 
   test('isValidMetricId accepts lowercase letters, digits and two signs', () => {

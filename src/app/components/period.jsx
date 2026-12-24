@@ -1,4 +1,5 @@
-// The period of the metric detail screen and of the Score view: the spans, the moves, the period panel and the drags.
+// The period of the metric detail screen and of the Score view: the spans, the
+// moves, the period panel and the drags.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { earliestDay } from '../../model/day.js';
 import { formatDateRange } from '../../model/format.js';
@@ -19,38 +20,51 @@ import { Symbol } from './symbol.jsx';
 /** The side wheel movement for one bar, in CSS pixels. */
 const WHEEL_STEP = 40;
 
-/** The distance that a pointer moves to the side before a drag on the charts starts, in CSS pixels. */
+/**
+ * The distance that a pointer moves to the side before a drag on the charts
+ * starts, in CSS pixels.
+ */
 const TOUCH_SLOP = 18;
 
 /**
- * The period of a screen and the functions that change it. See {@link usePeriod}.
+ * The period of a screen and the functions that change it. See
+ * {@link usePeriod}.
  * @typedef {object} Period
  * @property {ZoomWindow} window The days that the screen shows.
  * @property {ZoomStep[]} steps The zoom steps, from the shortest to all data.
  * @property {number} index The index of the step of the window in `steps`.
  * @property {(to: number) => void} zoom Zooms to the step `to`.
- * @property {(end: Day | null) => void} moveTo Moves the window to end in the bar of a day. Null: the newest bar.
- * @property {MonthKey | null} month The month of the calendar. Null: the month of the window end.
+ * @property {(end: Day | null) => void} moveTo Moves the window to end in the
+ *     bar of a day. Null: the newest bar.
+ * @property {MonthKey | null} month The month of the calendar. Null: the month
+ *     of the window end.
  * @property {(month: MonthKey | null) => void} setMonth
  */
 
 /**
  * The period of a screen with charts over time.
  *
- * - The span chips set its span and the bar size (see `ZoomStep`). It opens at the step `defaultIndex`.
- * - The arrows move the window by its full span. A tap or a drag on the day strip, or a side drag or a side wheel on
- *   the charts, moves it by bars. A zoom keeps the same time in view, except at the newest bar.
- * - The calendar shows the month of the window end until the user changes the month.
- * @param {Map<Day, number>} values The value of each day: the first value sets the start of the steps.
+ * - The span chips set its span and the bar size (see `ZoomStep`). It opens at
+ *   the step `defaultIndex`.
+ * - The arrows move the window by its full span. A tap or a drag on the day
+ *   strip, or a side drag or a side wheel on the charts, moves it by bars. A
+ *   zoom keeps the same time in view, except at the newest bar.
+ * - The calendar shows the month of the window end until the user changes the
+ *   month.
+ * @param {Map<Day, number>} values The value of each day: the first value sets
+ *     the start of the steps.
  * @param {Day} today
- * @param {(steps: ZoomStep[]) => number} defaultIndex The step index that the screen opens with.
+ * @param {(steps: ZoomStep[]) => number} defaultIndex The step index that the
+ *     screen opens with.
  * @returns {Period}
  */
 export function usePeriod(values, today, defaultIndex) {
   // The index in zoomSteps. Null: defaultIndex.
-  const [stepIndex, setStepIndex] = useState(/** @type {number | null} */ (null));
-  // A day in the newest bar of the window. Null: the newest bar of all. A day, not an index, so that a zoom keeps the
-  // same time in view.
+  const [stepIndex, setStepIndex] = useState(
+    /** @type {number | null} */ (null),
+  );
+  // A day in the newest bar of the window. Null: the newest bar of all. A day,
+  // not an index, so that a zoom keeps the same time in view.
   const [end, setEnd] = useState(/** @type {Day | null} */ (null));
   const [month, setMonth] = useState(/** @type {MonthKey | null} */ (null));
   // The end of the last move: a drag can move again before the next render.
@@ -82,18 +96,26 @@ export function usePeriod(values, today, defaultIndex) {
 }
 
 /**
- * A tap on a bar over time: it shows the month of the bar in the calendar of the screen (see `barMonth`), and scrolls
- * to the calendar when the calendar shows the new months.
+ * A tap on a bar over time: it shows the month of the bar in the calendar of
+ * the screen (see `barMonth`), and scrolls to the calendar when the calendar
+ * shows the new months.
  * @param {Period} period
- * @returns {{ calendar: { current: HTMLDivElement | null }, onBar: (bar: ZoomBar) => void }} `calendar` is the ref of
- *   the box around the calendar. `onBar` goes to the charts.
+ * @returns {{ calendar: { current: HTMLDivElement | null }, onBar: (bar:
+ *     ZoomBar) => void }} `calendar` is the ref of the box around the calendar.
+ *     `onBar` goes to the charts.
  */
 export function useBarTap(period) {
   const calendar = useRef(/** @type {HTMLDivElement | null} */ (null));
-  // The number of bar taps. After each tap, the page scrolls to the calendar, when it shows the new months.
+  // The number of bar taps. After each tap, the page scrolls to the calendar,
+  // when it shows the new months.
   const [taps, setTaps] = useState(0);
   useEffect(() => {
-    if (taps > 0) calendar.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    if (taps > 0) {
+      calendar.current?.scrollIntoView?.({
+        block: 'nearest',
+        behavior: 'smooth',
+      });
+    }
   }, [taps]);
   return {
     calendar,
@@ -105,21 +127,31 @@ export function useBarTap(period) {
 }
 
 /**
- * The period panel: the span chips, the dates of the window with arrows, and the day strip of all data with a box on
- * the window. A tap or a drag on the strip moves the window there. Wide screens: the chips and the dates in one row.
+ * The period panel: the span chips, the dates of the window with arrows, and
+ * the day strip of all data with a box on the window. A tap or a drag on the
+ * strip moves the window there. Wide screens: the chips and the dates in one
+ * row.
  *
- * When the page scrolls past the panel, a thin row stays below the app bar: the span, the dates and the bars of the
- * window. A tap on the row opens the panel below it. A second tap, Escape, or a scroll back to the panel closes it.
+ * When the page scrolls past the panel, a thin row stays below the app bar: the
+ * span, the dates and the bars of the window. A tap on the row opens the panel
+ * below it. A second tap, Escape, or a scroll back to the panel closes it.
  * @param {object} props
  * @param {Period} props.period
  * @param {DayBar[]} props.bars One bar for each day of all data. See `dayBars`.
- * @param {(bar: DayBar) => string} props.valueText The value of a bar in its tooltip. Example: "6 glasses, 0.8 points".
+ * @param {(bar: DayBar) => string} props.valueText The value of a bar in its
+ *     tooltip. Example: "6 glasses, 0.8 points".
  * @param {boolean} props.wide True on wide screens.
- * @param {boolean} [props.pointColours] True if the colour of a bar shows its points: the score. Default: false. See
- *   `DayStrip`.
+ * @param {boolean} [props.pointColours] True if the colour of a bar shows its
+ *     points: the score. Default: false. See `DayStrip`.
  * @returns {JSX.Element}
  */
-export function PeriodBar({ period, bars, valueText, wide, pointColours = false }) {
+export function PeriodBar({
+  period,
+  bars,
+  valueText,
+  wide,
+  pointColours = false,
+}) {
   const { window, steps, index, zoom, moveTo } = period;
   // The last step shows all data. See zoomSteps.
   const last = steps.length - 1;
@@ -131,10 +163,14 @@ export function PeriodBar({ period, bars, valueText, wide, pointColours = false 
     if (!scrolledPast) setOpen(false);
   }, [scrolledPast]);
   const dates = formatDateRange(window.from, window.to);
-  const span = index === last ? 'All' : wide ? steps[index].label : steps[index].short;
-  const inWindow = bars.filter((b) => !b.start.isBefore(window.from) && !b.start.isAfter(window.to));
+  const span =
+    index === last ? 'All' : wide ? steps[index].label : steps[index].short;
+  const inWindow = bars.filter(
+    (b) => !b.start.isBefore(window.from) && !b.start.isAfter(window.to),
+  );
 
-  // A function, not one element: the panel can show twice, in the page and below the thin row.
+  // A function, not one element: the panel can show twice, in the page and
+  // below the thin row.
   const content = () => (
     <div class={wide ? 'period-panel period-panel-wide' : 'period-panel'}>
       <div class="period-panel-top">
@@ -180,7 +216,8 @@ export function PeriodBar({ period, bars, valueText, wide, pointColours = false 
   return (
     <>
       <div ref={panel}>{content()}</div>
-      {/* The row is in the page only after the scroll: before it, the panel shows all of it. */}
+      {/* The row is in the page only after the scroll: before it, the panel
+          shows all of it. */}
       <div
         class="period-row"
         onKeyDown={(event) => {
@@ -199,18 +236,22 @@ export function PeriodBar({ period, bars, valueText, wide, pointColours = false 
             onToggle={() => setOpen(!open)}
           />
         )}
-        {open && scrolledPast && <div class="period-row-panel">{content()}</div>}
+        {open && scrolledPast && (
+          <div class="period-row-panel">{content()}</div>
+        )}
       </div>
     </>
   );
 }
 
 /**
- * The thin row of the period after a scroll: the span, the dates and the bars of the window, and an arrow. While it
- * shows, the page keeps its height free at the top for the keyboard focus (see `useStickyHeight`).
+ * The thin row of the period after a scroll: the span, the dates and the bars
+ * of the window, and an arrow. While it shows, the page keeps its height free
+ * at the top for the keyboard focus (see `useStickyHeight`).
  * @param {object} props
  * @param {string} props.span Example: "3M".
- * @param {string} props.name The name for screen readers. Example: "Period: 3 months, 30 Aug – 28 Nov 2026".
+ * @param {string} props.name The name for screen readers. Example: "Period: 3
+ *     months, 30 Aug – 28 Nov 2026".
  * @param {string} props.dates
  * @param {DayBar[]} props.bars The bars of the window.
  * @param {(bar: DayBar) => string} props.valueText
@@ -219,7 +260,16 @@ export function PeriodBar({ period, bars, valueText, wide, pointColours = false 
  * @param {() => void} props.onToggle
  * @returns {JSX.Element}
  */
-function PeriodRow({ span, name, dates, bars, valueText, pointColours, open, onToggle }) {
+function PeriodRow({
+  span,
+  name,
+  dates,
+  bars,
+  valueText,
+  pointColours,
+  open,
+  onToggle,
+}) {
   const row = useRef(/** @type {HTMLButtonElement | null} */ (null));
   useStickyHeight(row);
   return (
@@ -235,7 +285,14 @@ function PeriodRow({ span, name, dates, bars, valueText, pointColours, open, onT
       <span class="period-row-span label-large">{span}</span>
       <span class="period-row-dates body-medium">{dates}</span>
       <span class="period-row-bars" aria-hidden="true">
-        <DayStrip bars={bars} label="" valueText={valueText} height={14} months={false} pointColours={pointColours} />
+        <DayStrip
+          bars={bars}
+          label=""
+          valueText={valueText}
+          height={14}
+          months={false}
+          pointColours={pointColours}
+        />
       </span>
       <Symbol name={open ? 'expand_less' : 'expand_more'} />
     </button>
@@ -243,7 +300,8 @@ function PeriodRow({ span, name, dates, bars, valueText, pointColours, open, onT
 }
 
 /**
- * A drag on the charts: the pointer, its start, the window at the press, and true after the touch slop.
+ * A drag on the charts: the pointer, its start, the window at the press, and
+ * true after the touch slop.
  * @typedef {object} ChartDrag
  * @property {number} pointerId
  * @property {number} x
@@ -252,8 +310,9 @@ function PeriodRow({ span, name, dates, bars, valueText, pointColours, open, onT
  */
 
 /**
- * `children` with side drags and side wheel moves that move the window by bars. A drag starts only after the touch
- * slop, so that a tap on a bar still works. A vertical drag of a finger scrolls the page.
+ * `children` with side drags and side wheel moves that move the window by bars.
+ * A drag starts only after the touch slop, so that a tap on a bar still works.
+ * A vertical drag of a finger scrolls the page.
  * @param {object} props
  * @param {Period} props.period
  * @param {ComponentChildren} props.children
@@ -277,11 +336,20 @@ export function ChartsArea({ period, children }) {
     let wheel = 0;
     /** @param {WheelEvent} event */
     const onWheel = (event) => {
-      // Vertical wheel moves scroll the page. A chart that scrolls to the side gets its own wheel moves.
+      // Vertical wheel moves scroll the page. A chart that scrolls to the side
+      // gets its own wheel moves.
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-      if (event.target instanceof Element && event.target.closest('.chart-scroller') != null) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.chart-scroller') != null
+      ) {
+        return;
+      }
       event.preventDefault();
-      wheel += event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaX * WHEEL_STEP : event.deltaX;
+      wheel +=
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? event.deltaX * WHEEL_STEP
+          : event.deltaX;
       const bars = Math.trunc(wheel / WHEEL_STEP);
       if (bars === 0) return;
       wheel -= bars * WHEEL_STEP;
@@ -292,7 +360,8 @@ export function ChartsArea({ period, children }) {
   }, []);
 
   /**
-   * Moves the window by the bars from the press to `x`: not from the end of the touch slop.
+   * Moves the window by the bars from the press to `x`: not from the end of the
+   * touch slop.
    * @param {ChartDrag} d
    * @param {number} x
    */
@@ -319,14 +388,20 @@ export function ChartsArea({ period, children }) {
       onPointerDown={(event) => {
         dragged.current = false;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
-        drag.current = { pointerId: event.pointerId, x: event.clientX, start: window, moving: false };
+        drag.current = {
+          pointerId: event.pointerId,
+          x: event.clientX,
+          start: window,
+          moving: false,
+        };
       }}
       onPointerMove={(event) => {
         const d = drag.current;
         if (d == null || d.pointerId !== event.pointerId) return;
         if (!d.moving) {
           if (Math.abs(event.clientX - d.x) <= TOUCH_SLOP) return;
-          // Also the move that crosses the touch slop moves the window: a fast swipe can have only one move.
+          // Also the move that crosses the touch slop moves the window: a fast
+          // swipe can have only one move.
           d.moving = true;
           setDragging(true);
           event.currentTarget.setPointerCapture?.(event.pointerId);

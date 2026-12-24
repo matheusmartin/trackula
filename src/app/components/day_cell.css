@@ -1,6 +1,8 @@
 /*
- * day_cell.jsx: the day cell of a metric or of the score. See "Day cell" in docs/design.md. The cell is --cell-size
- * wide and high (40 px if not set). The brand gradient is a layer on the grey cell colour, at the opacity --cell-fill.
+ * day_cell.jsx: the day cell of a metric or of the score. See "Day cell" in
+ * docs/design.md. The cell is --cell-size wide and high (40 px if not set). The
+ * brand gradient is a layer on the grey cell colour, at the opacity
+ * --cell-fill.
  */
 .day-cell {
   position: relative;
@@ -22,7 +24,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   vertical-align: middle;
-  /* Count cells use double taps: no double-tap zoom, no text selection and no iOS menu. */
+  /* Count cells use double taps: no double-tap zoom, no text selection and no
+     iOS menu. */
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;

@@ -6,13 +6,19 @@ import './base.css';
 import { App } from './app.jsx';
 import { browserPlatform } from './browser_platform.js';
 
-/** The longest wait for the icon font, in milliseconds. After it, the app shows without the font. */
+/**
+ * The longest wait for the icon font, in milliseconds. After it, the app shows
+ * without the font.
+ */
 const FONT_TIMEOUT = 3000;
 
-render(<App platform={browserPlatform} />, /** @type {HTMLElement} */ (document.getElementById('app')));
+render(
+  <App platform={browserPlatform} />,
+  /** @type {HTMLElement} */ (document.getElementById('app')),
+);
 
-// The start screen (the element `splash`) shows until the browser loaded the icon font: before that, the icons are
-// empty. Then it goes away.
+// The start screen (the element `splash`) shows until the browser loaded the
+// icon font: before that, the icons are empty. Then it goes away.
 Promise.race([
   document.fonts.load('24px Symbols', 'refresh'),
   new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT)),

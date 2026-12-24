@@ -3,8 +3,12 @@ import { chartBars, chartPoints } from './chart.js';
 import { Day } from './day.js';
 
 describe('Chart', () => {
-  const pointDays = Array.from({ length: 5 }, (_, i) => Day.of(2026, 9, 26).addDays(i));
-  const barDays = Array.from({ length: 4 }, (_, i) => Day.of(2026, 9, 27).addDays(i));
+  const pointDays = Array.from({ length: 5 }, (_, i) =>
+    Day.of(2026, 9, 26).addDays(i),
+  );
+  const barDays = Array.from({ length: 4 }, (_, i) =>
+    Day.of(2026, 9, 27).addDays(i),
+  );
 
   test('chartPoints places the values between the padding and the height, and skips the empty days', () => {
     const days = pointDays;
@@ -27,7 +31,9 @@ describe('Chart', () => {
       [days[1], 5],
       [days[3], 5],
     ]);
-    expect(chartPoints(days, values, { height: 40 }).map((point) => point.y)).toEqual([20, 20]);
+    expect(
+      chartPoints(days, values, { height: 40 }).map((point) => point.y),
+    ).toEqual([20, 20]);
   });
 
   test('chartPoints from zero starts the scale at 0 at the bottom', () => {
@@ -37,9 +43,11 @@ describe('Chart', () => {
      * @returns {number[]}
      */
     const ys = (values) =>
-      chartPoints(days, new Map(values.map(([i, v]) => [days[i], v])), { height: 40, padding: 4, fromZero: true }).map(
-        (point) => point.y,
-      );
+      chartPoints(days, new Map(values.map(([i, v]) => [days[i], v])), {
+        height: 40,
+        padding: 4,
+        fromZero: true,
+      }).map((point) => point.y);
     expect(
       ys([
         [0, 10],
@@ -70,7 +78,12 @@ describe('Chart', () => {
       [days[0], 8],
       [days[3], 4],
     ]);
-    const b = chartBars(days, values, { width: 100, height: 40, padding: 4, fill: 0.5 });
+    const b = chartBars(days, values, {
+      width: 100,
+      height: 40,
+      padding: 4,
+      fill: 0.5,
+    });
     expect(b.map((bar) => [bar.x, bar.w, bar.y])).toEqual([
       [6.25, 12.5, 4],
       [81.25, 12.5, 22],

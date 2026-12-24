@@ -22,7 +22,13 @@ describe('MetricCells', () => {
       unit: 'cm',
       step: 0.5,
     }),
-    new NumberMetric({ id: 'water', name: 'Water', icon: '💧', isCount: true, goal: new NumberGoal({ atLeast: 8 }) }),
+    new NumberMetric({
+      id: 'water',
+      name: 'Water',
+      icon: '💧',
+      isCount: true,
+      goal: new NumberGoal({ atLeast: 8 }),
+    }),
     new NumberMetric({
       id: 'sugar',
       name: 'Sugar',
@@ -30,19 +36,35 @@ describe('MetricCells', () => {
       isCount: true,
       goal: new NumberGoal({ atLeast: -2.5, atMost: 1.5 }),
     }),
-    new CheckMetric({ id: 'teeth', name: 'Morning teeth', icon: 'dentistry', group: 'Hygiene' }),
-    new CheckMetric({ id: 'smoke', name: '=1+1', icon: 'smoking_rooms', goalIsYes: false }),
+    new CheckMetric({
+      id: 'teeth',
+      name: 'Morning teeth',
+      icon: 'dentistry',
+      group: 'Hygiene',
+    }),
+    new CheckMetric({
+      id: 'smoke',
+      name: '=1+1',
+      icon: 'smoking_rooms',
+      goalIsYes: false,
+    }),
   ];
 
   test('goalText gives the words of the goal', () => {
     expect(goalText(new NumberGoal({ atLeast: 8 }))).toBe('at least 8');
     expect(goalText(new NumberGoal({ atMost: 75.5 }))).toBe('at most 75.5');
-    expect(goalText(new NumberGoal({ atLeast: 7, atMost: 9 }))).toBe('between 7 and 9');
-    expect(goalText(new NumberGoal({ atLeast: -2.5, atMost: 0 }))).toBe('between -2.5 and 0');
+    expect(goalText(new NumberGoal({ atLeast: 7, atMost: 9 }))).toBe(
+      'between 7 and 9',
+    );
+    expect(goalText(new NumberGoal({ atLeast: -2.5, atMost: 0 }))).toBe(
+      'between -2.5 and 0',
+    );
   });
 
   test('the parser reads the cells of each metric back as the same metric', () => {
-    for (const m of samples) expect(parseMetricRow(m.id, metricCells(m)), m.id).toStrictEqual(m);
+    for (const m of samples) {
+      expect(parseMetricRow(m.id, metricCells(m)), m.id).toStrictEqual(m);
+    }
   });
 
   test('a check metric has no unit and no step', () => {

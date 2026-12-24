@@ -12,7 +12,9 @@ describe('Prefs', () => {
     expect(readPref('spreadsheetId')).toBeNull();
     writePref('spreadsheetId', 'sheet-1');
     expect(readPref('spreadsheetId')).toBe('sheet-1');
-    expect(window.localStorage.getItem('trackula.spreadsheetId')).toBe('sheet-1');
+    expect(window.localStorage.getItem('trackula.spreadsheetId')).toBe(
+      'sheet-1',
+    );
   });
 
   test('a null value removes the setting', () => {

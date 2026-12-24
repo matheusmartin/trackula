@@ -21,7 +21,11 @@ export const water = new NumberMetric({
   unit: 'glasses',
 });
 
-export const meditate = new CheckMetric({ id: 'meditate', name: 'Meditate', icon: 'self_improvement' });
+export const meditate = new CheckMetric({
+  id: 'meditate',
+  name: 'Meditate',
+  icon: 'self_improvement',
+});
 
 /**
  * The metrics by id.

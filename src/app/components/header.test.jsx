@@ -20,14 +20,21 @@ describe('Header', () => {
   test('each icon button has a tooltip and a name', () => {
     render(<Header onReload={() => {}} onMetrics={() => {}} />);
     for (const name of ['Reload', 'Metrics']) {
-      expect(screen.getByRole('button', { name }).getAttribute('title')).toBe(name);
+      expect(screen.getByRole('button', { name }).getAttribute('title')).toBe(
+        name,
+      );
     }
   });
 
   test('the More menu has Change sheet and Sign out, and an item closes it', () => {
     /** @type {string[]} */
     const calls = [];
-    render(<Header onDisconnect={() => calls.push('disconnect')} onSignOut={() => calls.push('sign out')} />);
+    render(
+      <Header
+        onDisconnect={() => calls.push('disconnect')}
+        onSignOut={() => calls.push('sign out')}
+      />,
+    );
     const more = screen.getByRole('button', { name: 'More' });
     expect(more.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('menu')).toBeNull();
@@ -54,7 +61,9 @@ describe('Header', () => {
     fireEvent.keyDown(changeSheet, { key: 'Escape' });
 
     expect(screen.queryByRole('menu')).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'More' }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'More' }),
+    );
   });
 
   test('a click out of the menu closes it', () => {

@@ -7,7 +7,14 @@ afterEach(cleanup);
 describe('Button', () => {
   test('the description is the name of the button', () => {
     let clicks = 0;
-    render(<Button variant="main" text="Save" description="Save: Water" onClick={() => clicks++} />);
+    render(
+      <Button
+        variant="main"
+        text="Save"
+        description="Save: Water"
+        onClick={() => clicks++}
+      />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Save: Water' }));
 
@@ -17,7 +24,9 @@ describe('Button', () => {
   test('a disabled button does nothing', () => {
     let clicks = 0;
     render(<Button text="Save" enabled={false} onClick={() => clicks++} />);
-    const button = /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: 'Save' }));
+    const button = /** @type {HTMLButtonElement} */ (
+      screen.getByRole('button', { name: 'Save' })
+    );
 
     fireEvent.click(button);
 
@@ -30,7 +39,13 @@ describe('Button', () => {
       <>
         <Button text="Close" onClick={() => {}} />
         <Button variant="outlined" text="Fix" onClick={() => {}} />
-        <Button variant="text" size="large" tone="error" text="Delete" onClick={() => {}} />
+        <Button
+          variant="text"
+          size="large"
+          tone="error"
+          text="Delete"
+          onClick={() => {}}
+        />
         <Button variant="main" text="Sign in" onClick={() => {}} />
       </>,
     );
@@ -44,12 +59,16 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Delete' }).className).toBe(
       'button button-text button-large button-tone-error',
     );
-    expect(screen.getByRole('button', { name: 'Sign in' }).className).toBe('button button-main');
+    expect(screen.getByRole('button', { name: 'Sign in' }).className).toBe(
+      'button button-main',
+    );
   });
 
   test('a tooltip is the title of the button', () => {
     render(<Button text="Week" tooltip="Zoom: week" onClick={() => {}} />);
 
-    expect(screen.getByRole('button', { name: 'Week' }).title).toBe('Zoom: week');
+    expect(screen.getByRole('button', { name: 'Week' }).title).toBe(
+      'Zoom: week',
+    );
   });
 });

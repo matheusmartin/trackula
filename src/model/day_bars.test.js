@@ -51,13 +51,33 @@ describe('DayBars', () => {
     // The floor is 80 - 0.6 = 79.4: 80 is 0.6 of 4.6.
     expect(numbers[0].height).toBeCloseTo(0.6 / 4.6);
     expect(numbers[1].height).toBe(1);
-    const scores = dayBars(StripKind.SCORE, new Map([[mon, 64]]), new Map(), mon, mon);
+    const scores = dayBars(
+      StripKind.SCORE,
+      new Map([[mon, 64]]),
+      new Map(),
+      mon,
+      mon,
+    );
     expect([scores[0].height, scores[0].points]).toEqual([0.64, 0.64]);
   });
 
   test('Saturday and Sunday are weekend days', () => {
-    const bars = dayBars(StripKind.SCORE, new Map(), new Map(), mon, mon.addDays(6));
-    expect(bars.map((b) => b.weekend)).toEqual([false, false, false, false, false, true, true]);
+    const bars = dayBars(
+      StripKind.SCORE,
+      new Map(),
+      new Map(),
+      mon,
+      mon.addDays(6),
+    );
+    expect(bars.map((b) => b.weekend)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
   });
 
   test('week bars average the days with a value, and the points of the days with points', () => {
@@ -71,7 +91,9 @@ describe('DayBars', () => {
       [mon, 0],
       [mon.addDays(1), 0.5],
     ]);
-    const weeks = weekBars(dayBars(StripKind.COUNT, values, points, mon.addDays(-1), mon.addDays(8)));
+    const weeks = weekBars(
+      dayBars(StripKind.COUNT, values, points, mon.addDays(-1), mon.addDays(8)),
+    );
     expect(weeks.map((w) => [w.start, w.end])).toEqual([
       [mon.addDays(-1), mon.addDays(-1)],
       [mon, mon.addDays(6)],
@@ -88,8 +110,15 @@ describe('DayBars', () => {
       [mon, 1],
       [mon.addDays(2), 1],
     ]);
-    const points = new Map([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [mon.addDays(i), values.has(mon.addDays(i)) ? 1 : 0]));
-    const weeks = weekBars(dayBars(StripKind.CHECK, values, points, mon, mon.addDays(8)));
+    const points = new Map(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [
+        mon.addDays(i),
+        values.has(mon.addDays(i)) ? 1 : 0,
+      ]),
+    );
+    const weeks = weekBars(
+      dayBars(StripKind.CHECK, values, points, mon, mon.addDays(8)),
+    );
     expect(weeks[0].height).toBeCloseTo(2 / 7);
     expect(weeks[0].points).toBeCloseTo(2 / 7);
     // Today is Tuesday: the week has 2 days, no x, and 1 day with points.

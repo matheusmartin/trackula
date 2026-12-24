@@ -21,7 +21,10 @@ export const monthNames = [
   'December',
 ];
 
-/** The short weekday names, Monday first. The first letter is the weekday letter of the charts. */
+/**
+ * The short weekday names, Monday first. The first letter is the weekday letter
+ * of the charts.
+ */
 export const weekdayNames = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
 /**
@@ -43,20 +46,23 @@ export function shortDay(day) {
 }
 
 /**
- * The text of a day alone: the day and the short month, and the year only if it is not the year of `today`.
- * Examples, with today in 2026: "28 Sep", "30 Dec 2025". A period or a bar label gives its own year: see
+ * The text of a day alone: the day and the short month, and the year only if it
+ * is not the year of `today`. Examples, with today in 2026: "28 Sep", "30 Dec
+ * 2025". A period or a bar label gives its own year: see
  * {@link formatDateRange} and {@link barLabel}.
  * @param {Day} day
  * @param {Day} today
  * @returns {string}
  */
 export function dayText(day, today) {
-  return day.year === today.year ? shortDay(day) : `${shortDay(day)} ${day.year}`;
+  return day.year === today.year
+    ? shortDay(day)
+    : `${shortDay(day)} ${day.year}`;
 }
 
 /**
- * The label of a value and its day, for the small line of a tile. Examples: "latest · 10 Oct", or "latest" without a
- * day.
+ * The label of a value and its day, for the small line of a tile. Examples:
+ * "latest · 10 Oct", or "latest" without a day.
  * @param {string} label
  * @param {Day | null} day
  * @param {Day} today
@@ -69,8 +75,9 @@ export function dayLabel(label, day, today) {
 /**
  * `value` without zeros at the end. Examples: 82 → "82", 2.5 → "2.5".
  *
- * This also removes float noise, for example 82.10000000000001 → "82.1" and 82.00000000000001 → "82". For values of
- * about 1e9 and more with decimals, the last decimals can be different from the shortest text.
+ * This also removes float noise, for example 82.10000000000001 → "82.1" and
+ * 82.00000000000001 → "82". For values of about 1e9 and more with decimals, the
+ * last decimals can be different from the shortest text.
  * @param {number} value
  * @returns {string}
  */
@@ -82,12 +89,16 @@ export function formatTrimmed(value) {
 /** The minus sign of the texts for the user: U+2212, not a hyphen. */
 export const MINUS = '−';
 
-/** From this size, a number has a comma between the thousands. Example: 12500 → "12,500", but 9500 → "9500". */
+/**
+ * From this size, a number has a comma between the thousands. Example: 12500 →
+ * "12,500", but 9500 → "9500".
+ */
 const GROUPS_FROM = 10000;
 
 /**
- * The text of a number for the user, from its plain text: the minus sign {@link MINUS}, and a comma between the
- * thousands from {@link GROUPS_FROM}. Example: "-12500.5" → "−12,500.5".
+ * The text of a number for the user, from its plain text: the minus sign
+ * {@link MINUS}, and a comma between the thousands from {@link GROUPS_FROM}.
+ * Example: "-12500.5" → "−12,500.5".
  * @param {string} text A number as `formatTrimmed` or `toFixed` gives it.
  * @returns {string}
  */
@@ -95,13 +106,16 @@ function display(text) {
   const negative = text.startsWith('-');
   const digits = negative ? text.substring(1) : text;
   const [whole, decimals] = digits.split('.');
-  const grouped = Number(whole) >= GROUPS_FROM ? whole.replace(/\B(?=(\d{3})+$)/g, ',') : whole;
+  const grouped =
+    Number(whole) >= GROUPS_FROM
+      ? whole.replace(/\B(?=(\d{3})+$)/g, ',')
+      : whole;
   return `${negative ? MINUS : ''}${grouped}${decimals == null ? '' : `.${decimals}`}`;
 }
 
 /**
- * `value` with at most `decimals` decimals and no zeros at the end, for the user. Examples: 81.25 → "81.3",
- * −2 → "−2", 12500 → "12,500".
+ * `value` with at most `decimals` decimals and no zeros at the end, for the
+ * user. Examples: 81.25 → "81.3", −2 → "−2", 12500 → "12,500".
  * @param {number} value
  * @param {number} [decimals] 1 by default.
  * @returns {string}
@@ -111,7 +125,8 @@ export function formatNumber(value, decimals = 1) {
 }
 
 /**
- * `value` with exactly `decimals` decimals, for the user. Examples: (82, 1) → "82.0", (12500, 0) → "12,500".
+ * `value` with exactly `decimals` decimals, for the user. Examples: (82, 1) →
+ * "82.0", (12500, 0) → "12,500".
  * @param {number} value
  * @param {number} decimals
  * @returns {string}
@@ -122,14 +137,14 @@ export function formatFixed(value, decimals) {
 }
 
 /**
- * The text of the value `x` of a check metric. Examples: "Meditate: checked on 3 Oct.", "checked, 1 point". The sheet
- * has `x`.
+ * The text of the value `x` of a check metric. Examples: "Meditate: checked on
+ * 3 Oct.", "checked, 1 point". The sheet has `x`.
  */
 export const CHECKED = 'checked';
 
 /**
- * A value of a metric with the decimals of its `step` and its `unit`. Examples: (82, 0.1, "kg") → "82.0 kg",
- * (12500, 1, "steps") → "12,500 steps".
+ * A value of a metric with the decimals of its `step` and its `unit`. Examples:
+ * (82, 0.1, "kg") → "82.0 kg", (12500, 1, "steps") → "12,500 steps".
  * @param {number} value
  * @param {number} step
  * @param {string | null} unit
@@ -140,8 +155,9 @@ export function formatValue(value, step, unit) {
 }
 
 /**
- * The change of a value of a metric: its sign, the decimals of the `step` and the `unit`. Examples:
- * (−1.4, 0.1, "kg") → "−1.4 kg", (2, 1, "glasses") → "+2 glasses", (0, 0.1, "kg") → "0.0 kg".
+ * The change of a value of a metric: its sign, the decimals of the `step` and
+ * the `unit`. Examples: (−1.4, 0.1, "kg") → "−1.4 kg", (2, 1, "glasses") → "+2
+ * glasses", (0, 0.1, "kg") → "0.0 kg".
  * @param {number} value
  * @param {number} step
  * @param {string | null} unit
@@ -162,7 +178,8 @@ export function formatScore(value) {
 }
 
 /**
- * The change of a score: its sign, 1 decimal and `%`. Examples: 4 → "+4.0%", −1.25 → "−1.3%", 0 → "0.0%".
+ * The change of a score: its sign, 1 decimal and `%`. Examples: 4 → "+4.0%",
+ * −1.25 → "−1.3%", 0 → "0.0%".
  * @param {number} value
  * @returns {string}
  */
@@ -172,7 +189,8 @@ export function formatScoreChange(value) {
 }
 
 /**
- * The points of a day, with 1 decimal and the word. Examples: 0.625 → "0.6 points", 1 → "1 point", 0 → "0 points".
+ * The points of a day, with 1 decimal and the word. Examples: 0.625 → "0.6
+ * points", 1 → "1 point", 0 → "0 points".
  * @param {number} points From 0 to 1.
  * @returns {string}
  */
@@ -192,7 +210,8 @@ export function formatDays(count) {
 }
 
 /**
- * The sign before the text of a change: "+", {@link MINUS}, or nothing if the text shows 0.
+ * The sign before the text of a change: "+", {@link MINUS}, or nothing if the
+ * text shows 0.
  * @param {number} value
  * @param {string} text The text of the size of the change.
  * @returns {string}
@@ -203,17 +222,21 @@ function signOf(value, text) {
 }
 
 /**
- * Short text for a small cell: 1 decimal at most, and "k" from 1000. Examples: 82.25 → "82.3", 12500 → "12.5k".
+ * Short text for a small cell: 1 decimal at most, and "k" from 1000. Examples:
+ * 82.25 → "82.3", 12500 → "12.5k".
  * @param {number} value
  * @returns {string}
  */
 export function formatCompact(value) {
-  return Math.abs(value) >= 1000 ? `${formatNumber(value / 1000)}k` : formatNumber(value);
+  return Math.abs(value) >= 1000
+    ? `${formatNumber(value / 1000)}k`
+    : formatNumber(value);
 }
 
 /**
- * `text` and the `unit` after a space. The unit `%` has no space, as in {@link formatPercent}. Only `text` if `unit`
- * is null. Examples: ("82.1", "kg") → "82.1 kg", ("73", "%") → "73%".
+ * `text` and the `unit` after a space. The unit `%` has no space, as in
+ * {@link formatPercent}. Only `text` if `unit` is null. Examples: ("82.1",
+ * "kg") → "82.1 kg", ("73", "%") → "73%".
  * @param {string} text
  * @param {string | null} unit
  * @returns {string}
@@ -224,7 +247,8 @@ export function withUnit(text, unit) {
 }
 
 /**
- * `value` with its sign, at most 2 decimals and the `unit`. Examples: −1.3 → "−1.3 kg", 0.5 → "+0.5 kg", 0 → "0 kg".
+ * `value` with its sign, at most 2 decimals and the `unit`. Examples: −1.3 →
+ * "−1.3 kg", 0.5 → "+0.5 kg", 0 → "0 kg".
  * @param {number} value
  * @param {string | null} unit
  * @returns {string}
@@ -246,7 +270,8 @@ export function formatPercent(rate) {
 }
 
 /**
- * The days from `from` to `to`. Examples: "6 Jul – 3 Oct 2026", or "3 Nov 2025 – 1 Feb 2026" across a year.
+ * The days from `from` to `to`. Examples: "6 Jul – 3 Oct 2026", or "3 Nov 2025
+ * – 1 Feb 2026" across a year.
  * @param {Day} from
  * @param {Day} to
  * @returns {string}
@@ -267,22 +292,25 @@ export function monthTitle(month) {
 }
 
 /**
- * The name of the months from `first` to `last`. Examples: "October 2026", "September – November 2026", or
- * "December 2025 – January 2026" across a year.
+ * The name of the months from `first` to `last`. Examples: "October 2026",
+ * "September – November 2026", or "December 2025 – January 2026" across a year.
  * @param {MonthKey} first
  * @param {MonthKey} last
  * @returns {string}
  */
 export function monthRangeTitle(first, last) {
-  if (first.year === last.year && first.month === last.month) return monthTitle(last);
+  if (first.year === last.year && first.month === last.month) {
+    return monthTitle(last);
+  }
   return first.year === last.year
     ? `${monthNames[first.month - 1]} – ${monthTitle(last)}`
     : `${monthTitle(first)} – ${monthTitle(last)}`;
 }
 
 /**
- * The labels of `weeks`, the rows of `weekRows`: the first day of each row, with the month on the first row and when
- * the month changes. Example: "2 Sep", "7", "14", "21", "28", "5 Oct".
+ * The labels of `weeks`, the rows of `weekRows`: the first day of each row,
+ * with the month on the first row and when the month changes. Example: "2 Sep",
+ * "7", "14", "21", "28", "5 Oct".
  * @param {(Day | null)[][]} weeks Each row has at least one day.
  * @returns {string[]}
  */
@@ -309,9 +337,10 @@ export function quarterOf(month) {
 }
 
 /**
- * The label under a bar that starts on `start`. Examples: "28 Sep" (week), "Sep" or "Jan ’26" (month), "Q3 ’26"
- * (quarter). A month shows its year in January and on the `first` bar. The apostrophe tells a year from a day:
- * "Feb ’24" is not "24 Feb".
+ * The label under a bar that starts on `start`. Examples: "28 Sep" (week),
+ * "Sep" or "Jan ’26" (month), "Q3 ’26" (quarter). A month shows its year in
+ * January and on the `first` bar. The apostrophe tells a year from a day: "Feb
+ * ’24" is not "24 Feb".
  * @param {Day} start
  * @param {BarUnit} unit
  * @param {boolean} [first] False by default.
@@ -323,14 +352,19 @@ export function barLabel(start, unit, first = false) {
     case BarUnit.WEEK:
       return shortDay(start);
     case BarUnit.MONTH:
-      return start.month === 1 || first ? `${shortMonth(start.month)} ’${shortYear(start)}` : shortMonth(start.month);
+      return start.month === 1 || first
+        ? `${shortMonth(start.month)} ’${shortYear(start)}`
+        : shortMonth(start.month);
     case BarUnit.QUARTER:
       return `Q${quarterOf(start.month)} ’${shortYear(start)}`;
+    default:
+      throw new Error(`No such unit: ${unit}`);
   }
 }
 
 /**
- * The name of a bar that starts on `start`, for a tooltip. Examples: "Week of 28 Sep 2026", "Sep 2026", "Q3 2026".
+ * The name of a bar that starts on `start`, for a tooltip. Examples: "Week of
+ * 28 Sep 2026", "Sep 2026", "Q3 2026".
  * @param {Day} start
  * @param {BarUnit} unit
  * @returns {string}
@@ -345,12 +379,14 @@ export function barTitle(start, unit) {
       return `${shortMonth(start.month)} ${start.year}`;
     case BarUnit.QUARTER:
       return `Q${quarterOf(start.month)} ${start.year}`;
+    default:
+      throw new Error(`No such unit: ${unit}`);
   }
 }
 
 /**
- * The last 2 digits of the year of `day`, without a zero at the start. Example: 2026 → 26,
- * 2005 → 5.
+ * The last 2 digits of the year of `day`, without a zero at the start. Example:
+ * 2026 → 26, 2005 → 5.
  * @param {Day} day
  * @returns {number}
  */

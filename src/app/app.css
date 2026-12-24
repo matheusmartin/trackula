@@ -1,11 +1,15 @@
 /*
- * app.jsx: the layout. The page scrolls as a normal web page: the app bar stays at the top (header.css), and the
- * action bar and the navigation bar stay at the bottom.
+ * app.jsx: the layout. The page scrolls as a normal web page: the app bar stays
+ * at the top (header.css), and the action bar and the navigation bar stay at
+ * the bottom.
  */
-/* The browser keeps a focused or scrolled element out from below the app bar, a sticky bar below it, and the bottom
-   area. app.jsx sets --app-bottom-height, and useStickyHeight (sticky_height.js) sets --app-sticky-height. */
+/* The browser keeps a focused or scrolled element out from below the app bar, a
+   sticky bar below it, and the bottom area. app.jsx sets --app-bottom-height,
+   and useStickyHeight (sticky_height.js) sets --app-sticky-height. */
 html {
-  scroll-padding-block: calc(var(--app-bar-height) + var(--app-sticky-height, 0px) + 8px)
+  scroll-padding-block: calc(
+      var(--app-bar-height) + var(--app-sticky-height, 0px) + 8px
+    )
     calc(var(--app-bottom-height, 0px) + 8px);
 }
 
@@ -22,8 +26,9 @@ html {
   align-items: flex-start;
 }
 
-/* The content: at most 1200 px wide, in the middle of the space next to the rail, with a padding of 16 px. The
-   screens are in a column with a space of 16 px. */
+/* The content: at most 1200 px wide, in the middle of the space next to the
+   rail, with a padding of 16 px. The screens are in a column with a space of 16
+   px. */
 .app-main {
   flex: 1;
   min-inline-size: 0;
@@ -52,7 +57,8 @@ html {
   z-index: 20;
 }
 
-/* The main action of the page (action_bar.jsx): a line, then the action on the surface colour. */
+/* The main action of the page (action_bar.jsx): a line, then the action on the
+   surface colour. */
 .action-bar {
   display: flex;
   justify-content: center;
@@ -70,7 +76,8 @@ html {
   max-inline-size: var(--form-width);
 }
 
-/* The navigation bar of Material 3: 80 px high, the items with a space of 8 px. The indicator is 56 × 36 px. */
+/* The navigation bar of Material 3: 80 px high, the items with a space of 8 px.
+   The indicator is 56 × 36 px. */
 .navigation-bar {
   display: flex;
   gap: var(--space-2);
@@ -78,9 +85,10 @@ html {
   background-color: var(--surface-container);
 }
 
-/* The navigation rail of Material 3: 80 px wide, on the surface colour. It stays below the app bar while the
-   page scrolls. Not as high as the page: base.css gives a nav `align-self: normal`, and a stretched rail cannot
-   stay at the top. */
+/* The navigation rail of Material 3: 80 px wide, on the surface colour. It
+   stays below the app bar while the page scrolls. Not as high as the page:
+   base.css gives a nav `align-self: normal`, and a stretched rail cannot stay
+   at the top. */
 .navigation-rail {
   position: sticky;
   inset-block-start: var(--app-bar-height);
@@ -117,7 +125,8 @@ html {
   padding: 0;
 }
 
-/* The highlight of the mouse and of the focus is on the indicator, as in Material 3. */
+/* The highlight of the mouse and of the focus is on the indicator, as in
+   Material 3. */
 .navigation-item::after {
   display: none;
 }
@@ -150,7 +159,11 @@ html {
 }
 
 .navigation-item[aria-current='page']:hover .navigation-indicator {
-  background-color: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+  background-color: color-mix(
+    in srgb,
+    var(--on-secondary-container) 8%,
+    var(--secondary-container)
+  );
 }
 
 .navigation-item[aria-current='page'] .navigation-label {

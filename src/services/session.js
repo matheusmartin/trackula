@@ -6,7 +6,10 @@ import { loadScript } from './scripts.js';
 
 /** @import { AuthorizedFetch } from '../data/sheets_client.js' */
 
-/** The scope of the token: only the files that the user picks or that the app makes. */
+/**
+ * The scope of the token: only the files that the user picks or that the app
+ * makes.
+ */
 const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 /** Thrown when the Google sign-in fails or the user closes it. */
@@ -17,7 +20,10 @@ export class SignInException extends Error {
     this.name = 'SignInException';
   }
 
-  /** @returns {string} The message only, without the class name. The app shows this text. */
+  /**
+   * @returns {string} The message only, without the class name. The app shows
+   *     this text.
+   */
   toString() {
     return this.message;
   }
@@ -27,13 +33,15 @@ export class SignInException extends Error {
  * The answer of the Google Identity Services token client.
  * @typedef {object} TokenResponse
  * @property {string} [access_token]
- * @property {string | number} [expires_in] The lifetime of the token in seconds. Google gives a number or a text.
+ * @property {string | number} [expires_in] The lifetime of the token in
+ *     seconds. Google gives a number or a text.
  * @property {string} [error]
  * @property {string} [error_description]
  */
 
 /**
- * The error of the token client when the popup does not open or the user closes it.
+ * The error of the token client when the popup does not open or the user closes
+ * it.
  * @typedef {object} TokenError
  * @property {string} type
  */
@@ -49,9 +57,11 @@ export class SignInException extends Error {
  */
 
 /**
- * The part of Google Identity Services that this file uses: `google.accounts.oauth2`.
+ * The part of Google Identity Services that this file uses:
+ * `google.accounts.oauth2`.
  * @typedef {object} OAuth2Api
- * @property {(config: TokenClientConfig) => { requestAccessToken: () => void }} initTokenClient
+ * @property {(config: TokenClientConfig) => { requestAccessToken: () => void }}
+ *     initTokenClient
  */
 
 /** A signed-in Google user. The access token stays in memory only. */
@@ -69,14 +79,17 @@ export class Session {
     return this.token.value;
   }
 
-  /** @returns {boolean} True if the access token expired. It lasts 1 hour, and there is no refresh token in the browser. */
+  /**
+   * @returns {boolean} True if the access token expired. It lasts 1 hour, and
+   *     there is no refresh token in the browser.
+   */
   get expired() {
     return this.token.expired;
   }
 
   /**
-   * Calls `fetch` with the access token of this session, in the header `Authorization: Bearer …`. The other headers of
-   * `init` stay.
+   * Calls `fetch` with the access token of this session, in the header
+   * `Authorization: Bearer …`. The other headers of `init` stay.
    * @type {AuthorizedFetch}
    */
   authorizedFetch = (url, init = {}) => {
@@ -86,24 +99,31 @@ export class Session {
   };
 
   /**
-   * The store of the spreadsheet `spreadsheetId`. Its requests send the access token of this session.
+   * The store of the spreadsheet `spreadsheetId`. Its requests send the access
+   * token of this session.
    * @param {string} spreadsheetId
    * @returns {SheetsStore}
    */
   store(spreadsheetId) {
-    return new SheetsStore(new SheetsClient(this.authorizedFetch, spreadsheetId));
+    return new SheetsStore(
+      new SheetsClient(this.authorizedFetch, spreadsheetId),
+    );
   }
 
   /**
-   * Opens the Google sign-in popup. Call it from a click handler, or the browser can block the popup. With
-   * `selectAccount`, the user picks the account. Throws a {@link SignInException} if the sign-in fails, and a
+   * Opens the Google sign-in popup. Call it from a click handler, or the
+   * browser can block the popup. With `selectAccount`, the user picks the
+   * account. Throws a {@link SignInException} if the sign-in fails, and a
    * `ScriptException` if the script of the sign-in cannot load.
    * @param {boolean} [selectAccount]
    * @param {Config} [config]
    * @returns {Promise<Session>}
    */
   static async signIn(selectAccount = true, config = Config.build) {
-    await loadScript('https://accounts.google.com/gsi/client', 'Cannot load the Google sign-in.');
+    await loadScript(
+      'https://accounts.google.com/gsi/client',
+      'Cannot load the Google sign-in.',
+    );
     return new Promise((resolve, reject) => {
       oauth2()
         .initTokenClient({
@@ -113,26 +133,38 @@ export class Session {
           callback: (response) => {
             const token = response.access_token;
             if (token == null) {
-              const message = response.error_description ?? response.error ?? 'No access token.';
+              const message =
+                response.error_description ??
+                response.error ??
+                'No access token.';
               reject(new SignInException(`Google sign-in failed: ${message}`));
             } else {
-              resolve(new Session(new AccessToken(token, expiresInSeconds(response) * 1000)));
+              resolve(
+                new Session(
+                  new AccessToken(token, expiresInSeconds(response) * 1000),
+                ),
+              );
             }
           },
-          error_callback: (error) => reject(new SignInException(`Google sign-in failed: ${error.type}`)),
+          error_callback: (error) =>
+            reject(new SignInException(`Google sign-in failed: ${error.type}`)),
         })
         .requestAccessToken();
     });
   }
 }
 
-/** @returns {OAuth2Api} `google.accounts.oauth2`, from the script of Google Identity Services. */
+/**
+ * @returns {OAuth2Api} `google.accounts.oauth2`, from the script of Google
+ *     Identity Services.
+ */
 function oauth2() {
   return /** @type {any} */ (globalThis).google.accounts.oauth2;
 }
 
 /**
- * The lifetime of the token in seconds. Google gives a number or a text. 1 hour if the value is missing or not valid.
+ * The lifetime of the token in seconds. Google gives a number or a text. 1 hour
+ * if the value is missing or not valid.
  * @param {TokenResponse} response
  * @returns {number}
  */

@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { Day } from '../../model/day.js';
 import { shortDay } from '../../model/format.js';
@@ -24,7 +31,10 @@ let store;
 let prefs;
 /** @type {Navigator} */
 let navigator;
-/** The view of the navigation: the page changes it with the navigator, and a test with `changeView`. */
+/**
+ * The view of the navigation: the page changes it with the navigator, and a
+ * test with `changeView`.
+ */
 let view = /** @type {MainView | null} */ (MainView.TODAY);
 
 beforeEach(() => {
@@ -35,7 +45,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 /**
- * Shows the page on the view `start`, with the navigator of the App, and waits for the data.
+ * Shows the page on the view `start`, with the navigator of the App, and waits
+ * for the data.
  * @param {MainView} [start]
  */
 async function showPage(start = MainView.TODAY) {
@@ -104,17 +115,23 @@ async function changeMetric(id, change) {
  * @returns {HTMLButtonElement}
  */
 function button(name) {
-  return /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name }));
+  return /** @type {HTMLButtonElement} */ (
+    screen.getByRole('button', { name })
+  );
 }
 
 /**
- * The first day cell of `metric` today. Its name starts with the metric, the day and the value.
+ * The first day cell of `metric` today. Its name starts with the metric, the
+ * day and the value.
  * @param {string} metric
- * @param {string} [value] The start of the value part of the name, for example "checked" or "2 glasses".
+ * @param {string} [value] The start of the value part of the name, for example
+ *     "checked" or "2 glasses".
  * @returns {HTMLElement}
  */
 function cellToday(metric, value = '') {
-  return screen.getAllByRole('button', { name: new RegExp(`^${metric}, ${shortDay(today)}: ${value}`) })[0];
+  return screen.getAllByRole('button', {
+    name: new RegExp(`^${metric}, ${shortDay(today)}: ${value}`),
+  })[0];
 }
 
 /**
@@ -147,7 +164,10 @@ function touchTap(element) {
   fireEvent.click(element, { detail: 1 });
 }
 
-/** @returns {string} The screen reader text of the score chart: its range and its days. */
+/**
+ * @returns {string} The screen reader text of the score chart: its range and
+ *     its days.
+ */
 function scoreChartLabel() {
   return screen
     .getAllByRole('img', { name: /: score / })
@@ -161,7 +181,11 @@ describe('MainPage', () => {
     fireEvent.click(screen.getByText('Meditate'));
     await waitUntil(() => valueToday('meditate') === 1);
     expect(view).toBe(MainView.TODAY);
-    await screen.findByText('Meditate: checked on 3 Oct.', {}, { timeout: TIMEOUT });
+    await screen.findByText(
+      'Meditate: checked on 3 Oct.',
+      {},
+      { timeout: TIMEOUT },
+    );
 
     fireEvent.click(button('Undo'));
 
@@ -173,7 +197,9 @@ describe('MainPage', () => {
 
   test('a second tap on a check tile clears the day', async () => {
     await showPage();
-    const tile = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' }));
+    const tile = /** @type {HTMLButtonElement} */ (
+      screen.getByRole('checkbox', { name: 'Meditate' })
+    );
     fireEvent.click(tile);
     await waitUntil(() => valueToday('meditate') === 1);
     await waitFor(() => expect(tile.disabled).toBe(false));
@@ -184,42 +210,74 @@ describe('MainPage', () => {
   test('a check tile with x of the goal no is over the limit', async () => {
     await changeMetric('vitamins', (m) => m.copy({ goalIsYes: false }));
     await showPage();
-    const vitamins = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Vitamins' }));
+    const vitamins = /** @type {HTMLButtonElement} */ (
+      screen.getByRole('checkbox', { name: 'Vitamins' })
+    );
     fireEvent.click(vitamins);
-    await waitFor(() => expect(vitamins.getAttribute('title')).toBe('Checked, over the limit, 0 points'), {
-      timeout: TIMEOUT,
-    });
-    // A tile with x of the goal yes reaches the goal: it is checked, without a limit.
-    const meditate = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' }));
+    await waitFor(
+      () =>
+        expect(vitamins.getAttribute('title')).toBe(
+          'Checked, over the limit, 0 points',
+        ),
+      {
+        timeout: TIMEOUT,
+      },
+    );
+    // A tile with x of the goal yes reaches the goal: it is checked, without a
+    // limit.
+    const meditate = /** @type {HTMLButtonElement} */ (
+      screen.getByRole('checkbox', { name: 'Meditate' })
+    );
     await waitFor(() => expect(meditate.disabled).toBe(false));
     fireEvent.click(meditate);
-    await waitFor(() => expect(meditate.getAttribute('aria-checked')).toBe('true'), { timeout: TIMEOUT });
-    expect(meditate.getAttribute('title')).toBe('Checked, goal reached, 1 point');
+    await waitFor(
+      () => expect(meditate.getAttribute('aria-checked')).toBe('true'),
+      { timeout: TIMEOUT },
+    );
+    expect(meditate.getAttribute('title')).toBe(
+      'Checked, goal reached, 1 point',
+    );
   });
 
   test('a count tile reaches the target of at least', async () => {
-    await changeMetric('water', (m) => m.copy({ goal: new NumberGoal({ atLeast: 2 }) }));
+    await changeMetric('water', (m) =>
+      m.copy({ goal: new NumberGoal({ atLeast: 2 }) }),
+    );
     await showPage();
     const tile = button('Water');
     mouseClick(tile);
-    await waitFor(() => expect(tile.title).toBe('1, 0.5 points. Tap or click: +1. Double-tap or right-click: −1.'));
+    await waitFor(() =>
+      expect(tile.title).toBe(
+        '1, 0.5 points. Tap or click: +1. Double-tap or right-click: −1.',
+      ),
+    );
     mouseClick(tile);
     await waitFor(() =>
-      expect(tile.title).toBe('2, goal reached, 1 point. Tap or click: +1. Double-tap or right-click: −1.'),
+      expect(tile.title).toBe(
+        '2, goal reached, 1 point. Tap or click: +1. Double-tap or right-click: −1.',
+      ),
     );
   });
 
   test('a count tile above the target of at most is over the limit', async () => {
-    await changeMetric('water', (m) => m.copy({ goal: new NumberGoal({ atMost: 2 }) }));
+    await changeMetric('water', (m) =>
+      m.copy({ goal: new NumberGoal({ atMost: 2 }) }),
+    );
     await showPage();
     const tile = button('Water');
     mouseClick(tile);
     mouseClick(tile);
     // Within the limit: no mark.
-    await waitFor(() => expect(tile.title).toBe('2, 1 point. Tap or click: +1. Double-tap or right-click: −1.'));
+    await waitFor(() =>
+      expect(tile.title).toBe(
+        '2, 1 point. Tap or click: +1. Double-tap or right-click: −1.',
+      ),
+    );
     mouseClick(tile);
     await waitFor(() =>
-      expect(tile.title).toBe('3, over the limit, 0 points. Tap or click: +1. Double-tap or right-click: −1.'),
+      expect(tile.title).toBe(
+        '3, over the limit, 0 points. Tap or click: +1. Double-tap or right-click: −1.',
+      ),
     );
   });
 
@@ -237,7 +295,10 @@ describe('MainPage', () => {
     fireEvent.click(cellToday('Meditate'));
     await waitUntil(() => valueToday('meditate') === 1);
     await waitFor(() =>
-      expect(/** @type {HTMLButtonElement} */ (cellToday('Meditate', 'checked')).disabled).toBe(false),
+      expect(
+        /** @type {HTMLButtonElement} */ (cellToday('Meditate', 'checked'))
+          .disabled,
+      ).toBe(false),
     );
     fireEvent.click(cellToday('Meditate', 'checked'));
     await waitUntil(() => valueToday('meditate') === null);
@@ -261,7 +322,11 @@ describe('MainPage', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitUntil(() => valueToday('weight') === 81.9);
     expect(screen.queryByRole('slider', { name: 'Weight ruler' })).toBeNull();
-    await screen.findByText('Weight: 81.9 kg on 3 Oct.', {}, { timeout: TIMEOUT });
+    await screen.findByText(
+      'Weight: 81.9 kg on 3 Oct.',
+      {},
+      { timeout: TIMEOUT },
+    );
   });
 
   test('a group chip shows only its metrics and stays in local storage', async () => {
@@ -279,7 +344,9 @@ describe('MainPage', () => {
   test('a failed write shows the error and no Undo, and the next input writes again', async () => {
     await showPage();
     store.failWrites = true;
-    const tile = /** @type {HTMLButtonElement} */ (screen.getByRole('checkbox', { name: 'Meditate' }));
+    const tile = /** @type {HTMLButtonElement} */ (
+      screen.getByRole('checkbox', { name: 'Meditate' })
+    );
     fireEvent.click(tile);
     await screen.findByText('No network.', {}, { timeout: TIMEOUT });
     expect(valueToday('meditate')).toBeNull();
@@ -307,7 +374,8 @@ describe('MainPage', () => {
 
     gate.open();
     await waitUntil(() => valueToday('water') === 3);
-    // The first write has the first tap. The second write has the two taps that came during the first write.
+    // The first write has the first tap. The second write has the two taps that
+    // came during the first write.
     expect(store.writes).toHaveLength(2);
   });
 
@@ -385,7 +453,8 @@ describe('MainPage', () => {
     const all = scoreChartLabel();
     fireEvent.click(button('Hygiene'));
     await screen.findByText('Score · Hygiene');
-    // The sample data has other scores in all groups than in the 2 Hygiene habits.
+    // The sample data has other scores in all groups than in the 2 Hygiene
+    // habits.
     expect(scoreChartLabel()).not.toBe(all);
     fireEvent.click(button('All'));
     await screen.findByText('Score');
@@ -395,7 +464,8 @@ describe('MainPage', () => {
   test('the score view has the group filter', async () => {
     await showPage(MainView.DAYS);
     await changeView(MainView.SCORE);
-    // The first "Hygiene" is the chip. The legend of the weekday averages has the group name too.
+    // The first "Hygiene" is the chip. The legend of the weekday averages has
+    // the group name too.
     fireEvent.click(screen.getAllByRole('button', { name: 'Hygiene' })[0]);
     await screen.findByText('Score · Hygiene');
     expect(prefs.get('group')).toBe('Hygiene');
@@ -408,7 +478,11 @@ describe('MainPage', () => {
     mouseClick(tile);
     mouseClick(tile);
     await waitUntil(() => valueToday('water') === 3);
-    await screen.findByText('Water: 3 glasses on 3 Oct.', {}, { timeout: TIMEOUT });
+    await screen.findByText(
+      'Water: 3 glasses on 3 Oct.',
+      {},
+      { timeout: TIMEOUT },
+    );
 
     fireEvent.click(button('Undo'));
 
@@ -433,6 +507,10 @@ describe('MainPage', () => {
     fireEvent.click(button('Show'));
 
     expect(navigator.route).toBe(Route.METRICS);
-    await screen.findByRole('heading', { name: 'Rows with problems' }, { timeout: TIMEOUT });
+    await screen.findByRole(
+      'heading',
+      { name: 'Rows with problems' },
+      { timeout: TIMEOUT },
+    );
   });
 });

@@ -50,7 +50,8 @@
   color: var(--on-surface-variant);
 }
 
-/* Two fields side by side: the lowest and the highest of the goal, or the unit (twice as wide) and the step. */
+/* Two fields side by side: the lowest and the highest of the goal, or the unit
+   (twice as wide) and the step. */
 .metric-form-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -62,7 +63,8 @@
   grid-template-columns: 2fr 1fr;
 }
 
-/* A row of choice chips that wraps. Each chip is in a touch target of 48 px: 8 px above and below. */
+/* A row of choice chips that wraps. Each chip is in a touch target of 48 px: 8
+   px above and below. */
 .metric-form-choices {
   display: flex;
   flex-wrap: wrap;
@@ -73,7 +75,8 @@
   margin-block: var(--space-2);
 }
 
-/* The table of the points of the goal: a value on the left, its points on the right, a line between the rows. */
+/* The table of the points of the goal: a value on the left, its points on the
+   right, a line between the rows. */
 .metric-form .metric-form-points-title {
   margin: var(--space-1) 0 0;
 }

@@ -1,10 +1,19 @@
 import { describe, expect, test } from 'vitest';
-import { formatStep, parseDecimal, roundToStep, stepDecimals } from './number_input.js';
+import {
+  formatStep,
+  parseDecimal,
+  roundToStep,
+  stepDecimals,
+} from './number_input.js';
 
 describe('NumberInput', () => {
   test('parseDecimal reads a period or a comma and rejects other text', () => {
-    expect(['81.9', '81,9', ' 82 ', '81.', ',5', '0'].map(parseDecimal)).toEqual([81.9, 81.9, 82, 81, 0.5, 0]);
-    for (const text of ['', 'abc', '-1', '1.2.3', '8 1']) expect(parseDecimal(text), text).toBeNull();
+    expect(
+      ['81.9', '81,9', ' 82 ', '81.', ',5', '0'].map(parseDecimal),
+    ).toEqual([81.9, 81.9, 82, 81, 0.5, 0]);
+    for (const text of ['', 'abc', '-1', '1.2.3', '8 1']) {
+      expect(parseDecimal(text), text).toBeNull();
+    }
   });
 
   test('stepDecimals', () => {
@@ -21,6 +30,10 @@ describe('NumberInput', () => {
   });
 
   test('formatStep', () => {
-    expect([formatStep(82, 0.1), formatStep(1250, 250), formatStep(90.5, 0.5)]).toEqual(['82.0', '1250', '90.5']);
+    expect([
+      formatStep(82, 0.1),
+      formatStep(1250, 250),
+      formatStep(90.5, 0.5),
+    ]).toEqual(['82.0', '1250', '90.5']);
   });
 });

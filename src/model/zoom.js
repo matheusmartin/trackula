@@ -1,5 +1,6 @@
-// The time window of the metric detail screen: bars over time, from the first value to today. A zoom step sets the
-// span in view and the size of one bar. All charts of the screen show the same window.
+// The time window of the metric detail screen: bars over time, from the first
+// value to today. A zoom step sets the span in view and the size of one bar.
+// All charts of the screen show the same window.
 import { Day, addMonths, daysBetween, monthOf } from './day.js';
 import { NumberMetric } from './metric.js';
 
@@ -12,11 +13,17 @@ import { NumberMetric } from './metric.js';
  */
 
 /** The days of one bar: a day, a week, a month or a quarter. */
-export const BarUnit = Object.freeze({ DAY: 'DAY', WEEK: 'WEEK', MONTH: 'MONTH', QUARTER: 'QUARTER' });
+export const BarUnit = Object.freeze({
+  DAY: 'DAY',
+  WEEK: 'WEEK',
+  MONTH: 'MONTH',
+  QUARTER: 'QUARTER',
+});
 
 /**
- * The zoom steps, from the smallest span to the largest. A step has a fixed number of bars, so that a chart keeps its
- * shape while it moves. The shortest spans show days, short spans weeks, middle spans months, long spans quarters.
+ * The zoom steps, from the smallest span to the largest. A step has a fixed
+ * number of bars, so that a chart keeps its shape while it moves. The shortest
+ * spans show days, short spans weeks, middle spans months, long spans quarters.
  */
 export class ZoomStep {
   /**
@@ -67,15 +74,21 @@ export class ZoomStep {
 /**
  * How the days of a bar become its value.
  *
- * - `RATE`: the share of the days with `x` among all days of the bar, from 0 to 1. A value of 1 is `x`. Days without
- *   a value count as days without `x`, as in the rate of the period.
+ * - `RATE`: the share of the days with `x` among all days of the bar, from 0 to
+ *   1. A value of 1 is `x`. Days without a value count as days without `x`, as
+ *   in the rate of the period.
  * - `SUM`: the sum of the values.
  * - `AVERAGE`: the average of the values. Days without value are left out.
  */
-export const Aggregate = Object.freeze({ RATE: 'RATE', SUM: 'SUM', AVERAGE: 'AVERAGE' });
+export const Aggregate = Object.freeze({
+  RATE: 'RATE',
+  SUM: 'SUM',
+  AVERAGE: 'AVERAGE',
+});
 
 /**
- * One bar: its first day, its value, and the lowest and highest value of its days. A null value draws no bar.
+ * One bar: its first day, its value, and the lowest and highest value of its
+ * days. A null value draws no bar.
  * @typedef {object} ZoomBar
  * @property {Day} start
  * @property {number | null} value
@@ -84,7 +97,8 @@ export const Aggregate = Object.freeze({ RATE: 'RATE', SUM: 'SUM', AVERAGE: 'AVE
  */
 
 /**
- * The `low` and `high` value of a set of values, and their `average`. Example: the values of the days of one bar.
+ * The `low` and `high` value of a set of values, and their `average`. Example:
+ * the values of the days of one bar.
  * @typedef {object} ValueRange
  * @property {number} low
  * @property {number} high
@@ -114,6 +128,8 @@ export function barStart(d, unit) {
       return Day.of(d.year, d.month, 1);
     case BarUnit.QUARTER:
       return Day.of(d.year, d.month - ((d.month - 1) % 3), 1);
+    default:
+      throw new Error(`No such unit: ${unit}`);
   }
 }
 
@@ -133,12 +149,15 @@ export function nextBarStart(start, unit) {
       return Day.of(start.year, start.month + 1, 1);
     case BarUnit.QUARTER:
       return Day.of(start.year, start.month + 3, 1);
+    default:
+      throw new Error(`No such unit: ${unit}`);
   }
 }
 
 /**
- * The month of a calendar that shows the bar that starts on `start`: the month of a day or of a month, the month with
- * the most days of a week (the month of its Thursday), and the last month of a quarter. A calendar of 3 months that
+ * The month of a calendar that shows the bar that starts on `start`: the month
+ * of a day or of a month, the month with the most days of a week (the month of
+ * its Thursday), and the last month of a quarter. A calendar of 3 months that
  * ends at the last month shows the full quarter.
  * @param {Day} start
  * @param {BarUnit} unit
@@ -153,11 +172,14 @@ export function barMonth(start, unit) {
       return monthOf(start.addDays(3));
     case BarUnit.QUARTER:
       return addMonths(monthOf(start), 2);
+    default:
+      throw new Error(`No such unit: ${unit}`);
   }
 }
 
 /**
- * The first days of all bars from the bar of `first` to the bar of `today`, oldest first.
+ * The first days of all bars from the bar of `first` to the bar of `today`,
+ * oldest first.
  * @param {Day} first
  * @param {Day} today
  * @param {BarUnit} unit
@@ -165,13 +187,20 @@ export function barMonth(start, unit) {
  */
 export function barStarts(first, today, unit) {
   const starts = [];
-  for (let start = barStart(first, unit); !start.isAfter(today); start = nextBarStart(start, unit)) starts.push(start);
+  for (
+    let start = barStart(first, unit);
+    !start.isAfter(today);
+    start = nextBarStart(start, unit)
+  ) {
+    starts.push(start);
+  }
   return starts;
 }
 
 /**
- * The zoom steps for data from `first` to `today`. The list ends with the first step that shows all bars. Example: for
- * 2 months of data, 1 month and 3 months.
+ * The zoom steps for data from `first` to `today`. The list ends with the first
+ * step that shows all bars. Example: for 2 months of data, 1 month and 3
+ * months.
  * @param {Day} first
  * @param {Day} today
  * @returns {ZoomStep[]}
@@ -196,8 +225,9 @@ export function threeMonthsStepIndex(steps) {
 }
 
 /**
- * The index in `steps` of the step that the detail screen of `metric` opens with. Kind `number` and the score: the
- * last step, that shows all data. Other kinds: {@link threeMonthsStepIndex}.
+ * The index in `steps` of the step that the detail screen of `metric` opens
+ * with. Kind `number` and the score: the last step, that shows all data. Other
+ * kinds: {@link threeMonthsStepIndex}.
  * @param {Metric | null} metric Null for the score.
  * @param {ZoomStep[]} steps
  * @returns {number}
@@ -220,15 +250,21 @@ function showsAll(step, first, today) {
 }
 
 /**
- * The time window in view: whole bars of `step`, from the bar of `first` to the bar of `today`.
+ * The time window in view: whole bars of `step`, from the bar of `first` to the
+ * bar of `today`.
  *
- * The window ends with the bar of `end`. Null `end`: the newest bar. The window has `step.bars` bars, or all bars if
- * there are fewer.
+ * The window ends with the bar of `end`. Null `end`: the newest bar. The window
+ * has `step.bars` bars, or all bars if there are fewer.
  */
 export class ZoomWindow {
-  /** The bars in view: indexes in `allStarts`, from `#fromIndex` to before `#toIndex`. */
-  #fromIndex;
-  #toIndex;
+  /**
+   * The bars in view: indexes in `allStarts`, from `#fromIndex` to before
+   * `#toIndex`.
+   * @private
+   */
+  fromIndex;
+  /** @private */
+  toIndex;
 
   /**
    * @param {ZoomStep} step
@@ -243,11 +279,15 @@ export class ZoomWindow {
     /** The first days of all bars, oldest first. */
     this.allStarts = barStarts(first, today, step.unit);
     const count = Math.min(step.bars, this.allStarts.length);
-    this.#toIndex =
+    this.toIndex =
       end === null
         ? this.allStarts.length
-        : clamp(this.allStarts.indexOf(barStart(end, step.unit)) + 1, count, this.allStarts.length);
-    this.#fromIndex = this.#toIndex - count;
+        : clamp(
+            this.allStarts.indexOf(barStart(end, step.unit)) + 1,
+            count,
+            this.allStarts.length,
+          );
+    this.fromIndex = this.toIndex - count;
     Object.freeze(this);
   }
 
@@ -258,18 +298,27 @@ export class ZoomWindow {
 
   /** @returns {Day[]} The first days of the bars in view, oldest first. */
   get starts() {
-    return this.allStarts.slice(this.#fromIndex, this.#toIndex);
+    return this.allStarts.slice(this.fromIndex, this.toIndex);
   }
 
-  /** @returns {Day} The first day in view: the start of the first bar, but not before `first`. */
+  /**
+   * @returns {Day} The first day in view: the start of the first bar, but not
+   *     before `first`.
+   */
   get from() {
-    const start = this.allStarts[this.#fromIndex];
+    const start = this.allStarts[this.fromIndex];
     return start.isBefore(this.first) ? this.first : start;
   }
 
-  /** @returns {Day} The last day in view: the end of the last bar, but not after `today`. */
+  /**
+   * @returns {Day} The last day in view: the end of the last bar, but not after
+   *     `today`.
+   */
   get to() {
-    const end = nextBarStart(this.allStarts[this.#toIndex - 1], this.unit).addDays(-1);
+    const end = nextBarStart(
+      this.allStarts[this.toIndex - 1],
+      this.unit,
+    ).addDays(-1);
     return end.isAfter(this.today) ? this.today : end;
   }
 
@@ -280,41 +329,54 @@ export class ZoomWindow {
 
   /** @returns {boolean} True if the window shows the newest bar. */
   get atEnd() {
-    return this.#toIndex === this.allStarts.length;
+    return this.toIndex === this.allStarts.length;
   }
 
   /** @returns {boolean} True if the window shows the oldest bar. */
   get atStart() {
-    return this.#fromIndex === 0;
+    return this.fromIndex === 0;
   }
 
-  /** @returns {boolean} True if the window shows all bars, from the oldest to the newest. Example: the step All. */
+  /**
+   * @returns {boolean} True if the window shows all bars, from the oldest to
+   *     the newest. Example: the step All.
+   */
   get showsAll() {
     return this.atStart && this.atEnd;
   }
 
   /**
-   * The days in view, as a box on a chart of all data with one column for each `unit` bar. At the oldest bar, the box
-   * starts with the first column, not on `first`. At the newest bar, it ends with the last column, not on `today`. The
-   * days before `first` and after `today` have no data, so the box can include them. Example: at All, the box covers
-   * all columns.
+   * The days in view, as a box on a chart of all data with one column for each
+   * `unit` bar. At the oldest bar, the box starts with the first column, not on
+   * `first`. At the newest bar, it ends with the last column, not on `today`.
+   * The days before `first` and after `today` have no data, so the box can
+   * include them. Example: at All, the box covers all columns.
    * @param {BarUnit} unit
    * @returns {DayRange}
    */
   boxOn(unit) {
     return {
       from: this.atStart ? barStart(this.first, unit) : this.from,
-      to: this.atEnd ? nextBarStart(barStart(this.today, unit), unit).addDays(-1) : this.to,
+      to: this.atEnd
+        ? nextBarStart(barStart(this.today, unit), unit).addDays(-1)
+        : this.to,
     };
   }
 
   /**
-   * The `end` day of the window that is `bars` bars later (or earlier, if negative). Null: the newest bar.
+   * The `end` day of the window that is `bars` bars later (or earlier, if
+   * negative). Null: the newest bar.
    * @param {number} bars
    * @returns {Day | null}
    */
   endMovedBy(bars) {
-    return this.#endAt(clamp(this.#toIndex + bars, this.#toIndex - this.#fromIndex, this.allStarts.length));
+    return this.endAt(
+      clamp(
+        this.toIndex + bars,
+        this.toIndex - this.fromIndex,
+        this.allStarts.length,
+      ),
+    );
   }
 
   /**
@@ -323,17 +385,21 @@ export class ZoomWindow {
    * @returns {Day | null}
    */
   endCentredOn(day) {
-    const count = this.#toIndex - this.#fromIndex;
+    const count = this.toIndex - this.fromIndex;
     const index = this.allStarts.indexOf(barStart(day, this.unit));
-    return this.#endAt(clamp(index + 1 + Math.trunc(count / 2), count, this.allStarts.length));
+    return this.endAt(
+      clamp(index + 1 + Math.trunc(count / 2), count, this.allStarts.length),
+    );
   }
 
   /**
-   * The `end` day of a window that ends before the bar `last` of `allStarts`. Null: the newest bar.
+   * The `end` day of a window that ends before the bar `last` of `allStarts`.
+   * Null: the newest bar.
    * @param {number} last
    * @returns {Day | null}
+   * @private
    */
-  #endAt(last) {
+  endAt(last) {
     return last === this.allStarts.length ? null : this.allStarts[last - 1];
   }
 }
@@ -351,8 +417,8 @@ function clamp(value, min, max) {
 }
 
 /**
- * One bar for each day of `starts`, from the day `values`. Days before `first` and after `today` are not part of a
- * bar.
+ * One bar for each day of `starts`, from the day `values`. Days before `first`
+ * and after `today` are not part of a bar.
  * @param {Map<Day, number>} values
  * @param {Aggregate} aggregate
  * @param {Day[]} starts
@@ -375,22 +441,30 @@ export function zoomBars(values, aggregate, starts, unit, first, today) {
     // A list in byBar has at least one value.
     const barValues = byBar.get(start) ?? null;
     let value = null;
-    if (aggregate === Aggregate.RATE) value = rate(barValues, start, unit, first, today);
-    else if (barValues !== null) {
+    if (aggregate === Aggregate.RATE) {
+      value = rate(barValues, start, unit, first, today);
+    } else if (barValues !== null) {
       const sum = barValues.reduce((total, v) => total + v, 0);
       value = aggregate === Aggregate.SUM ? sum : sum / barValues.length;
     }
     return {
       start,
       value,
-      low: barValues === null ? null : barValues.reduce((low, v) => Math.min(low, v)),
-      high: barValues === null ? null : barValues.reduce((high, v) => Math.max(high, v)),
+      low:
+        barValues === null
+          ? null
+          : barValues.reduce((low, v) => Math.min(low, v)),
+      high:
+        barValues === null
+          ? null
+          : barValues.reduce((high, v) => Math.max(high, v)),
     };
   });
 }
 
 /**
- * The share of yes days among the days of the bar from `first` to `today`. `values` holds 1 for each yes day.
+ * The share of yes days among the days of the bar from `first` to `today`.
+ * `values` holds 1 for each yes day.
  * @param {number[] | null} values
  * @param {Day} start
  * @param {BarUnit} unit

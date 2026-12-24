@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 import { describe, expect, test, vi } from 'vitest';
-import { currentHash, currentIndex, historyBack, onHistoryChange, pushHash, replaceHash } from './history.js';
+import {
+  currentHash,
+  currentIndex,
+  historyBack,
+  onHistoryChange,
+  pushHash,
+  replaceHash,
+} from './history.js';
 
 describe('History', () => {
   test('pushHash adds an entry with the address and the index, and keeps the rest of the URL', () => {

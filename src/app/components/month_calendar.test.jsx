@@ -16,7 +16,8 @@ const today = Day.of(2026, 10, 3);
 const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
 
 /**
- * Shows the calendar of `month`. Returns the months that the arrows and the swipes ask for.
+ * Shows the calendar of `month`. Returns the months that the arrows and the
+ * swipes ask for.
  * @param {MonthKey} month
  * @returns {MonthKey[]}
  */
@@ -43,7 +44,9 @@ describe('MonthCalendar', () => {
   test('the arrows change the month and stop at the month of today', () => {
     const months = showCalendar({ year: 2026, month: 10 });
     expect(screen.getByText('October 2026')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Read, \d+ Oct:/ })).toHaveLength(3);
+    expect(
+      screen.getAllByRole('button', { name: /^Read, \d+ Oct:/ }),
+    ).toHaveLength(3);
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
@@ -56,7 +59,11 @@ describe('MonthCalendar', () => {
     const cell = screen.getByRole('button', { name: /^Read, 12 Aug:/ });
     const swipe = (/** @type {number} */ dx) => {
       fireEvent.pointerDown(cell, { pointerId: 1, clientX: 200, clientY: 300 });
-      fireEvent.pointerUp(cell, { pointerId: 1, clientX: 200 + dx, clientY: 310 });
+      fireEvent.pointerUp(cell, {
+        pointerId: 1,
+        clientX: 200 + dx,
+        clientY: 310,
+      });
     };
     swipe(-80);
     swipe(80);
@@ -77,12 +84,20 @@ describe('MonthCalendar', () => {
   });
 
   test('a wide card shows the months before the month in view, each with its title and day numbers', () => {
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1200, 600));
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 1200, 600),
+    );
     showCalendar({ year: 2026, month: 10 });
     expect(screen.getByText('August – October 2026')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'September 2026' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Read, \d+ (Aug|Sep|Oct):/ })).toHaveLength(31 + 30 + 3);
-    expect(screen.getByRole('button', { name: /^Read, 12 Sep:/ }).textContent).toBe('12');
+    expect(
+      screen.getByRole('heading', { name: 'September 2026' }),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole('button', { name: /^Read, \d+ (Aug|Sep|Oct):/ }),
+    ).toHaveLength(31 + 30 + 3);
+    expect(
+      screen.getByRole('button', { name: /^Read, 12 Sep:/ }).textContent,
+    ).toBe('12');
     expect(screen.getByRole('list', { name: 'Cell colours' })).toBeTruthy();
     expect(screen.getByText(/A full cell is an x or a number\./)).toBeTruthy();
   });

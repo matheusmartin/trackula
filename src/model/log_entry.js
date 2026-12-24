@@ -1,4 +1,5 @@
-// The `Log` tab, its cells and the plans of the changes to it. See docs/data-model.md.
+// The `Log` tab, its cells and the plans of the changes to it. See
+// docs/data-model.md.
 import { Day } from './day.js';
 import { CHECK_VALUE, CheckMetric } from './metric.js';
 import { toFixed } from './numbers.js';
@@ -8,18 +9,24 @@ import { toFixed } from './numbers.js';
 /**
  * A non-empty value cell of the `Log` tab.
  * @typedef {object} LogEntry
- * @property {number} row The 1-based row number in the `Log` tab. Row 1 is the header.
+ * @property {number} row The 1-based row number in the `Log` tab. Row 1 is the
+ *     header.
  * @property {Day} date
  * @property {string} metricId
  * @property {number} value The value. For check metrics: 1 is `x`.
  */
 
-/** The `Log` tab: one row per day, one column per metric. See docs/data-model.md. */
+/**
+ * The `Log` tab: one row per day, one column per metric. See
+ * docs/data-model.md.
+ */
 export class LogTable {
   /**
    * @param {LogEntry[]} entries All valid, non-empty value cells.
-   * @param {Map<Day, number>} rows The 1-based row number of each day. If a day has more than one row, the last row.
-   * @param {Map<string, number>} columns The 0-based column index of each metric. Column 0 is `date`.
+   * @param {Map<Day, number>} rows The 1-based row number of each day. If a day
+   *     has more than one row, the last row.
+   * @param {Map<string, number>} columns The 0-based column index of each
+   *     metric. Column 0 is `date`.
    */
   constructor(entries, rows, columns) {
     this.entries = entries;
@@ -29,7 +36,8 @@ export class LogTable {
   }
 
   /**
-   * The value of the metric `metricId` on `date`: the value in the last row of the day. Null if the cell is empty.
+   * The value of the metric `metricId` on `date`: the value in the last row of
+   * the day. Null if the cell is empty.
    * @param {string} metricId
    * @param {Day} date
    * @returns {number | null}
@@ -45,8 +53,9 @@ export class LogTable {
 }
 
 /**
- * A cell of a metric on a day: the key of the count taps that are not written yet. It is a text, so that `===`
- * compares two cells and a cell can be a `Map` key. Make it with {@link metricDayKey}, and read it with
+ * A cell of a metric on a day: the key of the count taps that are not written
+ * yet. It is a text, so that `===` compares two cells and a cell can be a `Map`
+ * key. Make it with {@link metricDayKey}, and read it with
  * {@link parseMetricDay}. Example: `water|2026-09-30`.
  * @typedef {string} MetricDay
  */
@@ -70,13 +79,16 @@ export function parseMetricDay(key) {
   // The day has no `|`, but the id of a group score can have one.
   const split = key.lastIndexOf('|');
   const day = Day.tryParse(key.slice(split + 1));
-  if (split < 0 || day === null) throw new Error(`"${key}" is not a metric day.`);
+  if (split < 0 || day === null) {
+    throw new Error(`"${key}" is not a metric day.`);
+  }
   return { metricId: key.slice(0, split), day };
 }
 
 /**
- * Thrown when the `Log` tab has no column for a metric. This occurs when someone deletes the metric row in the sheet
- * while the app is open. The message is the text for the user.
+ * Thrown when the `Log` tab has no column for a metric. This occurs when
+ * someone deletes the metric row in the sheet while the app is open. The
+ * message is the text for the user.
  */
 export class MissingColumnException extends Error {
   /** @param {string} metricId */
@@ -86,14 +98,18 @@ export class MissingColumnException extends Error {
     this.metricId = metricId;
   }
 
-  /** @returns {string} The message only, without the class name. The app shows this text. */
+  /**
+   * @returns {string} The message only, without the class name. The app shows
+   *     this text.
+   */
   toString() {
     return this.message;
   }
 }
 
 /**
- * A change to the `Log` tab: an {@link AppendRow} or a {@link SetCell}. Check the kind with `instanceof`.
+ * A change to the `Log` tab: an {@link AppendRow} or a {@link SetCell}. Check
+ * the kind with `instanceof`.
  * @typedef {AppendRow | SetCell} LogWrite
  */
 
@@ -111,9 +127,15 @@ export class AppendRow {
     Object.freeze(this);
   }
 
-  /** @returns {(string | number)[]} The row cells, from column A to `column`. */
+  /**
+   * @returns {(string | number)[]} The row cells, from column A to `column`.
+   */
   toCells() {
-    return [this.date.toString(), ...Array(this.column - 1).fill(''), this.value];
+    return [
+      this.date.toString(),
+      ...Array(this.column - 1).fill(''),
+      this.value,
+    ];
   }
 }
 
@@ -122,7 +144,8 @@ export class SetCell {
   /**
    * @param {number} row
    * @param {number} column
-   * @param {string | number | null} value Null clears the cell. Else a number, or `x`. See {@link cellValue}.
+   * @param {string | number | null} value Null clears the cell. Else a number,
+   *     or `x`. See {@link cellValue}.
    */
   constructor(row, column, value) {
     this.row = row;
@@ -133,8 +156,9 @@ export class SetCell {
 }
 
 /**
- * The `Log` cell for a `value`: `x` (1) for check metrics, the number for number metrics. Null is an empty cell. A
- * check metric has no other value: 0 is also an empty cell.
+ * The `Log` cell for a `value`: `x` (1) for check metrics, the number for
+ * number metrics. Null is an empty cell. A check metric has no other value: 0
+ * is also an empty cell.
  * @param {Metric} metric
  * @param {number | null} value
  * @returns {string | number | null}
@@ -146,10 +170,11 @@ export function cellValue(metric, value) {
 }
 
 /**
- * Returns the change that sets the value of `metric` on `date`. For amounts, it is the day total.
+ * Returns the change that sets the value of `metric` on `date`. For amounts, it
+ * is the day total.
  *
- * This function and the other `plan` functions throw a {@link MissingColumnException} if `log` has no column for
- * `metric`.
+ * This function and the other `plan` functions throw a
+ * {@link MissingColumnException} if `log` has no column for `metric`.
  * @param {NumberMetric} metric
  * @param {Day} date
  * @param {number} value
@@ -172,8 +197,9 @@ export function planClear(metric, date, log) {
 }
 
 /**
- * Returns the change that sets the value of `metric` on `date` to `value`, for each kind: 1 is `x` for a check metric.
- * Null clears the day. The app writes each input and its undo with it.
+ * Returns the change that sets the value of `metric` on `date` to `value`, for
+ * each kind: 1 is `x` for a check metric. Null clears the day. The app writes
+ * each input and its undo with it.
  * @param {Metric} metric
  * @param {Day} date
  * @param {number | null} value
@@ -193,20 +219,23 @@ export function planValue(metric, date, value, log) {
 /**
  * Applies `steps` in order to the day value `current`. Null is an empty cell.
  *
- * A count never goes below 0, also between steps, and 0 is an empty cell. Example: an empty cell, then -1, then +1,
- * gives 1.
+ * A count never goes below 0, also between steps, and 0 is an empty cell.
+ * Example: an empty cell, then -1, then +1, gives 1.
  * @param {number | null} current
  * @param {Iterable<CountStep>} steps
  * @returns {number | null}
  */
 export function applyCountSteps(current, steps) {
   let value = current ?? 0;
-  for (const step of steps) value = Math.max(0, value + step.delta);
+  for (const step of steps) {
+    value = Math.max(0, value + step.delta);
+  }
   return value <= 0 ? null : withoutFloatNoise(value);
 }
 
 /**
- * `value` without the float noise of decimal steps. Example: 0.30000000000000004 → 0.3.
+ * `value` without the float noise of decimal steps. Example:
+ * 0.30000000000000004 → 0.3.
  * @param {number} value
  * @returns {number}
  */
@@ -215,9 +244,11 @@ export function withoutFloatNoise(value) {
 }
 
 /**
- * Returns the change that applies `steps` to the current value of `metric` on `date` in `log`.
+ * Returns the change that applies `steps` to the current value of `metric` on
+ * `date` in `log`.
  *
- * `log` must be the latest data, so taps made during an earlier write add to its result.
+ * `log` must be the latest data, so taps made during an earlier write add to
+ * its result.
  * @param {NumberMetric} metric
  * @param {Day} date
  * @param {CountStep[]} steps
@@ -225,12 +256,18 @@ export function withoutFloatNoise(value) {
  * @returns {LogWrite | null}
  */
 export function planCount(metric, date, steps, log) {
-  return plan(metric, date, applyCountSteps(log.valueAt(metric.id, date), steps), log);
+  return plan(
+    metric,
+    date,
+    applyCountSteps(log.valueAt(metric.id, date), steps),
+    log,
+  );
 }
 
 /**
- * Returns the change that sets `metric` to `value` on `date`. Null if the cell already has `value`: the app compares
- * the value, not the text, so `x` and 1 are equal.
+ * Returns the change that sets `metric` to `value` on `date`. Null if the cell
+ * already has `value`: the app compares the value, not the text, so `x` and 1
+ * are equal.
  * @param {Metric} metric
  * @param {Day} date
  * @param {number | null} value

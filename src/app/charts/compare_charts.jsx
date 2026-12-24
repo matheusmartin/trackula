@@ -17,17 +17,26 @@ function defaultFormat(value) {
   return formatNumber(value);
 }
 
-/** The largest width of the row labels of a {@link ChangeTable}, in CSS pixels. */
+/**
+ * The largest width of the row labels of a {@link ChangeTable}, in CSS pixels.
+ */
 const ROW_LABEL_WIDTH = 112;
 
-/** The lowest share of the full colour in a cell of a {@link ChangeTable} with a change, so that a small change shows. */
+/**
+ * The lowest share of the full colour in a cell of a {@link ChangeTable} with a
+ * change, so that a small change shows.
+ */
 const MIN_CHANGE_FILL = 0.2;
 
-/** The highest share of the full colour in a cell of a {@link ChangeTable}, so that the number on it stays readable. */
+/**
+ * The highest share of the full colour in a cell of a {@link ChangeTable}, so
+ * that the number on it stays readable.
+ */
 const MAX_FILL = 0.7;
 
 /**
- * The CSS colour of a cell: `share` (0 to 1) of `colour` on the grey of a cell without change. The colours mix in Oklab.
+ * The CSS colour of a cell: `share` (0 to 1) of `colour` on the grey of a cell
+ * without change. The colours mix in Oklab.
  * @param {string} colour
  * @param {number} share
  * @returns {string}
@@ -37,13 +46,17 @@ function changeFill(colour, share) {
 }
 
 /**
- * A table of numbers: one row for each of `rows`, one column for each of `columns`. A row is a label and one value for
- * each column. The colour of a cell shows the change from the cell on its left (see `stepChanges`): the cell colour for
- * more, the contrast colour for less. A larger change has a stronger colour, up to the largest change of the table. A
- * cell without change is grey (`--cell-value`): a cell of the first column, a cell with the same value as the cell on its
- * left, and a cell with no value on it or on its left. A null value shows "–". The legend names the 2 colours `upLabel`
- * and `downLabel`. If `rows` is empty, the card says that there are no values. Each cell has a tooltip and a name for
- * screen readers with its row, its column, its value and its change.
+ * A table of numbers: one row for each of `rows`, one column for each of
+ * `columns`. A row is a label and one value for each column. The colour of a
+ * cell shows the change from the cell on its left (see `stepChanges`): the cell
+ * colour for more, the contrast colour for less. A larger change has a stronger
+ * colour, up to the largest change of the table. A cell without change is grey
+ * (`--cell-value`): a cell of the first column, a cell with the same value as
+ * the cell on its left, and a cell with no value on it or on its left. A null
+ * value shows "–". The legend names the 2 colours `upLabel` and `downLabel`. If
+ * `rows` is empty, the card says that there are no values. Each cell has a
+ * tooltip and a name for screen readers with its row, its column, its value and
+ * its change.
  *
  * Example: the average score of each group in each of the last 5 weeks.
  * @param {object} props
@@ -54,7 +67,8 @@ function changeFill(colour, share) {
  * @param {string} props.upLabel
  * @param {string} props.downLabel
  * @param {(value: number) => string} [props.format] Default: at most 1 decimal.
- * @param {ComponentChildren} [props.action] A control in the title row. See `ChartCard`. Default: null.
+ * @param {ComponentChildren} [props.action] A control in the title row. See
+ *     `ChartCard`. Default: null.
  * @returns {JSX.Element}
  */
 export function ChangeTable({
@@ -79,15 +93,22 @@ export function ChangeTable({
   const down = 'var(--data-contrast)';
   const changes = rows.map(([, values]) => stepChanges(values));
   const largest = Math.max(0, ...changes.flat().map((c) => Math.abs(c ?? 0)));
-  // Narrow cards: a smaller label column, so that the numbers fit in their cells.
-  const labelWidth = width > 0 ? Math.min(ROW_LABEL_WIDTH, width * 0.3) : ROW_LABEL_WIDTH;
+  // Narrow cards: a smaller label column, so that the numbers fit in their
+  // cells.
+  const labelWidth =
+    width > 0 ? Math.min(ROW_LABEL_WIDTH, width * 0.3) : ROW_LABEL_WIDTH;
   return (
     <ChartCard title={title} description={description} action={action}>
       <div ref={measure}>
         <table class="change-table" aria-label={title}>
           <thead>
             <tr>
-              <td class="change-table-corner" style={{ inlineSize: `${Math.round(labelWidth * 100) / 100}px` }} />
+              <td
+                class="change-table-corner"
+                style={{
+                  inlineSize: `${Math.round(labelWidth * 100) / 100}px`,
+                }}
+              />
               {columns.map((c) => (
                 <th key={c} scope="col" class="change-table-column chart-label">
                   {c}
@@ -99,7 +120,9 @@ export function ChangeTable({
             {rows.map(([label, values], r) => (
               <tr key={label}>
                 <th scope="row" class="change-table-label chart-label">
-                  <span class="change-table-label-text chart-label-trim">{label}</span>
+                  <span class="change-table-label-text chart-label-trim">
+                    {label}
+                  </span>
                 </th>
                 {values.map((v, i) => {
                   const change = changes[r][i];
@@ -108,16 +131,29 @@ export function ChangeTable({
                       ? 'var(--cell-value)'
                       : changeFill(
                           change > 0 ? up : down,
-                          MIN_CHANGE_FILL + (MAX_FILL - MIN_CHANGE_FILL) * (Math.abs(change) / largest),
+                          MIN_CHANGE_FILL +
+                            (MAX_FILL - MIN_CHANGE_FILL) *
+                              (Math.abs(change) / largest),
                         );
                   const text = v == null ? null : format(v);
                   // Example: "Habits, 9 Nov: 6.8, +2.1 from 2 Nov".
                   const spoken =
                     `${label}, ${columns[i]}: ${text ?? 'no value'}` +
-                    (change == null ? '' : `, ${formatSigned(change, null)} from ${columns[i - 1]}`);
+                    (change == null
+                      ? ''
+                      : `, ${formatSigned(change, null)} from ${columns[i - 1]}`);
                   return (
-                    <td key={i} class="change-table-cell" aria-label={spoken} title={spoken}>
-                      <span class="change-table-fill chart-ink" style={{ '--fill': fill }} aria-hidden="true">
+                    <td
+                      key={i}
+                      class="change-table-cell"
+                      aria-label={spoken}
+                      title={spoken}
+                    >
+                      <span
+                        class="change-table-fill chart-ink"
+                        style={{ '--fill': fill }}
+                        aria-hidden="true"
+                      >
                         {text ?? '–'}
                       </span>
                     </td>

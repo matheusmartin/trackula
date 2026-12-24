@@ -12,8 +12,9 @@ import './segmented_buttons.css';
  */
 
 /**
- * A row of buttons that selects one of a few choices, as the segmented buttons of Material Design 3. The selected
- * button has the selected colour and `aria-pressed`. Example: the Table and Calendars layouts of the Days view.
+ * A row of buttons that selects one of a few choices, as the segmented buttons
+ * of Material Design 3. The selected button has the selected colour and
+ * `aria-pressed`. Example: the Table and Calendars layouts of the Days view.
  * @param {object} props
  * @param {string} props.label The name of the group, for screen readers.
  * @param {Segment[]} props.segments
@@ -28,7 +29,11 @@ export function SegmentedButtons({ label, segments, selected, onSelect }) {
         <button
           key={s.value}
           type="button"
-          class={s.value === selected ? 'segmented-button segmented-button-selected' : 'segmented-button'}
+          class={
+            s.value === selected
+              ? 'segmented-button segmented-button-selected'
+              : 'segmented-button'
+          }
           aria-pressed={s.value === selected}
           onClick={() => onSelect(s.value)}
         >

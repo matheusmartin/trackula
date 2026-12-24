@@ -5,7 +5,10 @@ import { useStickyHeight } from './sticky_height.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** @returns {import("preact").JSX.Element} A bar that keeps its height in the page. */
+/**
+ * @returns {import("preact").JSX.Element} A bar that keeps its height in the
+ *     page.
+ */
 function Bar() {
   const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
   useStickyHeight(ref);

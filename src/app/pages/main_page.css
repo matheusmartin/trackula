@@ -1,4 +1,5 @@
-/* main_page.jsx: the notices, the group chips and the view, in a column with a space of 12 px. */
+/* main_page.jsx: the notices, the group chips and the view, in a column with a
+   space of 12 px. */
 .main-page {
   display: flex;
   flex-direction: column;
@@ -6,7 +7,8 @@
   min-inline-size: 0;
 }
 
-/* The chips have a touch target of 48 px: 8 px above and below the chips of 32 px. */
+/* The chips have a touch target of 48 px: 8 px above and below the chips of 32
+   px. */
 .main-page > .group-chips {
   padding-block: var(--space-2);
 }

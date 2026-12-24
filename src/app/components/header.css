@@ -10,9 +10,14 @@
   padding: env(safe-area-inset-top, 0px) var(--space-3) 0;
   color: var(--on-action);
   background-color: var(--header-end);
-  /* The gradient goes from the top-left corner to the bottom-right corner: on the wide bar, the angle of its
-     diagonal. The first value is for browsers without atan2(). */
-  background-image: linear-gradient(97deg, var(--header-start), var(--header-end));
+  /* The gradient goes from the top-left corner to the bottom-right corner: on
+     the wide bar, the angle of its diagonal. The first value is for browsers
+     without atan2(). */
+  background-image: linear-gradient(
+    97deg,
+    var(--header-start),
+    var(--header-end)
+  );
   background-image: linear-gradient(
     calc(90deg + atan2(var(--app-bar-height), 100vw)),
     var(--header-start),
@@ -47,7 +52,8 @@
   outline-color: var(--on-action);
 }
 
-/* The progress circle in place of the reload button: 24 px with a line of 3 px, in a box of 48 px. */
+/* The progress circle in place of the reload button: 24 px with a line of 3 px,
+   in a box of 48 px. */
 .app-bar-progress {
   flex: none;
   display: inline-flex;
@@ -64,8 +70,8 @@
   color: var(--on-action);
 }
 
-/* The "More" menu: a Material 3 menu, below the button, at its right edge. It is on a surface of
-   the theme, not on the gradient. */
+/* The "More" menu: a Material 3 menu, below the button, at its right edge. It
+   is on a surface of the theme, not on the gradient. */
 .account-menu {
   position: relative;
   flex: none;

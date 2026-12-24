@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/preact';
 import { useState } from 'preact/hooks';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { pickEmoji } from '../testing/pick_emoji.js';
@@ -48,7 +54,9 @@ describe('EmojiPicker', () => {
     const icons = showPicker();
     await pickEmoji('droplet');
     expect(icons).toEqual(['💧']);
-    expect(screen.getByRole('button', { name: 'droplet', pressed: true })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'droplet', pressed: true }),
+    ).toBeTruthy();
   });
 
   test('an emoji with skin tones has the default tone', async () => {
@@ -81,7 +89,9 @@ describe('EmojiPicker', () => {
   test('the grid is one stop of the Tab key, and the arrow keys move the focus', async () => {
     showPicker('😃');
     const grid = await screen.findByRole('group', { name: 'Emojis' });
-    const smiley = within(grid).getByRole('button', { name: 'grinning face with big eyes' });
+    const smiley = within(grid).getByRole('button', {
+      name: 'grinning face with big eyes',
+    });
     expect(
       within(grid)
         .getAllByRole('button')
@@ -91,7 +101,9 @@ describe('EmojiPicker', () => {
     smiley.focus();
     fireEvent.keyDown(smiley, { key: 'ArrowRight' });
 
-    const next = within(grid).getByRole('button', { name: 'grinning face with smiling eyes' });
+    const next = within(grid).getByRole('button', {
+      name: 'grinning face with smiling eyes',
+    });
     expect(document.activeElement).toBe(next);
     expect(next.tabIndex).toBe(0);
     expect(smiley.tabIndex).toBe(-1);

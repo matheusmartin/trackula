@@ -12,20 +12,28 @@ afterEach(cleanup);
 const today = Day.of(2026, 10, 3);
 
 /**
- * The points of a check metric with `values` from 1 Oct to today: 1 for a day that reaches the goal.
+ * The points of a check metric with `values` from 1 Oct to today: 1 for a day
+ * that reaches the goal.
  * @param {Map<DayType, number>} values
  * @param {boolean} goalIsYes
  * @returns {Map<DayType, number>}
  */
 function pointsOf(values, goalIsYes) {
-  return new Map(daysBetween(Day.of(2026, 10, 1), today).map((d) => [d, values.has(d) === goalIsYes ? 1 : 0]));
+  return new Map(
+    daysBetween(Day.of(2026, 10, 1), today).map((d) => [
+      d,
+      values.has(d) === goalIsYes ? 1 : 0,
+    ]),
+  );
 }
 
 describe('MetricCharts', () => {
   test('the charts of a metric without values say what to do', () => {
     render(
       <MetricCharts
-        metric={new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' })}
+        metric={
+          new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' })
+        }
         window={new ZoomWindow(ZoomStep.entries[0], today, today)}
         values={new Map()}
         points={new Map()}
@@ -43,7 +51,9 @@ describe('MetricCharts', () => {
     ]);
     render(
       <MetricCharts
-        metric={new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' })}
+        metric={
+          new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' })
+        }
         window={new ZoomWindow(ZoomStep.WEEK1, Day.of(2026, 10, 1), today)}
         values={values}
         points={pointsOf(values, true)}
@@ -52,7 +62,12 @@ describe('MetricCharts', () => {
     expect(screen.getByTitle('checked days: 2')).toBeTruthy();
     expect(screen.getByTitle('current streak: 1 day')).toBeTruthy();
     expect(screen.getByTitle('longest streak: 1 day')).toBeTruthy();
-    for (const title of ['Check rate', 'Strength (%)', 'Weekday pattern', 'Streak lengths']) {
+    for (const title of [
+      'Check rate',
+      'Strength (%)',
+      'Weekday pattern',
+      'Streak lengths',
+    ]) {
       expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     }
   });
@@ -60,7 +75,9 @@ describe('MetricCharts', () => {
   test('today without x does not count: today is not over', () => {
     render(
       <MetricCharts
-        metric={new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' })}
+        metric={
+          new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' })
+        }
         window={new ZoomWindow(ZoomStep.WEEK1, Day.of(2026, 10, 1), today)}
         values={new Map([[Day.of(2026, 10, 1), 1]])}
         points={pointsOf(new Map([[Day.of(2026, 10, 1), 1]]), true)}
@@ -71,11 +88,19 @@ describe('MetricCharts', () => {
   });
 
   test('with the goal no, the streaks and the strength count the days without x', () => {
-    // Coffee on 1 Oct only. 2 Oct and today have no x: today is not over, so the streak has 2 Oct only.
+    // Coffee on 1 Oct only. 2 Oct and today have no x: today is not over, so
+    // the streak has 2 Oct only.
     const values = new Map([[Day.of(2026, 10, 1), 1]]);
     render(
       <MetricCharts
-        metric={new CheckMetric({ id: 'coffee', name: 'Coffee', icon: 'coffee', goalIsYes: false })}
+        metric={
+          new CheckMetric({
+            id: 'coffee',
+            name: 'Coffee',
+            icon: 'coffee',
+            goalIsYes: false,
+          })
+        }
         window={new ZoomWindow(ZoomStep.WEEK1, Day.of(2026, 10, 1), today)}
         values={values}
         points={pointsOf(values, false)}
@@ -84,7 +109,11 @@ describe('MetricCharts', () => {
     expect(screen.getByTitle('checked days: 1')).toBeTruthy();
     expect(screen.getByTitle('current streak without x: 1 day')).toBeTruthy();
     expect(screen.getByTitle('longest streak without x: 1 day')).toBeTruthy();
-    expect(screen.getByText('It goes up on days without x and down on the other days.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'It goes up on days without x and down on the other days.',
+      ),
+    ).toBeTruthy();
   });
 
   test('the best day of a count metric has its date in the small line', () => {

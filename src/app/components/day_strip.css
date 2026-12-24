@@ -1,4 +1,5 @@
-/* day_strip.jsx: thin bars for the days, a box on the period, and the month names below. */
+/* day_strip.jsx: thin bars for the days, a box on the period, and the month
+   names below. */
 .day-strip {
   display: flex;
   flex-direction: column;

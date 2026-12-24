@@ -1,4 +1,5 @@
-/* metric_charts.jsx: the key numbers and the chart grid in a column, or the card of a metric with no values. */
+/* metric_charts.jsx: the key numbers and the chart grid in a column, or the
+   card of a metric with no values. */
 .metric-charts {
   display: flex;
   flex-direction: column;

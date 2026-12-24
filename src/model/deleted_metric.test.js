@@ -18,8 +18,13 @@ describe('DeletedMetric', () => {
   });
 
   test('a deleted metric without values is not check, and a duplicate column counts once', () => {
-    const log = rows(['date', 'walk', 'walk'], [Day.of(2026, 9, 29).serial, '', 'x']);
-    expect(deletedMetrics(log, new Set())).toEqual([{ id: 'walk', values: 0, lastDay: null, isCheck: false }]);
+    const log = rows(
+      ['date', 'walk', 'walk'],
+      [Day.of(2026, 9, 29).serial, '', 'x'],
+    );
+    expect(deletedMetrics(log, new Set())).toEqual([
+      { id: 'walk', values: 0, lastDay: null, isCheck: false },
+    ]);
   });
 
   test('an empty log has no deleted metrics', () => {

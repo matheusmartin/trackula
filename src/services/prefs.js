@@ -16,8 +16,8 @@ export function readPref(key) {
 }
 
 /**
- * Sets the setting `key` to `value`. A null `value` removes the setting. If storage is blocked, the setting is lost
- * after a reload.
+ * Sets the setting `key` to `value`. A null `value` removes the setting. If
+ * storage is blocked, the setting is lost after a reload.
  * @param {string} key
  * @param {string | null} value
  */

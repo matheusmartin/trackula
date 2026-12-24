@@ -3,14 +3,21 @@ import { Route } from '../model/route.js';
 import { Navigator } from './navigation.js';
 import { FakeHistory } from './testing/fake_platform.js';
 
-/** Waits until the history calls its function of `onChange`, as the browser does after a back. */
+/**
+ * Waits until the history calls its function of `onChange`, as the browser does
+ * after a back.
+ */
 async function afterBack() {
   await Promise.resolve();
 }
 
 describe('Navigator', () => {
   test('starts on the screen of the address', () => {
-    expect(new Navigator(new FakeHistory('#/metric/weight')).route.equals(Route.metric('weight'))).toBe(true);
+    expect(
+      new Navigator(new FakeHistory('#/metric/weight')).route.equals(
+        Route.metric('weight'),
+      ),
+    ).toBe(true);
     expect(new Navigator(new FakeHistory('')).route).toBe(Route.TODAY);
   });
 

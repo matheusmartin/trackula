@@ -1,4 +1,5 @@
-// The key numbers and the charts of the score in the time window of the Score screen.
+// The key numbers and the charts of the score in the time window of the Score
+// screen.
 import { useMemo, useState } from 'preact/hooks';
 import { monthOf } from '../../model/day.js';
 import {
@@ -26,7 +27,12 @@ import {
   weekMondays,
   weeklyAverages,
 } from '../../model/score_stats.js';
-import { STRENGTH_WEIGHT, bestWeekday, countStats, strength } from '../../model/stats.js';
+import {
+  STRENGTH_WEIGHT,
+  bestWeekday,
+  countStats,
+  strength,
+} from '../../model/stats.js';
 import { Aggregate, BarUnit, barStart } from '../../model/zoom.js';
 import { ChartGrid, KeyNumbers } from './chart_parts.jsx';
 import { BarChart, LineChart, StackedBarChart } from './charts.jsx';
@@ -46,12 +52,14 @@ import './metric_charts.css';
 const NO_POINTS = /** @type {Map<string, Map<Day, number>>} */ (new Map());
 
 /**
- * The parts of the score in the week and month tables: the groups with 2 or more groups, else the metrics.
+ * The parts of the score in the week and month tables: the groups with 2 or
+ * more groups, else the metrics.
  */
 class ScoreParts {
   /**
    * @param {string} noun "group" or "metric".
-   * @param {Map<string, Map<Day, number>>} scores The score of each part by day, from 0 to 100, by part id.
+   * @param {Map<string, Map<Day, number>>} scores The score of each part by
+   *     day, from 0 to 100, by part id.
    * @param {Map<string, string>} names The name of each part, by part id.
    */
   constructor(noun, scores, names) {
@@ -72,8 +80,8 @@ class ScoreParts {
 }
 
 /**
- * The score of each of `groups` if there are 2 or more, else the score of each metric of `metrics`: its `points` as a
- * percentage.
+ * The score of each of `groups` if there are 2 or more, else the score of each
+ * metric of `metrics`: its `points` as a percentage.
  * @param {Metric[]} metrics
  * @param {string[]} groups
  * @param {Map<string, Map<Day, number>>} points
@@ -88,28 +96,50 @@ function scoreParts(metrics, groups, points) {
     );
   }
   const scores = new Map(
-    [...points].map(([id, byDay]) => [id, new Map([...byDay].map(([d, p]) => [d, withoutFloatNoise(100 * p)]))]),
+    [...points].map(([id, byDay]) => [
+      id,
+      new Map([...byDay].map(([d, p]) => [d, withoutFloatNoise(100 * p)])),
+    ]),
   );
-  return new ScoreParts('metric', scores, new Map(metrics.map((m) => [m.id, m.name])));
+  return new ScoreParts(
+    'metric',
+    scores,
+    new Map(metrics.map((m) => [m.id, m.name])),
+  );
 }
 
 /**
- * The key numbers and the charts of the score in the time `window` of the Score view. See {@link ScoreContent}.
+ * The key numbers and the charts of the score in the time `window` of the Score
+ * view. See {@link ScoreContent}.
  * @param {object} props
  * @param {ZoomWindow} props.window
  * @param {Map<Day, number>} props.values The score of each day with a score.
  * @param {Metric[]} props.scoreMetrics The metrics of the score.
- * @param {Map<string, Map<Day, number>>} props.points The points of each metric by metric id. See `pointsByMetric`.
- * @param {((bar: ZoomBar) => void) | null} [props.onBar] A click on a bar of "Average per day" calls it. Default: null.
+ * @param {Map<string, Map<Day, number>>} props.points The points of each metric
+ *     by metric id. See `pointsByMetric`.
+ * @param {((bar: ZoomBar) => void) | null} [props.onBar] A click on a bar of
+ *     "Average per day" calls it. Default: null.
  * @returns {JSX.Element}
  */
-export function ScoreCharts({ window, values, scoreMetrics, points, onBar = null }) {
+export function ScoreCharts({
+  window,
+  values,
+  scoreMetrics,
+  points,
+  onBar = null,
+}) {
   return (
     <div class="metric-charts">
       {values.size === 0 ? (
         <NoData score />
       ) : (
-        <ScoreContent window={window} values={values} scoreMetrics={scoreMetrics} points={points} onBar={onBar} />
+        <ScoreContent
+          window={window}
+          values={values}
+          scoreMetrics={scoreMetrics}
+          points={points}
+          onBar={onBar}
+        />
       )}
     </div>
   );
@@ -125,15 +155,18 @@ function scoreText(value) {
 }
 
 /**
- * The numbers and charts of the score. Each one answers one question: how the score changes over time, how strong the
- * habits are, how each group or metric changes from week to week or from month to month (one table with a switch),
- * and which weekdays are good.
- * The month calendar below the charts shows the score of each day (see `ScoreCalendar`). The score of a day is a
- * percentage from 0 to 100, so the charts show averages, not totals.
+ * The numbers and charts of the score. Each one answers one question: how the
+ * score changes over time, how strong the habits are, how each group or metric
+ * changes from week to week or from month to month (one table with a switch),
+ * and which weekdays are good. The month calendar below the charts shows the
+ * score of each day (see `ScoreCalendar`). The score of a day is a percentage
+ * from 0 to 100, so the charts show averages, not totals.
  *
- * - `values`: the score of each day. The change compares the first half of the window with the second half.
- * - `scoreMetrics`, `points`: the metrics of the score, and the points of each metric. With metrics of 2 or more
- *   groups, the table is by group, and the weekday bars show the part of each group. Else the table is by metric.
+ * - `values`: the score of each day. The change compares the first half of the
+ *   window with the second half.
+ * - `scoreMetrics`, `points`: the metrics of the score, and the points of each
+ *   metric. With metrics of 2 or more groups, the table is by group, and the
+ *   weekday bars show the part of each group. Else the table is by metric.
  * @param {object} props
  * @param {ZoomWindow} props.window
  * @param {Map<Day, number>} props.values
@@ -149,14 +182,21 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
   const previous = countStats(values, firstHalf).average;
   const best = stats.best;
   const weekday = bestWeekday(stats.weekdayAverages);
-  // The groups and the parts change only with the data, not when the window moves.
+  // The groups and the parts change only with the data, not when the window
+  // moves.
   const groups = useMemo(
-    () => [...new Set(scoreMetrics.filter((m) => points.has(m.id)).map(groupOf))],
+    () => [
+      ...new Set(scoreMetrics.filter((m) => points.has(m.id)).map(groupOf)),
+    ],
     [scoreMetrics, points],
   );
-  const parts = useMemo(() => scoreParts(scoreMetrics, groups, points), [scoreMetrics, groups, points]);
+  const parts = useMemo(
+    () => scoreParts(scoreMetrics, groups, points),
+    [scoreMetrics, groups, points],
+  );
   const partsOfGroups = useMemo(
-    () => (groups.length >= 2 ? groupParts(scoreMetrics, groups, points) : NO_POINTS),
+    () =>
+      groups.length >= 2 ? groupParts(scoreMetrics, groups, points) : NO_POINTS,
     [scoreMetrics, groups, points],
   );
   const perDay = stats.average;
@@ -165,8 +205,16 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
       <KeyNumbers
         items={[
           ['per day', perDay == null ? '–' : scoreText(perDay)],
-          ['change', average != null && previous != null ? formatScoreChange(average - previous) : '–'],
-          [dayLabel('best day', best?.day ?? null, window.today), best == null ? '–' : scoreText(best.value)],
+          [
+            'change',
+            average != null && previous != null
+              ? formatScoreChange(average - previous)
+              : '–',
+          ],
+          [
+            dayLabel('best day', best?.day ?? null, window.today),
+            best == null ? '–' : scoreText(best.value),
+          ],
           [
             'best weekday',
             weekday == null
@@ -196,18 +244,32 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
                   `moves it ${formatPercent(STRENGTH_WEIGHT)} of the way to that score.`
                 }
                 days={window.days}
-                values={strength(new Map([...values].map(([d, v]) => [d, v / 100])), window.days).map((s) => s * 100)}
+                values={strength(
+                  new Map([...values].map(([d, v]) => [d, v / 100])),
+                  window.days,
+                ).map((s) => s * 100)}
                 dots={false}
                 decimals={0}
                 range={[0, 100]}
               />
             ),
           },
-          { key: 'table', wide: true, content: () => <ScoreTable parts={parts} window={window} /> },
+          {
+            key: 'table',
+            wide: true,
+            content: () => <ScoreTable parts={parts} window={window} />,
+          },
           {
             key: 'weekdays',
             wide: true,
-            content: () => <WeekdayAverages values={values} window={window} stats={stats} groupParts={partsOfGroups} />,
+            content: () => (
+              <WeekdayAverages
+                values={values}
+                window={window}
+                stats={stats}
+                groupParts={partsOfGroups}
+              />
+            ),
           },
         ]}
       />
@@ -216,12 +278,15 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
 }
 
 /**
- * The week of the window end: "this week" if the window ends today, else for example "the week of 5 Oct".
+ * The week of the window end: "this week" if the window ends today, else for
+ * example "the week of 5 Oct".
  * @param {ZoomWindow} window
  * @returns {string}
  */
 function weekName(window) {
-  return window.atEnd ? 'this week' : `the week of ${dayText(barStart(window.to, BarUnit.WEEK), window.today)}`;
+  return window.atEnd
+    ? 'this week'
+    : `the week of ${dayText(barStart(window.to, BarUnit.WEEK), window.today)}`;
 }
 
 /** The columns of the score table: weeks or months. */
@@ -231,11 +296,14 @@ const TABLE_SPANS = [
 ];
 
 /**
- * The average score of each part of the score (each group, or each metric of one group) in columns of time. The
- * switch in the title row selects the columns. The colour of a cell shows the change from the column before.
+ * The average score of each part of the score (each group, or each metric of
+ * one group) in columns of time. The switch in the title row selects the
+ * columns. The colour of a cell shows the change from the column before.
  *
- * - Week: the week of the window end and the 4 weeks before, on the same weekdays. See `weeklyAverages`.
- * - Month: the month of the window end, up to the window end, and the 3 months before. See `monthlyAverages`.
+ * - Week: the week of the window end and the 4 weeks before, on the same
+ *   weekdays. See `weeklyAverages`.
+ * - Month: the month of the window end, up to the window end, and the 3 months
+ *   before. See `monthlyAverages`.
  * @param {object} props
  * @param {ScoreParts} props.parts
  * @param {ZoomWindow} props.window
@@ -245,7 +313,12 @@ function ScoreTable({ parts, window }) {
   const [span, setSpan] = useState('week');
   const title = `Score by ${parts.noun}`;
   const action = (
-    <SegmentedButtons label="Columns of the table" segments={TABLE_SPANS} selected={span} onSelect={setSpan} />
+    <SegmentedButtons
+      label="Columns of the table"
+      segments={TABLE_SPANS}
+      selected={span}
+      onSelect={setSpan}
+    />
   );
   if (span === 'week') {
     const weekly = weeklyAverages(parts.scores, window.to, COMPARED_WEEKS);
@@ -274,7 +347,9 @@ function ScoreTable({ parts, window }) {
         `The average score of each ${parts.noun} in ${month} (last column, up to ${dayText(window.to, window.today)}) and in ` +
         `the ${formatNumber(COMPARED_MONTHS)} months before. The colour shows the change from the month before.`
       }
-      columns={monthsUntil(window.to, COMPARED_MONTHS).map((m) => shortMonth(m.month))}
+      columns={monthsUntil(window.to, COMPARED_MONTHS).map((m) =>
+        shortMonth(m.month),
+      )}
       rows={[...monthly].map(([id, perMonth]) => [parts.name(id), perMonth])}
       upLabel="More than the month before"
       downLabel="Less than the month before"
@@ -284,8 +359,9 @@ function ScoreTable({ parts, window }) {
 }
 
 /**
- * The average score on each weekday. With 2 or more `groupParts` (see `groupParts`), each bar stacks the parts of the
- * groups, each in the colour of its group with a soft tone, with a legend. See `groupWeekdayParts`.
+ * The average score on each weekday. With 2 or more `groupParts` (see
+ * `groupParts`), each bar stacks the parts of the groups, each in the colour of
+ * its group with a soft tone, with a legend. See `groupWeekdayParts`.
  * @param {object} props
  * @param {Map<Day, number>} props.values
  * @param {ZoomWindow} props.window
@@ -300,7 +376,10 @@ function WeekdayAverages({ values, window, stats, groupParts }) {
       <BarChart
         title={title}
         description="The average score on each weekday, from the days with a score."
-        bars={stats.weekdayAverages.map((average, i) => ({ label: weekdayNames[i], value: average }))}
+        bars={stats.weekdayAverages.map((average, i) => ({
+          label: weekdayNames[i],
+          value: average,
+        }))}
       />
     );
   }
@@ -319,5 +398,8 @@ function WeekdayAverages({ values, window, stats, groupParts }) {
   );
 }
 
-/** The number of group colours of the theme: `--group-1` to `--group-4`, 4 tones of the data colour. */
+/**
+ * The number of group colours of the theme: `--group-1` to `--group-4`, 4 tones
+ * of the data colour.
+ */
 const GROUP_COLOURS = 4;

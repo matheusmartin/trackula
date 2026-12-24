@@ -1,9 +1,13 @@
-// Code checks. Prettier does the format. Run: npm run lint. See CLAUDE.md, "Dependencies between layers".
+// Code checks. Prettier does the format. Run: npm run lint. See CLAUDE.md,
+// "Dependencies between layers".
 import js from '@eslint/js';
 import jsdoc from 'eslint-plugin-jsdoc';
 import globals from 'globals';
 
-/** The browser APIs that `src/data/` can use: it calls the Sheets REST API with `fetch`. They are in Node.js too. */
+/**
+ * The browser APIs that `src/data/` can use: it calls the Sheets REST API with
+ * `fetch`. They are in Node.js too.
+ */
 const fetchGlobals = Object.fromEntries(
   [
     'fetch',
@@ -19,8 +23,10 @@ const fetchGlobals = Object.fromEntries(
 );
 
 /**
- * A rule that lets a layer import only from the listed folders of `src/`, and from no package.
- * @param {string[]} allowed The other layers that this layer can use, for example `["model"]`.
+ * A rule that lets a layer import only from the listed folders of `src/`, and
+ * from no package.
+ * @param {string[]} allowed The other layers that this layer can use, for
+ *     example `["model"]`.
  * @returns {import('eslint').Linter.RuleEntry}
  */
 function onlyImports(allowed) {
@@ -29,7 +35,11 @@ function onlyImports(allowed) {
     'error',
     {
       patterns: [
-        { regex: '^(?![./])', message: 'This layer uses no package. See CLAUDE.md, "Dependencies between layers".' },
+        {
+          regex: '^(?![./])',
+          message:
+            'This layer uses no package. See CLAUDE.md, "Dependencies between layers".',
+        },
         ...others
           .filter((layer) => !allowed.includes(layer))
           .map((layer) => ({
@@ -52,10 +62,17 @@ export default [
       sourceType: 'module',
       parserOptions: { ecmaFeatures: { jsx: true } },
       // The build values of vite.config.js.
-      globals: { ...globals.es2024, __GOOGLE_CLIENT_ID__: 'readonly', __GOOGLE_API_KEY__: 'readonly' },
+      globals: {
+        ...globals.es2024,
+        __GOOGLE_CLIENT_ID__: 'readonly',
+        __GOOGLE_API_KEY__: 'readonly',
+      },
     },
     rules: {
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'prefer-const': 'error',
       'no-var': 'error',
@@ -63,7 +80,11 @@ export default [
         'error',
         {
           publicOnly: true,
-          require: { FunctionDeclaration: true, ClassDeclaration: true, ArrowFunctionExpression: true },
+          require: {
+            FunctionDeclaration: true,
+            ClassDeclaration: true,
+            ArrowFunctionExpression: true,
+          },
         },
       ],
       'jsdoc/require-param': ['error', { checkDestructured: false }],
@@ -77,7 +98,10 @@ export default [
       'jsdoc/reject-any-type': 'off',
     },
   },
-  { files: ['src/model/**'], rules: { 'no-restricted-imports': onlyImports([]) } },
+  {
+    files: ['src/model/**'],
+    rules: { 'no-restricted-imports': onlyImports([]) },
+  },
   {
     files: ['src/data/**'],
     languageOptions: { globals: fetchGlobals },
@@ -94,7 +118,13 @@ export default [
     files: ['src/**/*.test.{js,jsx}', 'src/**/testing/**'],
     rules: { 'no-restricted-imports': 'off', 'jsdoc/require-jsdoc': 'off' },
   },
-  { files: ['*.config.js', 'scripts/**'], languageOptions: { globals: globals.node } },
+  {
+    files: ['*.config.js', 'scripts/**'],
+    languageOptions: { globals: globals.node },
+  },
   // The scripts that index.html loads as they are.
-  { files: ['public/**/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
+  {
+    files: ['public/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: globals.browser },
+  },
 ];

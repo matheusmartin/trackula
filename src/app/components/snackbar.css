@@ -1,4 +1,5 @@
-/* snackbar.jsx: the message of a write, with its Undo button. See docs/design.md. */
+/* snackbar.jsx: the message of a write, with its Undo button. See
+   docs/design.md. */
 .app-snackbar {
   display: flex;
   align-items: center;

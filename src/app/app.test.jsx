@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/preact';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Config } from '../services/config.js';
 import { App } from './app.jsx';
@@ -13,7 +19,9 @@ const EXPIRED_TEXT = 'Google access lasts 1 hour. Sign in again to continue.';
 
 afterEach(cleanup);
 
-/** Waits until the main page shows the data of the sheet: the metric "Weight". */
+/**
+ * Waits until the main page shows the data of the sheet: the metric "Weight".
+ */
 async function waitForMainPage() {
   await screen.findAllByText('Weight', {}, { timeout: TIMEOUT });
 }
@@ -40,7 +48,9 @@ describe('App', () => {
   test('without the Google values, the app asks for them', () => {
     render(<App platform={new FakePlatform({ config: new Config('', '') })} />);
     expect(
-      screen.getByText('Set GOOGLE_CLIENT_ID and GOOGLE_API_KEY in config.env. See docs/development.md.'),
+      screen.getByText(
+        'Set GOOGLE_CLIENT_ID and GOOGLE_API_KEY in config.env. See docs/development.md.',
+      ),
     ).toBeTruthy();
     expect(screen.queryByText('Sign in with Google')).toBeNull();
   });
@@ -49,7 +59,11 @@ describe('App', () => {
     const platform = new FakePlatform();
     render(<App platform={platform} />);
     expect(screen.getByRole('heading', { name: 'Trackula' })).toBeTruthy();
-    expect(screen.getByText('Record your habits and numbers each day, and see your score.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Record your habits and numbers each day, and see your score.',
+      ),
+    ).toBeTruthy();
 
     click('Sign in with Google');
     await screen.findByRole('heading', { name: 'Choose a sheet' });
@@ -57,7 +71,10 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
 
     click('Choose sheet');
-    await waitFor(() => expect(platform.readPref('spreadsheetId')).toBe('sheet-1'), { timeout: TIMEOUT });
+    await waitFor(
+      () => expect(platform.readPref('spreadsheetId')).toBe('sheet-1'),
+      { timeout: TIMEOUT },
+    );
     expect(platform.session.prepared).toEqual(['sheet-1']);
     await waitForMainPage();
     expect(screen.getByText('Days')).toBeTruthy();
@@ -98,10 +115,17 @@ describe('App', () => {
   });
 
   test('the address opens its screen after the sign-in, and Back without a screen before shows its parent', async () => {
-    const platform = new FakePlatform({ savedSpreadsheetId: 'sheet-1', hash: '#/metric/weight' });
+    const platform = new FakePlatform({
+      savedSpreadsheetId: 'sheet-1',
+      hash: '#/metric/weight',
+    });
     render(<App platform={platform} />);
     click('Sign in with Google');
-    await screen.findByRole('heading', { name: 'Days', level: 3 }, { timeout: TIMEOUT });
+    await screen.findByRole(
+      'heading',
+      { name: 'Days', level: 3 },
+      { timeout: TIMEOUT },
+    );
     expect(screen.queryByRole('navigation', { name: 'Views' })).toBeNull();
 
     click('Back');
@@ -138,7 +162,8 @@ describe('App', () => {
     click('Reload');
     await screen.findByText(EXPIRED_TEXT);
 
-    // The second sign-in keeps the account: no account selection. It gives a new token.
+    // The second sign-in keeps the account: no account selection. It gives a
+    // new token.
     platform.session.expired = false;
     click('Sign in with Google');
     await waitForMainPage();
@@ -165,23 +190,34 @@ describe('App', () => {
 
     click('Reload');
 
-    await waitFor(() => expect(platform.session.countingStore.loads).toBe(loads + 1), { timeout: TIMEOUT });
+    await waitFor(
+      () => expect(platform.session.countingStore.loads).toBe(loads + 1),
+      { timeout: TIMEOUT },
+    );
     await screen.findByRole('button', { name: 'Reload' });
   });
 
   test('the main page shows each view once in the navigation', async () => {
     await signInToMainPage(new FakePlatform({ savedSpreadsheetId: 'sheet-1' }));
-    for (const label of ['Today', 'Days', 'Score']) expect(screen.getAllByText(label)).toHaveLength(1);
+    for (const label of ['Today', 'Days', 'Score']) {
+      expect(screen.getAllByText(label)).toHaveLength(1);
+    }
   });
 
   test('a view of the navigation is the current page after a click', async () => {
     await signInToMainPage(new FakePlatform({ savedSpreadsheetId: 'sheet-1' }));
     const views = screen.getByRole('navigation', { name: 'Views' });
-    expect(views.querySelector('[aria-current="page"]')?.textContent).toContain('Today');
+    expect(views.querySelector('[aria-current="page"]')?.textContent).toContain(
+      'Today',
+    );
 
     click('Days');
 
-    await waitFor(() => expect(views.querySelector('[aria-current="page"]')?.textContent).toContain('Days'));
+    await waitFor(() =>
+      expect(
+        views.querySelector('[aria-current="page"]')?.textContent,
+      ).toContain('Days'),
+    );
   });
 
   test('the app bar shows a progress circle in place of the reload button while the data loads', async () => {

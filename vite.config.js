@@ -4,8 +4,9 @@ import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 
 /**
- * The build values: from the environment variables, else from `config.env`. Empty if they are missing: then the app
- * shows a message and does not start the sign-in. They are public in the built app.
+ * The build values: from the environment variables, else from `config.env`.
+ * Empty if they are missing: then the app shows a message and does not start
+ * the sign-in. They are public in the built app.
  * @param {string} name The name of the value, for example `GOOGLE_CLIENT_ID`.
  * @returns {string} The value, or an empty text.
  */
@@ -21,7 +22,8 @@ function buildValue(name) {
 }
 
 export default defineConfig({
-  // Relative paths: the app can be in a folder of the site, for example on GitHub Pages.
+  // Relative paths: the app can be in a folder of the site, for example on
+  // GitHub Pages.
   base: './',
   plugins: [preact()],
   define: {
@@ -33,11 +35,19 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: 'logic', include: ['src/{model,data,services}/**/*.test.js'], environment: 'node' },
+        test: {
+          name: 'logic',
+          include: ['src/{model,data,services}/**/*.test.js'],
+          environment: 'node',
+        },
       },
       {
         extends: true,
-        test: { name: 'ui', include: ['src/app/**/*.test.{js,jsx}'], environment: 'happy-dom' },
+        test: {
+          name: 'ui',
+          include: ['src/app/**/*.test.{js,jsx}'],
+          environment: 'happy-dom',
+        },
       },
     ],
   },
