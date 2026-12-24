@@ -322,7 +322,7 @@ export class ZoomWindow {
    * @param {Day} day
    * @returns {Day | null}
    */
-  endCenteredOn(day) {
+  endCentredOn(day) {
     const count = this.#toIndex - this.#fromIndex;
     const index = this.allStarts.indexOf(barStart(day, this.unit));
     return this.#endAt(clamp(index + 1 + Math.trunc(count / 2), count, this.allStarts.length));

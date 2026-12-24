@@ -34,24 +34,24 @@ export function shortMonth(month) {
 }
 
 /**
- * The short month and the day of `day`. Example: "Sep 28".
+ * The day and the short month of `day`. Example: "28 Sep".
  * @param {Day} day
  * @returns {string}
  */
 export function shortDay(day) {
-  return `${shortMonth(day.month)} ${day.day}`;
+  return `${day.day} ${shortMonth(day.month)}`;
 }
 
 /**
- * The text of a day alone: the short month and the day, and the year only if it is not the year of `today`.
- * Examples, with today in 2026: "Sep 28", "Dec 30, 2025". A period or a bar label gives its own year: see
+ * The text of a day alone: the day and the short month, and the year only if it is not the year of `today`.
+ * Examples, with today in 2026: "28 Sep", "30 Dec 2025". A period or a bar label gives its own year: see
  * {@link formatDateRange} and {@link barLabel}.
  * @param {Day} day
  * @param {Day} today
  * @returns {string}
  */
 export function dayText(day, today) {
-  return day.year === today.year ? shortDay(day) : `${shortDay(day)}, ${day.year}`;
+  return day.year === today.year ? shortDay(day) : `${shortDay(day)} ${day.year}`;
 }
 
 /**
@@ -110,7 +110,7 @@ export function formatFixed(value, decimals) {
 }
 
 /**
- * The text of the value `x` of a check metric. Examples: "Meditate: checked on Oct 3.", "checked, 1 point". The sheet
+ * The text of the value `x` of a check metric. Examples: "Meditate: checked on 3 Oct.", "checked, 1 point". The sheet
  * has `x`.
  */
 export const CHECKED = 'checked';
@@ -234,15 +234,15 @@ export function formatPercent(rate) {
 }
 
 /**
- * The days from `from` to `to`. Examples: "Jul 6 – Oct 3, 2026", or "Nov 3, 2025 – Feb 1, 2026" across a year.
+ * The days from `from` to `to`. Examples: "6 Jul – 3 Oct 2026", or "3 Nov 2025 – 1 Feb 2026" across a year.
  * @param {Day} from
  * @param {Day} to
  * @returns {string}
  */
 export function formatDateRange(from, to) {
   return from.year === to.year
-    ? `${shortDay(from)} – ${shortDay(to)}, ${to.year}`
-    : `${shortDay(from)}, ${from.year} – ${shortDay(to)}, ${to.year}`;
+    ? `${shortDay(from)} – ${shortDay(to)} ${to.year}`
+    : `${shortDay(from)} ${from.year} – ${shortDay(to)} ${to.year}`;
 }
 
 /**
@@ -270,7 +270,7 @@ export function monthRangeTitle(first, last) {
 
 /**
  * The labels of `weeks`, the rows of `weekRows`: the first day of each row, with the month on the first row and when
- * the month changes. Example: "Sep 2", "7", "14", "21", "28", "Oct 5".
+ * the month changes. Example: "2 Sep", "7", "14", "21", "28", "5 Oct".
  * @param {(Day | null)[][]} weeks Each row has at least one day.
  * @returns {string[]}
  */
@@ -281,7 +281,7 @@ export function weekLabels(weeks) {
     const d = /** @type {Day} */ (week.find((day) => day !== null));
     if (d.month !== month) {
       month = d.month;
-      return `${shortMonth(d.month)} ${d.day}`;
+      return shortDay(d);
     }
     return `${d.day}`;
   });
@@ -297,9 +297,9 @@ export function quarterOf(month) {
 }
 
 /**
- * The label under a bar that starts on `start`. Examples: "Sep 28" (week), "Sep" or "Jan ’26" (month), "Q3 ’26"
+ * The label under a bar that starts on `start`. Examples: "28 Sep" (week), "Sep" or "Jan ’26" (month), "Q3 ’26"
  * (quarter). A month shows its year in January and on the `first` bar. The apostrophe tells a year from a day:
- * "Feb ’24" is not "Feb 24".
+ * "Feb ’24" is not "24 Feb".
  * @param {Day} start
  * @param {BarUnit} unit
  * @param {boolean} [first] False by default.
@@ -318,7 +318,7 @@ export function barLabel(start, unit, first = false) {
 }
 
 /**
- * The name of a bar that starts on `start`, for a tooltip. Examples: "Week of Sep 28, 2026", "Sep 2026", "Q3 2026".
+ * The name of a bar that starts on `start`, for a tooltip. Examples: "Week of 28 Sep 2026", "Sep 2026", "Q3 2026".
  * @param {Day} start
  * @param {BarUnit} unit
  * @returns {string}
@@ -326,9 +326,9 @@ export function barLabel(start, unit, first = false) {
 export function barTitle(start, unit) {
   switch (unit) {
     case BarUnit.DAY:
-      return `${shortDay(start)}, ${start.year}`;
+      return `${shortDay(start)} ${start.year}`;
     case BarUnit.WEEK:
-      return `Week of ${shortDay(start)}, ${start.year}`;
+      return `Week of ${shortDay(start)} ${start.year}`;
     case BarUnit.MONTH:
       return `${shortMonth(start.month)} ${start.year}`;
     case BarUnit.QUARTER:

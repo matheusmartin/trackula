@@ -36,7 +36,7 @@ const DRAG_SLOP = 6;
  * @param {(metric: Metric) => void} props.onEdit
  * @param {(metric: Metric, up: boolean) => void} props.onMove
  * @param {(metric: Metric, other: Metric) => void} props.onDrop
- * @param {string | null} [props.selected] The id of the metric of the open form, with the selected color. Default:
+ * @param {string | null} [props.selected] The id of the metric of the open form, with the selected colour. Default:
  *   null.
  * @returns {JSX.Element}
  */
@@ -261,7 +261,7 @@ function MetricRow({ metric, busy, isFirst, isLast, hasMouse, selected, onEdit, 
             aria-keyshortcuts="ArrowUp ArrowDown"
             onKeyDown={onHandleKey}
           >
-            <Symbol name="drag_indicator" color="var(--on-surface-variant)" />
+            <Symbol name="drag_indicator" colour="var(--on-surface-variant)" />
           </button>
         ) : (
           <>
@@ -287,7 +287,7 @@ function MetricRow({ metric, busy, isFirst, isLast, hasMouse, selected, onEdit, 
 }
 
 /**
- * A short text in the color of secondary text.
+ * A short text in the colour of secondary text.
  * @param {object} props
  * @param {string} props.text
  * @returns {JSX.Element}

@@ -39,7 +39,7 @@ describe('Zoom', () => {
 
   test('barMonth is the month of the bar in a calendar', () => {
     expect(barMonth(Day.of(2026, 8, 13), BarUnit.DAY)).toEqual({ year: 2026, month: 8 });
-    // The week of Monday Sep 28 has 3 days in September and 4 days in October.
+    // The week of Monday 28 Sep has 3 days in September and 4 days in October.
     expect(barMonth(mon, BarUnit.WEEK)).toEqual({ year: 2026, month: 10 });
     expect(barMonth(Day.of(2026, 8, 31), BarUnit.WEEK)).toEqual({ year: 2026, month: 9 });
     expect(barMonth(Day.of(2026, 8, 1), BarUnit.MONTH)).toEqual({ year: 2026, month: 8 });
@@ -133,9 +133,9 @@ describe('Zoom', () => {
     expect([oldest.from, oldest.atStart]).toEqual([first, true]);
   });
 
-  test('ZoomWindow endCenteredOn puts the day in the middle bar', () => {
+  test('ZoomWindow endCentredOn puts the day in the middle bar', () => {
     const w = new ZoomWindow(ZoomStep.MONTH1, first, today);
-    const c = new ZoomWindow(ZoomStep.MONTH1, first, today, w.endCenteredOn(Day.of(2026, 8, 26)));
+    const c = new ZoomWindow(ZoomStep.MONTH1, first, today, w.endCentredOn(Day.of(2026, 8, 26)));
     expect(c.starts[2]).toBe(Day.of(2026, 8, 24));
   });
 

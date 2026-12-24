@@ -30,9 +30,9 @@ import { Aggregate, BarUnit, barStart } from '../../model/Zoom.js';
 import { ChartGrid, KeyNumbers } from './ChartParts.jsx';
 import { BarChart, LineChart, StackedBarChart } from './Charts.jsx';
 import { ChangeTable } from './CompareCharts.jsx';
-import { groupLabel } from './GroupChips.jsx';
+import { groupLabel } from '../components/GroupChips.jsx';
 import { NoData, timeBarItem, unitName } from './MetricCharts.jsx';
-import { SegmentedButtons } from './SegmentedButtons.jsx';
+import { SegmentedButtons } from '../components/SegmentedButtons.jsx';
 import './MetricCharts.css';
 
 /** @import { JSX } from 'preact' */
@@ -215,7 +215,7 @@ function ScoreContent({ window, values, scoreMetrics, points, onBar }) {
 }
 
 /**
- * The week of the window end: "this week" if the window ends today, else for example "the week of Oct 5".
+ * The week of the window end: "this week" if the window ends today, else for example "the week of 5 Oct".
  * @param {ZoomWindow} window
  * @returns {string}
  */
@@ -231,7 +231,7 @@ const TABLE_SPANS = [
 
 /**
  * The average score of each part of the score (each group, or each metric of one group) in columns of time. The
- * switch in the title row selects the columns. The color of a cell shows the change from the column before.
+ * switch in the title row selects the columns. The colour of a cell shows the change from the column before.
  *
  * - Week: the week of the window end and the 4 weeks before, on the same weekdays. See `weeklyAverages`.
  * - Month: the month of the window end, up to the window end, and the 3 months before. See `monthlyAverages`.
@@ -253,7 +253,7 @@ function ScoreTable({ parts, window }) {
         title={title}
         description={
           `The average score of each ${parts.noun} in ${weekName(window)} (last column) and in the ` +
-          `${formatNumber(COMPARED_WEEKS)} weeks before, on the same weekdays. The color shows the change from the ` +
+          `${formatNumber(COMPARED_WEEKS)} weeks before, on the same weekdays. The colour shows the change from the ` +
           'week before.'
         }
         columns={weekMondays(window.to, COMPARED_WEEKS).map(shortDay)}
@@ -271,7 +271,7 @@ function ScoreTable({ parts, window }) {
       title={title}
       description={
         `The average score of each ${parts.noun} in ${month} (last column, up to ${dayText(window.to, window.today)}) and in ` +
-        `the ${formatNumber(COMPARED_MONTHS)} months before. The color shows the change from the month before.`
+        `the ${formatNumber(COMPARED_MONTHS)} months before. The colour shows the change from the month before.`
       }
       columns={monthsUntil(window.to, COMPARED_MONTHS).map((m) => shortMonth(m.month))}
       rows={[...monthly].map(([id, perMonth]) => [parts.name(id), perMonth])}
@@ -284,7 +284,7 @@ function ScoreTable({ parts, window }) {
 
 /**
  * The average score on each weekday. With 2 or more `groupParts` (see `groupParts`), each bar stacks the parts of the
- * groups, each in the color of its group with a soft tone, with a legend. See `groupWeekdayParts`.
+ * groups, each in the colour of its group with a soft tone, with a legend. See `groupWeekdayParts`.
  * @param {object} props
  * @param {Map<Day, number>} props.values
  * @param {ZoomWindow} props.window
@@ -311,12 +311,12 @@ function WeekdayAverages({ values, window, stats, groupParts }) {
       labels={weekdayNames}
       parts={parts.map(([group, averages], i) => ({
         label: groupLabel(group),
-        color: `var(--group-${(i % GROUP_COLORS) + 1})`,
+        colour: `var(--group-${(i % GROUP_COLOURS) + 1})`,
         values: averages,
       }))}
     />
   );
 }
 
-/** The number of group colors of the theme: `--group-1` to `--group-4`, 4 tones of the data color. */
-const GROUP_COLORS = 4;
+/** The number of group colours of the theme: `--group-1` to `--group-4`, 4 tones of the data colour. */
+const GROUP_COLOURS = 4;

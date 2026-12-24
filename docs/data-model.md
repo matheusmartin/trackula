@@ -218,7 +218,7 @@ Rules:
 |-------|------------------|----------|
 | 1. App validates before it writes | App bugs | Strong. Main protection. |
 | 2. Sheet data validation, mode "Reject input" | Manual edits in the Sheets UI | Medium |
-| 3. App validates when it reads | All other invalid rows | Last defense |
+| 3. App validates when it reads | All other invalid rows | Last defence |
 
 ### Layer 1: app writes
 

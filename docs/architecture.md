@@ -1,7 +1,7 @@
 # Architecture
 
 This file gives the technology of the app, its layers, its project structure and the conventions of the code.
-`docs/product.md` gives the behavior, `docs/design.md` the look and `docs/data-model.md` the sheet format.
+`docs/product.md` gives the behaviour, `docs/design.md` the look and `docs/data-model.md` the sheet format.
 `docs/development.md` gives the commands, the configuration and the deploy, and `CLAUDE.md` the rules for a change.
 
 ## Stack
@@ -12,8 +12,9 @@ This file gives the technology of the app, its layers, its project structure and
 - **UI: Preact 10** with JSX and hooks: function components. No other UI library. The app uses normal HTML elements,
   so the browser gives text selection, find in page, tooltips, the keyboard and screen readers.
 - **Styles: plain CSS.** No CSS framework. `src/app/base.css` gives the base look of the HTML elements, in the cascade
-  layer `base`: a rule of the app replaces a base rule without a more specific selector. `src/app/theme.css` has the
-  tokens, the type classes and the progress circle. Each component has its own CSS file next to it.
+  layer `base`: a rule of the app replaces a base rule without a more specific selector. It also has the
+  type classes and the progress circle. `src/app/tokens.css` has the tokens, and `src/app/themes.css` the colours of the
+  light and the dark theme. Each component has its own CSS file next to it.
 - **Icons: Material Symbols**, in a font that the app serves itself: `src/app/symbols.woff2` (0.33 MB), outlined,
   weight 400. It has only the glyphs of the list in `design/symbols/make.py`. To add an icon, add its name to that list
   and run the script.
@@ -24,9 +25,10 @@ This file gives the technology of the app, its layers, its project structure and
 - **Scroll: the page of the browser.** The app bar stays at the top and the navigation bar at the bottom
   (`position: sticky`).
 - **Charts: SVG.** Each bar, dot and day has a `<title>`, so the browser shows a tooltip.
-- **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `sheets` and `services`, and happy-dom with Testing Library
+- **Build: Vite.** **Tests: Vitest**: Node.js for `model`, `data` and `services`, and happy-dom with Testing Library
   for `app` (the projects `logic` and `ui` in `vite.config.js`). **Checks: ESLint, Prettier and the type check.**
-- **Pictures of `README.md`: Playwright and sharp**, only in `scripts/build-screenshots.js`. The app and the tests do not
+- **Install: a manifest.** The app has no [offline support](#no-offline-support).
+- **Icons and pictures of `README.md`: Playwright and sharp**, only in `scripts/`. The app and the tests do not
   use them.
 - **Hosting: static files.** The deploy (`.github/workflows/deploy.yml`) adds the Content Security Policy to
   `index.html`. It lets the page load code and data only from Google sign-in, the Google Picker and the Sheets API. The
@@ -41,8 +43,8 @@ checks this (`no-restricted-imports` in `eslint.config.js`).
 | Layer | Can use | Has |
 |---|---|---|
 | `src/model/` | nothing: no package, no browser API | The data model, the parsing and the checks of the sheet, the write plans, the score, the statistics, the formats and the routes. |
-| `src/sheets/` | `model`, `fetch` | The `Store` class. `SheetsStore` and `SheetsClient` call the Sheets REST API. |
-| `src/services/` | `model`, `sheets`, browser APIs | The build values (`Config`), Google sign-in (`Session`, `AccessToken`), the Google Picker, browser storage (`Prefs`), the browser history (`History`), today's date, the count input and the double tap logic. |
+| `src/data/` | `model`, `fetch` | The `Store` class. `SheetsStore` and `SheetsClient` call the Sheets REST API. |
+| `src/services/` | `model`, `data`, browser APIs | The build values (`Config`), Google sign-in (`Session`, `AccessToken`), the Google Picker, browser storage (`Prefs`), the browser history (`History`), today's date, the count input and the double tap logic. |
 | `src/app/` | all layers above, Preact | The UI. It gets the browser parts through `Platform`, so the UI tests can use a fake. |
 
 Put logic in `src/model/` when you can: there, a test needs no browser.
@@ -55,7 +57,7 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   the bars over time), `DayBars.js` (the bars of the day strip), `CellFill.js` (the fill of a day cell), `Format.js`
   (the text of the numbers and the dates), `Route.js` (the screens and their addresses), `MainView.js` (the views of
   the navigation and the layouts of the Days view), `Emoji.js` (the list of the emoji picker).
-- `src/sheets/`: `Store.js`, `SheetsStore.js`, `SheetsClient.js`. `testing/FakeSheets.js`: an in-memory sheet for the
+- `src/data/`: `Store.js`, `SheetsStore.js`, `SheetsClient.js`. `testing/FakeSheets.js`: an in-memory sheet for the
   tests of `SheetsStore`. `testing/SampleStore.js`: a store with sample metrics and 120 days of sample values in
   memory, for the UI tests.
 - `src/services/`: one file for each service.
@@ -65,16 +67,19 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
   - `pages/`: `MainPage.jsx` shows the screen of the address: the views of the navigation, `MetricDetail.jsx`,
     `ScorePage.jsx` and `MetricsPage.jsx` with `MetricList.jsx` and `MetricForm.jsx`. `SheetData.js` (`useSheetData`)
     loads the sheet and does the writes for it. `SignInPage.jsx` and `SetupPage.jsx`.
-  - `components/`: the shared components (see "Components" in `docs/design.md`) and the charts.
-  - `base.css`, `theme.css`, `roboto.css`, `symbols.woff2`.
-- `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, the manifest and
-  the scripts that the page loads as they are (`splash.js`, `register-sw.js`). `web/sw.js`: the service worker
-  template.
-- `design/`: the scripts that make the logo files, the icon font and the emoji list.
+  - `components/`: the shared components (see "Components" in `docs/design.md`).
+  - `charts/`: the charts and their cards. `ChartParts.jsx` has the parts that they share, `Charts.jsx` the bar and line
+    charts, and `MetricCharts.jsx` and `ScoreCharts.jsx` the charts of a screen.
+  - `tokens.css`, `themes.css`, `base.css`, `roboto.css`, `symbols.woff2`.
+- `index.html`: the page, with a start screen while the browser loads the app. `public/`: the icons, and the script that
+  the page loads as it is (`splash.js`), the manifest, and `sw.js` (see [No offline support](#no-offline-support)).
+- `design/`: the scripts that make the icon font and the emoji list, and the logo files. `logo/word.svg` is the word
+  "Trackula" as a shape.
+- `scripts/build-icons.js`: makes the icons in `public/` and the logo files from `public/logo.svg`.
 - `scripts/build-screenshots.js`: makes the pictures of `README.md` in `docs/images/`. It runs the app with
   `FakePlatform`.
 - `package.json` and `package-lock.json`: the packages, with exact versions. `vite.config.js`: the build, the
-  development server, the service worker and the test settings. `eslint.config.js`, `.prettierrc.json` and
+  development server and the test settings. `eslint.config.js`, `.prettierrc.json` and
   `tsconfig.json`: the checks.
 
 ## Data flow
@@ -91,18 +96,17 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 - The reload button of the app bar adds 1 to `reloads` in the App. `useSheetData` loads the sheet again at each new
   number.
 
-## Service worker
+## No offline support
 
-- `web/sw.js` is a template: the production build writes `dist/sw.js` with the list of the app files, because the
-  names of the code, style and font files change with each build. See `serviceWorker` in `vite.config.js`.
-- It uses the network first and keeps the last good copy of each app file. Each build has its own cache, and a new
-  build deletes the caches of the old builds. Google sign-in, the Picker and the Sheets API do not go through it.
-- It ignores the `Vary` header when it gives a file from its cache: the page loads its script and its style with
-  `crossorigin`, and a server can answer them with `Vary: Origin`.
-- `public/register-sw.js` does not register it on `localhost`, so the development server always gives new files.
+- The app has no service worker and keeps no files, so it always comes from the network and does not open offline.
+- You can still install it: `public/manifest.webmanifest` gives its name and its icons.
+- Until December 2026 the app had a service worker. `public/sw.js` removes it from the browsers that still have it. No
+  page registers this file. Do not delete it: those browsers would keep the old service worker.
 
 ## Code conventions
 
+- The names of the files in `src/` are in PascalCase, as in `CellFill.js`. The CSS files that have no component
+  (`tokens.css`, `themes.css`, `base.css`, `roboto.css`) are in lowercase, and `main.jsx` too.
 - Use `null` for "no value", not `undefined`.
 - `Day` (`src/model/Day.js`): there is one object for each date, from `Day.of`, `Day.tryParse` or the other static
   functions, never from `new`. So `===` compares days, and a day can be a `Map` key. Compare with `isBefore` and

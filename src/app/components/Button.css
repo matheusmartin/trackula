@@ -25,7 +25,7 @@
   min-block-size: 48px;
 }
 
-/* The colors of the text (and of the outline). */
+/* The colours of the text (and of the outline). */
 :where(.button-tone-primary) {
   color: var(--primary);
 }
@@ -92,7 +92,7 @@
   padding: 0 var(--space-3);
 }
 
-/* The disabled text of Material 3: the text color at 38%. */
+/* The disabled text of Material 3: the text colour at 38%. */
 :where(.button-text:disabled, .button-outlined:disabled, .button-filled:disabled) {
   color: color-mix(in srgb, var(--on-surface) 38%, transparent);
 }

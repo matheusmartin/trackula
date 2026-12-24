@@ -4,7 +4,7 @@ import { monthOf } from '../../model/Day.js';
 import { formatScore } from '../../model/Format.js';
 import { defaultStepIndex } from '../../model/Zoom.js';
 import { useElementWidth } from '../components/ElementWidth.js';
-import { ScoreCharts } from '../components/ScoreCharts.jsx';
+import { ScoreCharts } from '../charts/ScoreCharts.jsx';
 import { ChartsArea, PeriodBar, useBarTap, usePeriod } from '../components/Period.jsx';
 import { ScoreCalendar } from '../components/ScoreCalendar.jsx';
 import { WIDE_CONTENT } from '../components/Sizes.js';
@@ -42,7 +42,7 @@ export function ScorePage({ title, scores, today, metrics, points }) {
       <div class="metric-detail-header">
         <h2 class="metric-detail-title headline-small">{title}</h2>
       </div>
-      <PeriodBar period={period} bars={bars} valueText={scoreText} wide={width >= WIDE_CONTENT} pointColors />
+      <PeriodBar period={period} bars={bars} valueText={scoreText} wide={width >= WIDE_CONTENT} pointColours />
       <ChartsArea period={period}>
         <ScoreCharts window={period.window} values={scores} scoreMetrics={metrics} points={points} onBar={onBar} />
       </ChartsArea>

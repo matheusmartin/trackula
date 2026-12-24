@@ -21,7 +21,7 @@ export function ScoreCalendar({ scores, today, month, onMonth }) {
   return (
     <MonthsCard
       title="Days"
-      description="The score of each day, in % of the points. The color shows the score."
+      description="The score of each day, in % of the points. The colour shows the score."
       today={today}
       month={month}
       onMonth={onMonth}

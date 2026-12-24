@@ -28,8 +28,8 @@ describe('SampleStore', () => {
     expect(s.log.rows.has(today)).toBe(false);
   });
 
-  test('the sample waist is once a week in steps of a half centimeter', () => {
-    // 187.5 half centimeters rounds away from zero.
+  test('the sample waist is once a week in steps of a half centimetre', () => {
+    // 187.5 half centimetres rounds away from zero.
     expect(SampleStore.sampleWaist(70)).toBe(94);
     expect(SampleStore.sampleWaist(7)).toBe(92);
     expect(SampleStore.sampleWaist(112)).toBe(95);

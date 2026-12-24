@@ -1,0 +1,57 @@
+/*
+ * The tokens of the app that are the same in both themes (docs/design.md): the fonts, the shadows, the sizes, the space,
+ * the corners and the motion. The colours are in themes.css.
+ */
+
+@import './roboto.css';
+
+/* Material Symbols, outlined, weight 400, size 24, not filled: the icons of the app. A <Symbol>
+   shows the icon of its text, for example "refresh". The font has all icons, because a metric icon can be any
+   Material Symbol. design/symbols/make.py makes the file. Block: an icon does not show its name while the font
+   loads. */
+@font-face {
+  font-family: 'Symbols';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('./symbols.woff2') format('woff2');
+}
+
+:root {
+  /* The colour emoji fonts of the devices come before the other fonts of the device: some of them have black and white
+     glyphs for emojis. */
+  --font: Roboto, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', system-ui, sans-serif;
+  --font-icon: 'Symbols';
+
+  /* The shadows of the app, the same in both themes. 1 dp, a card: a thin, soft edge, a little darker at the bottom.
+     3 dp: a menu. */
+  --elevate1: 0 0 1px rgb(0 0 0 / 0.16), 0 1px 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.05);
+  --elevate2: 0 1px 3px rgb(0 0 0 / 0.16), 0 3px 6px rgb(0 0 0 / 0.1);
+
+  /* The sizes of Sizes.js, for the CSS files. */
+  --small-text: 12px;
+  --button-text: 16px;
+  --touch-target: 48px;
+  --form-width: 640px;
+  /* The height of the app bar. Elements that stay at the top while the page scrolls go below it. */
+  --app-bar-height: 64px;
+
+  /* The space, corner, width and motion tokens of docs/design.md. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-full: 999px;
+  --page-max-width: 1200px;
+  --card-min-width: 340px;
+  --tile-min-width: 160px;
+  --duration-short: 150ms;
+  --duration-medium: 250ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}

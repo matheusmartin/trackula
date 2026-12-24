@@ -223,7 +223,7 @@ function CheckTile({ metric, value, points, enabled, onClick }) {
       <span class="tile-top">
         <MetricIcon icon={metric.icon} />
         {/* Without `x`: an empty circle shows that a tap marks the tile. */}
-        {checked ? <Mark mark={mark} /> : <Symbol name="radio_button_unchecked" color="var(--outline)" />}
+        {checked ? <Mark mark={mark} /> : <Symbol name="radio_button_unchecked" colour="var(--outline)" />}
       </span>
       <TileName metric={metric} />
     </button>

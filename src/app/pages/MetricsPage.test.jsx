@@ -6,7 +6,7 @@ import { NumberGoal, NumberMetric } from '../../model/Metric.js';
 import { SetCell } from '../../model/LogEntry.js';
 import { SetMetricCells } from '../../model/MetricsWrite.js';
 import { Route } from '../../model/Route.js';
-import { SampleStore } from '../../sheets/testing/SampleStore.js';
+import { SampleStore } from '../../data/testing/SampleStore.js';
 import { errorText } from '../Errors.js';
 import { NavigatorContext, Navigator, useNavigator, useRoute } from '../Navigation.js';
 import { CountingStore } from '../testing/CountingStore.js';
@@ -16,7 +16,7 @@ import { MetricsPage } from './MetricsPage.jsx';
 
 /** @import { JSX } from 'preact' */
 /** @import { MetricsWrite } from '../../model/MetricsWrite.js' */
-/** @import { Snapshot } from '../../sheets/Store.js' */
+/** @import { Snapshot } from '../../data/Store.js' */
 
 /** The longest wait for the UI in a test. */
 const TIMEOUT = 5000;

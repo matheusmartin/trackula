@@ -7,19 +7,19 @@ import './Button.css';
  * The look of a {@link Button}.
  * - `main`: the main action of a screen, for example Save or Sign in. The darker logo gradient with white text, in both
  *   themes. Use one on a screen.
- * - `filled`: an action that a screen needs, for example "Add metric" on an empty screen. The theme color.
+ * - `filled`: an action that a screen needs, for example "Add metric" on an empty screen. The theme colour.
  * - `outlined`: an action that is not the usual next step, for example Delete or Fix.
  * - `text`: a small or a second action, for example Cancel, Close or Undo.
  * @typedef {'main' | 'filled' | 'outlined' | 'text'} ButtonVariant
  */
 
 /**
- * The color of the text of a {@link Button} (and of the outline of an `outlined` button). Not for `main` and `filled`.
- * - `primary`: the theme color. The default of a `text` button.
+ * The colour of the text of a {@link Button} (and of the outline of an `outlined` button). Not for `main` and `filled`.
+ * - `primary`: the theme colour. The default of a `text` button.
  * - `error`: an action that deletes or clears data.
- * - `neutral`: the color of secondary text. The default of an `outlined` button.
- * - `inverse`: the theme color for a dark surface in the light theme, for example in a snackbar.
- * - `inherit`: the color of the text around the button, for example in a notice.
+ * - `neutral`: the colour of secondary text. The default of an `outlined` button.
+ * - `inverse`: the theme colour for a dark surface in the light theme, for example in a snackbar.
+ * - `inherit`: the colour of the text around the button, for example in a notice.
  * @typedef {'primary' | 'error' | 'neutral' | 'inverse' | 'inherit'} ButtonTone
  */
 
@@ -40,7 +40,7 @@ import './Button.css';
  * @param {string | null} [props.tooltip] The text that shows when the mouse is on the button. Null: no tooltip.
  * @param {string | null} [props.describedBy] The id of an element that tells more about the action, for screen
  *   readers (`aria-describedby`). Null: none.
- * @param {string} [props.class] More CSS classes, for example `fill-width` (see theme.css) or a class for the place of
+ * @param {string} [props.class] More CSS classes, for example `fill-width` (see base.css) or a class for the place of
  *   the button on its screen.
  * @returns {JSX.Element}
  */

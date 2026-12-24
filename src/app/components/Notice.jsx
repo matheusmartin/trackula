@@ -5,7 +5,7 @@ import './Notice.css';
 /** @import { JSX } from 'preact' */
 
 /**
- * The kind of a {@link Notice}. It selects the icon and the colors.
+ * The kind of a {@link Notice}. It selects the icon and the colours.
  * @enum {string}
  */
 export const NoticeKind = Object.freeze({ INFO: 'INFO', WARNING: 'WARNING', ERROR: 'ERROR' });

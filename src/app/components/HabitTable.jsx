@@ -367,20 +367,20 @@ function DayHeader({ day }) {
 }
 
 /**
- * One color of a cell legend: its text, and the opacity of the brand gradient on the grey cell color. Null: no fill, a
+ * One colour of a cell legend: its text, and the opacity of the brand gradient on the grey cell colour. Null: no fill, a
  * thin border.
  * @typedef {object} LegendEntry
  * @property {string} label
  * @property {number | null} fill
  */
 
-/** The colors of the day cells of a metric: the fill shows the value. See `isFilled`. */
+/** The colours of the day cells of a metric: the fill shows the value. See `isFilled`. */
 export const VALUE_LEGEND = /** @type {LegendEntry[]} */ ([
   { label: 'No value', fill: null },
   { label: 'x, or a number', fill: 1 },
 ]);
 
-/** The colors of the score cells: the fill shows the score. See `scoreFill`. */
+/** The colours of the score cells: the fill shows the score. See `scoreFill`. */
 export const SCORE_LEGEND = /** @type {LegendEntry[]} */ ([
   { label: 'No score', fill: null },
   { label: '0%', fill: 0 },
@@ -389,14 +389,14 @@ export const SCORE_LEGEND = /** @type {LegendEntry[]} */ ([
 ]);
 
 /**
- * The colors of the day cells and their names.
+ * The colours of the day cells and their names.
  * @param {object} props
  * @param {LegendEntry[]} [props.entries] Default: {@link VALUE_LEGEND}.
  * @returns {JSX.Element}
  */
 export function CellLegend({ entries = VALUE_LEGEND }) {
   return (
-    <ul class="cell-legend" aria-label="Cell colors">
+    <ul class="cell-legend" aria-label="Cell colours">
       {entries.map((e) => (
         <li key={e.label} class="cell-legend-item">
           <span

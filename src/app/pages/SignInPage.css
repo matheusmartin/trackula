@@ -11,7 +11,7 @@
   gap: var(--space-6);
   min-block-size: 100dvh;
   padding: var(--space-6) var(--space-5);
-  /* A warm light behind the logo: the start color of the logo gradient, mixed with the surface. */
+  /* A warm light behind the logo: the start colour of the logo gradient, mixed with the surface. */
   background: radial-gradient(
     circle farthest-corner at 50% 38%,
     color-mix(in oklab, var(--action-start) var(--sign-in-light), var(--surface)) 0%,

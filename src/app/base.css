@@ -15,7 +15,7 @@
     overflow-x: hidden;
   }
 
-  /* A heading has the look of the text around it: a type class (theme.css) gives its size. */
+  /* A heading has the look of the text around it: a type class (below) gives its size. */
   h1,
   h2,
   h3,
@@ -60,7 +60,7 @@
     cursor: not-allowed;
   }
 
-  /* The state layer of a button: the text color at 10% while the mouse is on the button or it has the keyboard
+  /* The state layer of a button: the text colour at 10% while the mouse is on the button or it has the keyboard
      focus. Not while the button is pressed or disabled. */
   button::after {
     content: '';
@@ -89,7 +89,7 @@
     color: inherit;
   }
 
-  /* A value that the browser fills in has the text color of the theme, not the browser color. */
+  /* A value that the browser fills in has the text colour of the theme, not the browser colour. */
   input:is(:-webkit-autofill, :autofill) {
     -webkit-background-clip: text;
     -webkit-text-fill-color: var(--on-surface);
@@ -132,4 +132,172 @@
       border-radius: 1rem;
     }
   }
+}
+
+/* The rules below are not in a layer: the text of the page, the keyboard focus, and the classes of the app. */
+
+/* The text without a style: bodyLarge. */
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+  color: var(--on-surface);
+  background-color: var(--surface);
+}
+
+/* The keyboard focus: a clear ring in the theme colour. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The type scale of Material 3: font size, line height, letter spacing and weight. */
+.headline-small {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.title-large {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.title-medium {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  font-weight: 500;
+}
+
+.title-small {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+}
+
+.body-large {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+  font-weight: 400;
+}
+
+.body-medium {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  font-weight: 400;
+}
+
+.body-small {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 400;
+}
+
+.label-large {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+}
+
+.label-medium {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.label-small {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+/* A box as wide as its parent, for example a PrimaryButton. */
+.fill-width {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+/*
+ * The progress circle of Material 3: an arc that turns and changes its length, without a track. 40 px with a line of
+ * 4 px. A component can set other values: --_stroke is the width of the line.
+ */
+@property --progress-arc {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 30%;
+}
+
+:where(progress.circle) {
+  position: relative;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  overflow: hidden;
+  appearance: none;
+}
+
+:where(progress.circle)::-webkit-progress-bar,
+:where(progress.circle)::-webkit-progress-value {
+  background: none;
+}
+
+:where(progress.circle:not([value])) {
+  --_stroke: 4px;
+  inline-size: 40px;
+  block-size: 40px;
+  color: var(--primary);
+  background: conic-gradient(currentColor 0 var(--progress-arc), transparent var(--progress-arc));
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - var(--_stroke) - 0.5px),
+    #000 calc(100% - var(--_stroke))
+  );
+  animation:
+    progress-turn 1.2s linear infinite,
+    progress-arc 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes progress-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes progress-arc {
+  from {
+    --progress-arc: 8%;
+  }
+
+  to {
+    --progress-arc: 72%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(progress.circle:not([value])) {
+    animation-duration: 3s;
+  }
+}
+
+/* The text for screen readers only. */
+.screen-reader-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

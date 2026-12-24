@@ -1,6 +1,6 @@
 # Product
 
-This file gives the behavior of the app and its words. The owner decided the items marked **Decision**.
+This file gives the behaviour of the app and its words. The owner decided the items marked **Decision**.
 `docs/data-model.md` gives the sheet format, `docs/design.md` the look and `docs/architecture.md` the code.
 
 ## Purpose
@@ -14,7 +14,7 @@ score from 0 to 100%. All data stays in one Google Sheet that you own. You can r
 - One user: the owner of the sheet. There are no accounts, no sharing and no backend.
 - **Decision:** the phone and the desktop are equal. Each screen has a layout for a narrow window (360 px to 839 px)
   and a layout for a wide window (840 px or more). A wide layout uses the width. It is not a phone layout in the
-  center of the window, and it is not a phone layout made wider.
+  centre of the window, and it is not a phone layout made wider.
 - Each action works with touch, with a mouse and with the keyboard.
 
 ## Principles
@@ -24,15 +24,15 @@ score from 0 to 100%. All data stays in one Google Sheet that you own. You can r
    change, but only to a format that is equally easy to read and change by hand. The app accepts changes by hand.
 2. **One tap records a value.** **Decision:** a change goes to the sheet at once, on each screen. There is no Save
    button. After each write, the app shows a message with an Undo button.
-3. **One meaning for each color.** **Decision:** the Ember brand colors stay. The data has the brand color: the day
+3. **One meaning for each colour.** **Decision:** the Ember brand colours stay. The data has the brand colour: the day
    cells, the bars of the charts and the score, in the same way. A warning, an error and a selected item each get
-   their own color, the same on all screens. The current day has no special color.
+   their own colour, the same on all screens. The current day has no special colour.
 4. **The same thing looks and works the same everywhere.** A day cell, a chart card, a button and a number each have
    one component and one format.
 5. **Each screen has an address.** A reload shows the same screen. You can keep a link to a metric.
 6. **The app explains itself.** Each chart has a title and one sentence that tells what it shows. Each value has a
    tooltip. The texts use the words of the list in "Words".
-7. **Fast and light.** The first open downloads less than 0.5 MB with gzip. The app opens without a network.
+7. **Fast and light.** The first open downloads less than 0.5 MB with gzip.
 8. **Clear text.** All text for the user is in ASD-STE100 Simplified Technical English. Each kind of number has one
    format (see "Numbers").
 
@@ -70,7 +70,7 @@ period.
 - A score always has 1 decimal: `57.0%`. A change of a score has 1 decimal and a sign: `+4.0%`.
 - Today is not over. Before you record a value on today, a chart shows no bar for today, and the key numbers do not
   count today. Example: in the morning, the check rate of a check metric does not go down.
-- A day alone has the year only if it is not this year. Example: "Dec 30, 2025".
+- A day alone has the year only if it is not this year. Example: "30 Dec 2025".
 
 ## Write model
 
@@ -86,7 +86,7 @@ period.
   An empty field clears the day. In a table or a calendar, Enter also closes the editor, and the editor has Close and
   Clear buttons.
 - An input that comes while a write runs waits, and goes in the next write.
-- After each write, a message shows at the bottom for 6 seconds. Example: "Weight: 82.4 kg on Nov 26." with an Undo
+- After each write, a message shows at the bottom for 6 seconds. Example: "Weight: 82.4 kg on 26 Nov." with an Undo
   button. Undo writes the value before the change. A new input removes the message. Inputs that wait for the next
   write share one message: Undo writes the values before all of them. Example: 3 quick taps on Water, then Undo, give
   the value before the first tap.
@@ -131,8 +131,8 @@ of another part. There is no total: the score of a day is a percentage. The scor
 top of the Days screen.
 
 - Key numbers: "per day" (the average of the days with a score), "change", "best day" and "best weekday".
-- "change" compares the first half of the period with the second half. Example: in the 14 days from Oct 1 to Oct 14,
-  the days from Oct 8 to Oct 14 compare with the days from Oct 1 to Oct 7. With an odd number of days, the second half
+- "change" compares the first half of the period with the second half. Example: in the 14 days from 1 Oct to 14 Oct,
+  the days from 8 Oct to 14 Oct compare with the days from 1 Oct to 7 Oct. With an odd number of days, the second half
   has one day more. The change does not use the days before the period: at "All", there are none.
 - "Average per day": one bar for each week, month or quarter of the period, with the average score of its days with a
   score. The scale is 0 to 100%. A tap on a bar shows its month in the Days card.
@@ -144,9 +144,9 @@ top of the Days screen.
     score of the group on the same weekdays as this week. Example: on a Wednesday, each week counts its Monday to
     Wednesday.
   - Month: one column for each month, the 3 months before and this month (the last column), up to the end of the
-    period. Each cell has the average score of the group in the days of that month. Example: on Nov 10, the columns
-    are Aug, Sep, Oct and Nov, and Nov counts Nov 1 to Nov 10.
-  - The color of a cell shows the change from the column before: the data orange for more, wine for less, stronger
+    period. Each cell has the average score of the group in the days of that month. Example: on 10 Nov, the columns
+    are Aug, Sep, Oct and Nov, and Nov counts 1 Nov to 10 Nov.
+  - The colour of a cell shows the change from the column before: the data orange for more, wine for less, stronger
     for a larger change. A cell of the first column, or without change, is grey. A column without a score of the
     group shows "–". The score of a group is the average of the points of its metrics on a day, as a percentage. A
     group without a score in these weeks or months has no row. With a group selected, or with only one group, the

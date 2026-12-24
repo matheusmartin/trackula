@@ -106,7 +106,7 @@ export class Day {
   static fromEpochDay(epochDay) {
     const known = days.get(epochDay);
     if (known) return known;
-    // The days_from_civil algorithm in reverse, by Howard Hinnant. The year starts on March 1.
+    // The days_from_civil algorithm in reverse, by Howard Hinnant. The year starts on 1 March.
     const z = epochDay + 719468;
     const era = Math.trunc((z >= 0 ? z : z - 146096) / 146097);
     const dayOfEra = z - era * 146097;
@@ -177,7 +177,7 @@ function pad(n, width) {
 }
 
 /**
- * The days_from_civil algorithm by Howard Hinnant. The year starts on March 1, so February is the last month. Values
+ * The days_from_civil algorithm by Howard Hinnant. The year starts on 1 March, so February is the last month. Values
  * out of range go into the next or previous months and years: the algorithm gets the first day of the month in range,
  * and then the function adds `day` - 1 days.
  * @param {number} year

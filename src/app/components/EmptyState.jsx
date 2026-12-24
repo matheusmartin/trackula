@@ -16,7 +16,7 @@ import './EmptyState.css';
 export function EmptyState({ icon, title, text, children }) {
   return (
     <div class="empty-state">
-      <Symbol name={icon} size={40} color="var(--on-surface-variant)" />
+      <Symbol name={icon} size={40} colour="var(--on-surface-variant)" />
       <h2 class="empty-state-title title-large">{title}</h2>
       <p class="empty-state-text body-medium">{text}</p>
       {children}

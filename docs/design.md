@@ -1,15 +1,15 @@
 # Design
 
-This file gives the look of the app: colors, type, space, layout, components, number formats and interaction.
-`docs/product.md` gives the behavior and the words. "Open items" at the end lists the rules that the code does not
+This file gives the look of the app: colours, type, space, layout, components, number formats and interaction.
+`docs/product.md` gives the behaviour and the words. "Open items" at the end lists the rules that the code does not
 follow yet.
 
-The tokens are CSS variables in `src/app/theme.css`. A rule of the app uses a token, not a fixed value. Example:
-`gap: var(--space-3)`, not `gap: 12px`.
+The tokens are CSS variables: the colours in `src/app/themes.css`, the others in `src/app/tokens.css`. A rule of the app
+uses a token, not a fixed value. Example: `gap: var(--space-3)`, not `gap: 12px`.
 
-## Color roles
+## Colour roles
 
-Each color has one role, the same on all screens. The table gives the light and the dark value.
+Each colour has one role, the same on all screens. The table gives the light and the dark value.
 
 | Role | Tokens | Light | Dark | Use for | Do not use for |
 |---|---|---|---|---|---|
@@ -18,9 +18,9 @@ Each color has one role, the same on all screens. The table gives the light and 
 | Accent | `--primary` | `#b8321a` | `#ff8c66` | Links, text buttons, the focus ring. | Data, warnings. |
 | Selected | `--primary-container` | `#ffdfd4` | `#7a2a14` | The selected item of the navigation and of the chips. | Data. |
 | Data | `--cell-image`, `--cell`, `--on-cell` | `#c3540a` → `#b5470a`, `#bd4e0a`, white | the same gradient, `#ec7a3b` | The day cells (`--cell-image`), the bars, lines and dots of the charts (`--cell`), the fill of a Today tile, the score, a change for the better. | Text. |
-| Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: the start of the color scale of the score bars in the day strip. | The main data. |
-| Score ground | `--cell-value` | `#e2e6eb` | `#323c49` | A score cell: the color of 0%, below the gradient of a higher score. | The day cells of a metric. |
-| Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The color next to the data: "less" in the score tables, a bar below 0. | The main data. |
+| Soft data | `--data-soft` | `#f4b393` | `#834a2d` | The second marks of the data: the start of the colour scale of the score bars in the day strip. | The main data. |
+| Score ground | `--cell-value` | `#e2e6eb` | `#323c49` | A score cell: the colour of 0%, below the gradient of a higher score. | The day cells of a metric. |
+| Contrast | `--data-contrast` | `#7a2439` (wine) | `#b5596a` | The colour next to the data: "less" in the score tables, a bar below 0. | The main data. |
 | Warning | `--warning`, `--warning-container` | `#b45309`, `#fde7cf` | `#f0a35a`, `#4d2c0a` | Sheet warnings, the warning sign of a tile over a limit. | Day cells, charts. |
 | Error | `--error`, `--error-container` | `#ba1a1a`, `#ffdad6` | `#ffb4ab`, `#93000a` | A failed write or load, an invalid field. | Data. |
 | Neutral | `--surface…`, `--on-surface…`, `--outline…` | slate grey | slate blue | Pages, cards, text, borders. | — |
@@ -28,10 +28,10 @@ Each color has one role, the same on all screens. The table gives the light and 
 
 Rules:
 
-- **Decision (owner):** the data has the color of the brand. The day cells, the bars of the charts and the score all
+- **Decision (owner):** the data has the colour of the brand. The day cells, the bars of the charts and the score all
   use it, in the same way. Example: a done day and a day with a score of 100% are the same full brand cell.
-- **Decision (owner, 2026-11-28):** the data color is the deep orange of the brand gradient (`#c3540a` → `#b5470a`),
-  not its red: red on all data was too strong. Option B of the color mocks. An orange this dark keeps white text at
+- **Decision (owner, 2026-11-28):** the data colour is the deep orange of the brand gradient (`#c3540a` → `#b5470a`),
+  not its red: red on all data was too strong. Option B of the colour mocks. An orange this dark keeps white text at
   4.5:1 or more.
 - **Decision (owner, 2026-11-28):** the fill of a day cell shows the value, not the points: a `yes` or a number is
   full, a `no` or no value has only a border. With the points, a day over a limit was grey. Example: Coffee `yes` with
@@ -39,24 +39,24 @@ Rules:
   (https://claude.ai/artifact/57TE8HCghpyWJZMsEim2WE). The score bars and the score cells still show the points.
 - **Decision (owner, 2026-12-09):** the yes/no kind is now `check`, and it stores only `x`. The words `yes` and `no`
   of the decisions above are now `x` and no value. A check metric has no `no` days, so the detail screen has no chart
-  of yes, no and no value, and the wine color has no `no` days to show.
+  of yes, no and no value, and the wine colour has no `no` days to show.
 - **Decision (owner, 2026-11-28):** the goal of a metric shows only in the metric form. The Days table, the
   calendars, the title of the detail screen, the metric list and the Today tiles do not show it. The marks of a Today
   tile (a check mark, a warning sign) stay.
-- **Decision (owner, 2026-11-28):** the bars of the day strip of a metric have one color, and their height is the
+- **Decision (owner, 2026-11-28):** the bars of the day strip of a metric have one colour, and their height is the
   value, scaled to the data of the metric. Rule 1 of the height comparison
   (https://claude.ai/artifact/LVq9kKXT7HEDMLA2832jKT): the owner preferred it to a height by points or by the goal.
-- **Decision (owner, 2026-11-28):** scheme R05, "Mono ember", of the color schemes canvas
+- **Decision (owner, 2026-11-28):** scheme R05, "Mono ember", of the colour schemes canvas
   (https://claude.ai/artifact/C17UorNzgi5P3sugCKVU8N): one hue for the data. The second marks use the soft orange,
   not grey. "Less" and "no" use wine. The groups are 4 tones of the data orange, so they match the brand. The other
-  colors of the app stay.
+  colours of the app stay.
 - The charts have no grey marks and no other hue next to the data: `--tertiary` (`#b45309`) is almost the data
   orange, and grey bars blend with the cards.
 - The group tones differ only in lightness: a chart with groups always shows their names (a legend in the order of the
   stack) and a 2 px gap between the parts. A fifth group gets the first tone again.
 - A score bar of a Saturday or a Sunday is lighter (50% opacity), so that the weeks show.
 - The score has no own theme: it uses the Data role, as each day cell does.
-- The current day has no special color and no ring. It is the last column of the table, or its day number in a
+- The current day has no special colour and no ring. It is the last column of the table, or its day number in a
   calendar.
 - Each text has a contrast of 4.5:1 or more on its background. Each border of a control, and each chart mark, has 3:1
   or more.
@@ -76,7 +76,7 @@ are to the goals.
 
 - A cell shows the value of a number or count metric, and no text for a check metric. A check metric has no `no`: a
   day without `x` is a day without a value.
-- The current day looks like the other days (see "Color roles").
+- The current day looks like the other days (see "Colour roles").
 - A check or count tile of the Today screen has the same fill: full for an `x` or a count, else a thin outline. Its
   mark shows the goal: a check mark for a target reached, a warning sign over a limit.
 - Size: in the Days table 28 to 36 px, as large as the width allows, and at most 32 px on a phone, so that the metric
@@ -86,8 +86,8 @@ are to the goals.
 - The Days table fills its card exactly: the cells, a space of 4 px between the columns and at the edges, and the name
   column. On a phone the card has 4 px of side padding, so that the names have the space. The number of days keeps
   160 px for the names.
-- Tooltip: the metric, the day, the value and the points. Example: "Water, Nov 26: 5 glasses, 0.6 points". Over a
-  limit: "Coffee, Nov 24: 3 cups, over the limit, 0 points".
+- Tooltip: the metric, the day, the value and the points. Example: "Water, 26 Nov: 5 glasses, 0.6 points". Over a
+  limit: "Coffee, 24 Nov: 3 cups, over the limit, 0 points".
 
 The score cell (the Days card of the Score screen) shows the score of the day on a scale:
 
@@ -157,8 +157,8 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
   dates and the bars of the period stays below the app bar. A tap on it opens the panel.
 - The day bars of a metric: an `x` is a full bar, and a day without `x` has no bar; a count and a number have the
   height of their value, scaled to the data of the metric (from 0 to the highest count, or from a little below the
-  lowest number to the highest). A week bar of a check metric has the share of its days with `x` as its height. Each bar has the data color: the color does not show the goal. No value: a thin line. The day bars of
-  the score have the height of the score, and their color goes from the soft data color (0%) to the data color
+  lowest number to the highest). A week bar of a check metric has the share of its days with `x` as its height. Each bar has the data colour: the colour does not show the goal. No value: a thin line. The day bars of
+  the score have the height of the score, and their colour goes from the soft data colour (0%) to the data colour
   (100%).
 
 | Screen | Narrow | Wide |
@@ -168,13 +168,13 @@ One font: Roboto, with the weights 400, 500 and 700. The app serves it itself.
 | Days, calendars | The score bars first, in one card, as in the table. Then 1 calendar card for each metric. | The same, with the card grid: 2 or 3 calendars in each row, all of the same size. |
 | Score, metric detail | The period panel (chips, then the dates, then the strip), the key numbers in 2 columns, then the cards in 1 column. | The period panel (chips and dates in one row), the key numbers in one row, then the card grid. The last small card of a row that is not full fills the row. |
 | Metric detail, Days card | One month, with arrows to change it. Each cell shows its day number and its value. | Up to 3 months side by side, each with its name. A tap on a bar over time shows its month in the card. |
-| Metrics | The list. A tap opens the form as a screen. | From a content width of 920 px: the list on the left and the form on the right. The list marks the metric of the form with the selected color. Without a form, the right side asks to pick a metric. |
+| Metrics | The list. A tap opens the form as a screen. | From a content width of 920 px: the list on the left and the form on the right. The list marks the metric of the form with the selected colour. Without a form, the right side asks to pick a metric. |
 | Sign-in | The logo, the name and one line about the app in the middle of the space above the button. The button and the note on the data at the bottom, near the thumb. | All parts as one group in the middle. |
 | Setup | An empty state with the main button below it. | The same. |
 
 ## Components
 
-The shared components, in `src/app/components/`. A screen uses them, and does not make its own version.
+The shared components, in `src/app/components/`, and the charts, in `src/app/charts/`. A screen uses them, and does not make its own version.
 
 | Component | File | Variants and use |
 |---|---|---|
@@ -213,8 +213,8 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 | Points | 1 decimal. | `0.6 points` |
 | Days | A whole number and the word. | `105 days`, `1 day` |
 | No number | An en dash. | `–` |
-| Day | Month and day. The year only if it is not this year. | `Nov 26`, `Nov 26, 2025` |
-| Period | Two days and the year. | `Jul 30 – Nov 26, 2026` |
+| Day | Day and month. The year only if it is not this year. | `26 Nov`, `26 Nov 2025` |
+| Period | Two days and the year. | `30 Jul – 26 Nov 2026` |
 | Month | The month and the year. | `November 2026` |
 | Weekday | Two letters. | `Mo` |
 
@@ -225,7 +225,7 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 
 | State | Look |
 |---|---|
-| Hover | A layer of the text color at 10% on the element. |
+| Hover | A layer of the text colour at 10% on the element. |
 | Focus | A 2 px ring in `--primary`, 2 px outside the element, and the hover layer. |
 | Pressed | No layer while the element is pressed. |
 | Selected | `--primary-container` with `--on-primary-container`. |
@@ -245,7 +245,7 @@ The charts (`TimeBars`, `LineChart`, `RangeBars`, `Distribution`, `StackedBars`,
 
 - Each action works with touch, a mouse and the keyboard. The focus is always visible.
 - Each icon button has a `title` and an `aria-label`. Each cell, tile and chart mark with a value has a `title`.
-- A color is never the only sign. Example: an over-limit tile also has a warning icon, and a done tile a check mark.
+- A colour is never the only sign. Example: an over-limit tile also has a warning icon, and a done tile a check mark.
 - Touch targets are 48 px or more, except the day cells (see "Day cell").
 
 ## Base styles
@@ -255,12 +255,12 @@ The app has no CSS framework. `src/app/base.css` gives the base look of the HTML
 
 - No browser margins and paddings, and `box-sizing: border-box`.
 - A heading has the font of the text around it. A type class gives its size.
-- A `button` has no look of its own, only a state layer: the text color at 10% while the mouse is on it or it has the
+- A `button` has no look of its own, only a state layer: the text colour at 10% while the mouse is on it or it has the
   keyboard focus.
 - Thin scroll bars with a mouse.
 
-Each component sets the rest of its look in its own CSS file. `theme.css` keeps the tokens, the type classes and the
-progress circle.
+`base.css` also has the type classes and the progress circle, not in a layer. Each component sets the rest of its look
+in its own CSS file.
 
 ## Open items
 

@@ -10,7 +10,7 @@ const symbolName = /^[a-z0-9_]+$/;
  * The icon of a metric in a chip: a Material Symbol for a lowercase name such as `water_drop`, else the text, such as
  * an emoji. For a metric, give `metric.icon`. `large` for the title of the detail screen.
  *
- * A white chip with a red icon: emojis keep their own colors, and Material Symbols have a contrast of 6:1. The thin
+ * A white chip with a red icon: emojis keep their own colours, and Material Symbols have a contrast of 6:1. The thin
  * border keeps the chip visible on the card. The chip is decoration only: the name of the metric is next to it.
  * @param {object} props
  * @param {string} props.icon A Material Symbols name or a text such as an emoji.

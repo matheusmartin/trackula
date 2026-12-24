@@ -12,7 +12,7 @@
 }
 
 /* A filter chip of Material 3: 32 px high, 8 px corners. Not selected: a thin outline. Selected: the
-   secondary container color and a check mark. */
+   secondary container colour and a check mark. */
 .group-chip {
   flex: none;
   box-sizing: border-box;
@@ -35,7 +35,7 @@
   background-color: var(--secondary-container);
 }
 
-/* Disabled: the text at 38% and the outline at 12% of the text color, as in Material 3. */
+/* Disabled: the text at 38% and the outline at 12% of the text colour, as in Material 3. */
 .group-chip:disabled {
   opacity: 1;
   cursor: default;

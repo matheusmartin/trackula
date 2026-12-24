@@ -40,7 +40,7 @@
   contain-intrinsic-size: auto var(--touch-target);
 }
 
-/* The selected emoji: a frame in the theme color, on the color of a selected chip. */
+/* The selected emoji: a frame in the theme colour, on the colour of a selected chip. */
 .emoji-button-selected {
   border-color: var(--primary);
   background-color: var(--primary-container);

@@ -13,7 +13,7 @@ afterEach(cleanup);
 const today = Day.of(2026, 10, 3);
 const days = daysBetween(today.addDays(-4), today);
 const read = new CheckMetric({ id: 'read', name: 'Read', icon: 'menu_book' });
-// Read: x on Sep 30. Oct 1 has a row, but no x. No value today.
+// Read: x on 30 Sep. 1 Oct has a row, but no x. No value today.
 const log = new LogTable(
   [{ row: 2, date: Day.of(2026, 9, 30), metricId: 'read', value: 1 }],
   new Map([
@@ -78,34 +78,34 @@ describe('HabitTable', () => {
     expect(screen.getByRole('heading', { name: 'Last 5 days' })).toBeTruthy();
     const scoreRow = /** @type {HTMLElement} */ (screen.getByRole('row', { name: /^Score/ }));
     const bars = within(scoreRow).getAllByRole('img');
-    expect(bars.map((b) => b.getAttribute('aria-label'))).toEqual(['Sep 30: score 100%', 'Oct 1: score 0%']);
+    expect(bars.map((b) => b.getAttribute('aria-label'))).toEqual(['30 Sep: score 100%', '1 Oct: score 0%']);
     // The score row has one cell for each day, as the day rows.
     expect(scoreRow.querySelectorAll('td')).toHaveLength(days.length);
-    // The table has no legend of the cell colors.
-    expect(screen.queryByRole('list', { name: 'Cell colors' })).toBeNull();
+    // The table has no legend of the cell colours.
+    expect(screen.queryByRole('list', { name: 'Cell colours' })).toBeNull();
     expect(screen.getByText(/A full cell is an x or a number\./)).toBeTruthy();
   });
 
   test('a click on a check cell writes x, and a click on an x clears the day', () => {
     const calls = showTable(DayLayout.TABLE);
-    fireEvent.click(screen.getByRole('button', { name: 'Read, Oct 3: no value' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Read, Sep 30: checked, 1 point' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Read, Oct 1: no value' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read, 3 Oct: no value' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read, 30 Sep: checked, 1 point' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read, 1 Oct: no value' }));
     expect(calls).toEqual(['read 2026-10-03 1', 'read 2026-09-30 null', 'read 2026-10-01 1']);
   });
 
   test('the calendars start with the score bars, and the score name opens the Score screen', () => {
     const calls = showTable(DayLayout.CALENDARS);
     expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.getByRole('img', { name: 'Sep 30: score 100%' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '30 Sep: score 100%' })).toBeTruthy();
     // Today is not over: without a value, it has no score bar yet.
-    expect(screen.queryByRole('img', { name: /^Oct 3:/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /^3 Oct:/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Score: show the Score screen' }));
     expect(calls).toEqual(['score']);
   });
 
   test('the score bar of a Saturday or a Sunday is lighter', () => {
-    // Today, Saturday Oct 3, has a value: it has its score bar.
+    // Today, Saturday 3 Oct, has a value: it has its score bar.
     const withToday = new LogTable(
       [{ row: 2, date: today, metricId: 'read', value: 1 }],
       new Map([[today, 2]]),
@@ -127,7 +127,7 @@ describe('HabitTable', () => {
     );
     const bar = (/** @type {string} */ name) =>
       /** @type {Element} */ (screen.getByRole('img', { name }).querySelector('.score-bar')).className;
-    expect(bar('Oct 3: score 100%')).toBe('score-bar score-bar-weekend');
-    expect(bar('Sep 30: score 100%')).toBe('score-bar');
+    expect(bar('3 Oct: score 100%')).toBe('score-bar score-bar-weekend');
+    expect(bar('30 Sep: score 100%')).toBe('score-bar');
   });
 });

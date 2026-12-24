@@ -1,7 +1,7 @@
 // The platform of the UI tests: no browser storage, no browser history and no Google sign-in.
 import { Day } from '../../model/Day.js';
 import { Config } from '../../services/Config.js';
-import { SampleStore } from '../../sheets/testing/SampleStore.js';
+import { SampleStore } from '../../data/testing/SampleStore.js';
 import { CountingStore } from './CountingStore.js';
 
 /** @import { BrowserHistory, Platform, Session } from '../Platform.js' */

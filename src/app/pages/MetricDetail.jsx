@@ -9,7 +9,7 @@ import { metricValues } from '../../model/Summary.js';
 import { defaultStepIndex } from '../../model/Zoom.js';
 import { AppIconButton } from '../components/AppIconButton.jsx';
 import { useElementWidth } from '../components/ElementWidth.js';
-import { MetricCharts } from '../components/MetricCharts.jsx';
+import { MetricCharts } from '../charts/MetricCharts.jsx';
 import { MetricIcon } from '../components/MetricIcon.jsx';
 import { MonthCalendar } from '../components/MonthCalendar.jsx';
 import { ChartsArea, PeriodBar, useBarTap, usePeriod } from '../components/Period.jsx';

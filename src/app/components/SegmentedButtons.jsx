@@ -13,7 +13,7 @@ import './SegmentedButtons.css';
 
 /**
  * A row of buttons that selects one of a few choices, as the segmented buttons of Material Design 3. The selected
- * button has the selected color and `aria-pressed`. Example: the Table and Calendars layouts of the Days view.
+ * button has the selected colour and `aria-pressed`. Example: the Table and Calendars layouts of the Days view.
  * @param {object} props
  * @param {string} props.label The name of the group, for screen readers.
  * @param {Segment[]} props.segments

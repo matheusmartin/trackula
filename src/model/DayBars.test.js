@@ -22,7 +22,7 @@ describe('DayBars', () => {
     expect(bars.every((b) => b.rated)).toBe(true);
   });
 
-  test('a count goes from 0 to the highest count, and its color is the points of the day', () => {
+  test('a count goes from 0 to the highest count, and its colour is the points of the day', () => {
     const values = new Map([
       [mon, 4],
       [mon.addDays(1), 8],

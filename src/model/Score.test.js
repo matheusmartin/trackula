@@ -56,8 +56,8 @@ describe('Score', () => {
       ),
       byId(weight),
     ).table;
-    // Sep 27 is the first value: 0. Sep 28 is nearer than 84: 1. Sep 29 has no value: no points, and Sep 30 compares
-    // with Sep 28. Oct 1 is in the range: 1. Oct 2 is farther than 79: 0.
+    // 27 Sep is the first value: 0. 28 Sep is nearer than 84: 1. 29 Sep has no value: no points, and 30 Sep compares
+    // with 28 Sep. 1 Oct is in the range: 1. 2 Oct is farther than 79: 0.
     expect(pointsByMetric([weight], log, oct2).get('weight')).toEqual(
       new Map([
         [Day.of(2026, 9, 27), 0],
@@ -77,7 +77,7 @@ describe('Score', () => {
     expect([d29, d30, oct1, oct2].map((d) => valueBefore(values, d))).toEqual([null, 5, 5, 3]);
   });
 
-  /** Sep 29: weight 82.1, water 6, meditate x. Sep 30: weight 78. Smoke has no values. */
+  /** 29 Sep: weight 82.1, water 6, meditate x. 30 Sep: weight 78. Smoke has no values. */
   const dayMetrics = [weight, water, meditate, smoke];
   const dayLog = parseLog(
     rows(
@@ -158,7 +158,7 @@ describe('Score', () => {
       rows(['date', 'coffee', 'smoke'], ['2026-09-28', 1, ''], ['2026-09-29'], ['2026-09-30', 3, 'x']),
       byId(coffee, smoke),
     ).table;
-    // 0 coffees on Sep 29 reach the goal at most 2. 3 coffees do not.
+    // 0 coffees on 29 Sep reach the goal at most 2. 3 coffees do not.
     const points = pointsByMetric([coffee, smoke], log, d30);
     const expected = new Map([
       [d28, 1],
@@ -167,7 +167,7 @@ describe('Score', () => {
     ]);
     expect(points.get('coffee')).toEqual(expected);
     expect(points.get('smoke')).toEqual(expected);
-    // 0 coffees on Sep 29 and 3 coffees on Sep 30 are farther from between 1 and 2 than 1 coffee on Sep 28.
+    // 0 coffees on 29 Sep and 3 coffees on 30 Sep are farther from between 1 and 2 than 1 coffee on 28 Sep.
     const between = coffee.copy({ goal: new NumberGoal({ atLeast: 1, atMost: 2 }) });
     expect(pointsByMetric([between], log).get('coffee')).toEqual(
       new Map([
@@ -248,7 +248,7 @@ describe('Score', () => {
       [metricDayKey('water', d30), [{ delta: 1 }, { delta: 1 }]],
       [metricDayKey('water', d29), [{ delta: -1 }]],
     ]);
-    // Water 5 (0.625) on Sep 29 and 2 (0.25) on Sep 30.
+    // Water 5 (0.625) on 29 Sep and 2 (0.25) on 30 Sep.
     expect(dayScores(pointsByMetric(dayMetrics, dayLog, null, pending))).toEqual(
       new Map([
         [d29, 65.6],

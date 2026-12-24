@@ -24,7 +24,7 @@ import {
 import { Aggregate, zoomBars } from '../../model/Zoom.js';
 import { ChartGrid, KeyNumbers } from './ChartParts.jsx';
 import { BarChart, LineChart, TimeBars } from './Charts.jsx';
-import { Symbol } from './Symbol.jsx';
+import { Symbol } from '../components/Symbol.jsx';
 import './MetricCharts.css';
 
 /** @import { JSX } from 'preact' */
@@ -106,7 +106,7 @@ export function MetricCharts({ metric, window, values, points, onBar = null }) {
 export function NoData({ score }) {
   return (
     <div class="metric-charts-no-data">
-      <Symbol name="show_chart" size={32} color="var(--on-surface-variant)" />
+      <Symbol name="show_chart" size={32} colour="var(--on-surface-variant)" />
       <h3 class="metric-charts-no-data-title title-medium">{score ? 'No score yet' : 'No values yet'}</h3>
       <p class="metric-charts-no-data-text body-medium">
         {score
@@ -382,7 +382,7 @@ function dayValue(dayValue, metric) {
 }
 
 /**
- * `label` and the day of `dayValue`. Example: "latest · Oct 10".
+ * `label` and the day of `dayValue`. Example: "latest · 10 Oct".
  * @param {string} label
  * @param {DayValue | null} dayValue
  * @param {Day} today

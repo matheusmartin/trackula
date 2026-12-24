@@ -444,7 +444,7 @@ export function goalExamples(goal, unit) {
 }
 
 /**
- * The values of the deleted metric `deleted`, for the metrics list. Examples: "142 values · last on Oct 30", "No
+ * The values of the deleted metric `deleted`, for the metrics list. Examples: "142 values · last on 30 Oct", "No
  * values".
  * @param {DeletedMetric} deleted
  * @param {(day: Day) => string} dayText The text of a day. Example: `(d) => dayText(d, today)`.

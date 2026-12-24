@@ -34,7 +34,7 @@
   outline-offset: 0;
 }
 
-/* The disabled color of Material 3: the text color at 38%. */
+/* The disabled colour of Material 3: the text colour at 38%. */
 .app-icon-button:disabled {
   opacity: 0.38;
   cursor: default;

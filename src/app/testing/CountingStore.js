@@ -1,7 +1,7 @@
 // A store for the UI tests. See FakePlatform.js.
-import { Store } from '../../sheets/Store.js';
+import { Store } from '../../data/Store.js';
 
-/** @import { Snapshot } from '../../sheets/Store.js' */
+/** @import { Snapshot } from '../../data/Store.js' */
 
 /**
  * A {@link Store} that counts the calls of `inner`, for the UI tests. With `failWrites`, each write fails at once, as

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { SheetsStore } from '../sheets/SheetsStore.js';
+import { SheetsStore } from '../data/SheetsStore.js';
 import { AccessToken } from './AccessToken.js';
 import { Config } from './Config.js';
 import { loadScript } from './Scripts.js';

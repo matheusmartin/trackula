@@ -29,7 +29,7 @@ import './MetricsPage.css';
 /** @import { Metric } from '../../model/Metric.js' */
 /** @import { InvalidMetricRow, MetricsTable } from '../../model/MetricsTable.js' */
 /** @import { MetricsWrite } from '../../model/MetricsWrite.js' */
-/** @import { Snapshot } from '../../sheets/Store.js' */
+/** @import { Snapshot } from '../../data/Store.js' */
 
 /** The content width from which the list and the form show side by side, in CSS pixels. */
 const TWO_PANES = 920;
@@ -108,7 +108,7 @@ function targetOf(route, data) {
  * `Route`), so the Back button of the browser closes it. The screen needs the `Navigator` of the App in
  * `NavigatorContext`.
  *
- * - Narrow content: the list, or the form as a screen of its own, at most `FORM_WIDTH` wide and centered.
+ * - Narrow content: the list, or the form as a screen of its own, at most `FORM_WIDTH` wide and centred.
  * - Content of 920 px or more: the list on the left and the form on the right. The list marks the metric of the form.
  *   Without a form, the right side asks to pick a metric. A form that opens while a form shows takes its place in the
  *   history, so that Back and the close of a form go to the list.
@@ -208,7 +208,7 @@ export function MetricsPage({ data, busy, error, onWrite, hasMouse = false }) {
             <OtherRow
               key={row.row}
               title={`Row ${row.row} · ${row.id || 'no id'}`}
-              text={capitalized(row.problem)}
+              text={capitalised(row.problem)}
               button="Fix"
               enabled={!busy}
               onClick={() => openForm(Route.fixRow(row.row))}
@@ -314,7 +314,7 @@ function nonNull(write) {
  * @param {string} text
  * @returns {string}
  */
-function capitalized(text) {
+function capitalised(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -377,7 +377,7 @@ function setupOf(target, edited, data) {
       initial: draftOf(target.row),
       // A row with an invalid id or with the id of another metric gets a new id from its name.
       id: isValidMetricId(id) && !data.metricsTable.rows.has(id) ? id : null,
-      note: capitalized(target.row.problem),
+      note: capitalised(target.row.problem),
       deleteQuestion: `Delete row ${target.row.row} of the Metrics tab?`,
       deleteLabel: 'Delete row',
     });
@@ -428,7 +428,7 @@ function OtherRows({ icon, title, help, children }) {
   return (
     <AppCard class="metrics-other">
       <div class="metrics-other-title">
-        <Symbol name={icon} color={icon === 'warning' ? 'var(--error)' : 'var(--on-surface-variant)'} />
+        <Symbol name={icon} colour={icon === 'warning' ? 'var(--error)' : 'var(--on-surface-variant)'} />
         <h3 class="title-medium">{title}</h3>
       </div>
       {help != null && <Help text={help} />}

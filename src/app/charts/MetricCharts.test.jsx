@@ -12,7 +12,7 @@ afterEach(cleanup);
 const today = Day.of(2026, 10, 3);
 
 /**
- * The points of a check metric with `values` from Oct 1 to today: 1 for a day that reaches the goal.
+ * The points of a check metric with `values` from 1 Oct to today: 1 for a day that reaches the goal.
  * @param {Map<DayType, number>} values
  * @param {boolean} goalIsYes
  * @returns {Map<DayType, number>}
@@ -36,7 +36,7 @@ describe('MetricCharts', () => {
   });
 
   test('the charts of a check metric show its key numbers and its charts', () => {
-    // x on Oct 1 and today. Oct 2 has no x.
+    // x on 1 Oct and today. 2 Oct has no x.
     const values = new Map([
       [Day.of(2026, 10, 1), 1],
       [today, 1],
@@ -66,12 +66,12 @@ describe('MetricCharts', () => {
         points={pointsOf(new Map([[Day.of(2026, 10, 1), 1]]), true)}
       />,
     );
-    // Oct 1 and Oct 2 only: 1 of 2 days checked.
+    // 1 Oct and 2 Oct only: 1 of 2 days checked.
     expect(screen.getByTitle('rate: 50%')).toBeTruthy();
   });
 
   test('with the goal no, the streaks and the strength count the days without x', () => {
-    // Coffee on Oct 1 only. Oct 2 and today have no x: today is not over, so the streak has Oct 2 only.
+    // Coffee on 1 Oct only. 2 Oct and today have no x: today is not over, so the streak has 2 Oct only.
     const values = new Map([[Day.of(2026, 10, 1), 1]]);
     render(
       <MetricCharts

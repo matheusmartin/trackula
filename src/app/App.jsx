@@ -15,7 +15,7 @@ import { saveSpreadsheetId, savedSpreadsheetId } from './Platform.js';
 import './App.css';
 
 /** @import { ComponentChildren, JSX } from 'preact' */
-/** @import { Store } from '../sheets/Store.js' */
+/** @import { Store } from '../data/Store.js' */
 /** @import { Platform, Session } from './Platform.js' */
 
 /**
@@ -109,7 +109,7 @@ function AppContent({ platform, navigator }) {
   function content() {
     if (!config.hasClientId || !config.hasApiKey) {
       return (
-        <div class="app-centered">
+        <div class="app-centred">
           <Notice
             text="Set GOOGLE_CLIENT_ID and GOOGLE_API_KEY in config.env. See docs/development.md."
             class="app-form-width"

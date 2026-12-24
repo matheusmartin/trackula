@@ -28,7 +28,7 @@ export function scoreFill(score) {
 }
 
 /**
- * True if a score cell with `score` has the full gradient, and so the text color for the gradient.
+ * True if a score cell with `score` has the full gradient, and so the text colour for the gradient.
  * @param {number} score From 0 to 1.
  * @returns {boolean}
  */

@@ -257,14 +257,14 @@ describe('MetricDraft', () => {
     const textOn = (today) => (d) => dayText(d, today);
     const thisYear = textOn(Day.of(2026, 11, 28));
     expect(deletedSummary({ id: 's', values: 142, lastDay: Day.of(2026, 10, 30), isCheck: false }, thisYear)).toBe(
-      '142 values · last on Oct 30',
+      '142 values · last on 30 Oct',
     );
     expect(deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isCheck: false }, thisYear)).toBe(
-      '1 value · last on Oct 3',
+      '1 value · last on 3 Oct',
     );
     expect(
       deletedSummary({ id: 's', values: 1, lastDay: Day.of(2026, 10, 3), isCheck: false }, textOn(Day.of(2027, 1, 2))),
-    ).toBe('1 value · last on Oct 3, 2026');
+    ).toBe('1 value · last on 3 Oct 2026');
     expect(deletedSummary({ id: 's', values: 0, lastDay: null, isCheck: false }, thisYear)).toBe('No values');
   });
 });

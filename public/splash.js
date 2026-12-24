@@ -2,7 +2,7 @@
 // the element when its first screen shows. See src/app/main.jsx.
 //
 // If the app cannot start, the start screen shows the reason and stays. Examples: a browser without JavaScript
-// modules, or no network on the first open.
+// modules, or no network.
 (() => {
   const fail = () => {
     const splash = document.getElementById('splash');
@@ -11,7 +11,7 @@
     splash.classList.add('failed');
     document.getElementById('splash-text').textContent =
       'Trackula cannot start. It needs Chrome or Edge 111, Firefox 114, Safari 16.4 or a later version, and a ' +
-      'network connection for the first open. Update the browser, then load the page again.';
+      'network connection. Update the browser, then load the page again.';
   };
   if (!('noModule' in HTMLScriptElement.prototype)) {
     document.addEventListener('DOMContentLoaded', fail);

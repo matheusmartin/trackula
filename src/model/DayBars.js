@@ -16,7 +16,7 @@ export const StripKind = Object.freeze({ CHECK: 'CHECK', COUNT: 'COUNT', NUMBER:
  * @property {Day} start The first day of the bar.
  * @property {Day} end The last day of the bar.
  * @property {number | null} height From 0 to 1 of the strip. Null: no value.
- * @property {number | null} points From 0 to 1: the points of the day, for the tooltip, and the color of a score bar.
+ * @property {number | null} points From 0 to 1: the points of the day, for the tooltip, and the colour of a score bar.
  *   Null: no points.
  * @property {boolean} weekend True for the bar of a Saturday or a Sunday.
  * @property {boolean} rated True if the bar of a week has the share of its days with a value as its height: for a
@@ -35,7 +35,7 @@ const MIN_HEIGHT = 0.06;
  * - Number: the height is the value, from a little below the lowest value to the highest. The points: as a count.
  * - Score (`values` from 0 to 100): the height and the points are the score.
  *
- * The strip of a metric shows the points only in the tooltips. The strip of the score also colors each bar by them.
+ * The strip of a metric shows the points only in the tooltips. The strip of the score also colours each bar by them.
  *
  * A day without a value has no height. Except for a check strip, it has no points.
  * @param {StripKindName} kind

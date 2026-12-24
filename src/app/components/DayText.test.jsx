@@ -26,12 +26,12 @@ describe('useDayText', () => {
         <Text day={Day.of(2027, 1, 1)} />
       </TodayContext.Provider>,
     );
-    expect(screen.getByText('Dec 30, 2026')).toBeTruthy();
-    expect(screen.getByText('Jan 1')).toBeTruthy();
+    expect(screen.getByText('30 Dec 2026')).toBeTruthy();
+    expect(screen.getByText('1 Jan')).toBeTruthy();
   });
 
   test('without today, a day has no year', () => {
     render(<Text day={Day.of(2026, 12, 30)} />);
-    expect(screen.getByText('Dec 30')).toBeTruthy();
+    expect(screen.getByText('30 Dec')).toBeTruthy();
   });
 });

@@ -12,7 +12,7 @@ export const TodayContext = createContext(/** @type {Day | null} */ (null));
 
 /**
  * The text of a day alone: the short month and the day, and the year only for a day of another year than today.
- * Examples: "Sep 28", "Dec 30, 2025". See `dayText` in `Format.js`.
+ * Examples: "28 Sep", "30 Dec 2025". See `dayText` in `Format.js`.
  * @returns {(day: Day) => string}
  */
 export function useDayText() {

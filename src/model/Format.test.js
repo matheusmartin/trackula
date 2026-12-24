@@ -69,13 +69,13 @@ describe('Format', () => {
 
   test('shortMonth and shortDay', () => {
     expect([shortMonth(1), shortMonth(9), shortMonth(12)]).toEqual(['Jan', 'Sep', 'Dec']);
-    expect(shortDay(Day.of(2026, 9, 28))).toBe('Sep 28');
+    expect(shortDay(Day.of(2026, 9, 28))).toBe('28 Sep');
   });
 
   test('dayText gives the year only for a day of another year', () => {
     const today = Day.of(2026, 1, 3);
-    expect(dayText(Day.of(2026, 1, 2), today)).toBe('Jan 2');
-    expect(dayText(Day.of(2025, 12, 30), today)).toBe('Dec 30, 2025');
+    expect(dayText(Day.of(2026, 1, 2), today)).toBe('2 Jan');
+    expect(dayText(Day.of(2025, 12, 30), today)).toBe('30 Dec 2025');
   });
 
   test('formatTrimmed removes the zeros at the end and the float noise', () => {
@@ -109,8 +109,8 @@ describe('Format', () => {
   });
 
   test('formatDateRange shows the year once, or twice across a year', () => {
-    expect(formatDateRange(Day.of(2026, 7, 6), Day.of(2026, 10, 3))).toBe('Jul 6 – Oct 3, 2026');
-    expect(formatDateRange(Day.of(2025, 11, 3), Day.of(2026, 2, 1))).toBe('Nov 3, 2025 – Feb 1, 2026');
+    expect(formatDateRange(Day.of(2026, 7, 6), Day.of(2026, 10, 3))).toBe('6 Jul – 3 Oct 2026');
+    expect(formatDateRange(Day.of(2025, 11, 3), Day.of(2026, 2, 1))).toBe('3 Nov 2025 – 1 Feb 2026');
   });
 
   test('monthTitle and monthRangeTitle', () => {
@@ -122,19 +122,19 @@ describe('Format', () => {
 
   test('weekLabels show the month on the first row and when it changes', () => {
     const weeks = weekRows(daysBetween(Day.of(2026, 9, 2), Day.of(2026, 10, 6)));
-    expect(weekLabels(weeks)).toEqual(['Sep 2', '7', '14', '21', '28', 'Oct 5']);
+    expect(weekLabels(weeks)).toEqual(['2 Sep', '7', '14', '21', '28', '5 Oct']);
   });
 
   test('barLabel and barTitle', () => {
     const start = Day.of(2026, 9, 28);
-    expect(barLabel(start, BarUnit.WEEK)).toBe('Sep 28');
+    expect(barLabel(start, BarUnit.WEEK)).toBe('28 Sep');
     expect([barLabel(Day.of(2026, 9, 1), BarUnit.MONTH), barLabel(Day.of(2026, 1, 1), BarUnit.MONTH)]).toEqual([
       'Sep',
       'Jan ’26',
     ]);
     expect(barLabel(Day.of(2026, 9, 1), BarUnit.MONTH, true)).toBe('Sep ’26');
     expect(barLabel(Day.of(2026, 7, 1), BarUnit.QUARTER)).toBe('Q3 ’26');
-    expect(barTitle(start, BarUnit.WEEK)).toBe('Week of Sep 28, 2026');
+    expect(barTitle(start, BarUnit.WEEK)).toBe('Week of 28 Sep 2026');
     expect(barTitle(Day.of(2026, 9, 1), BarUnit.MONTH)).toBe('Sep 2026');
     expect(barTitle(Day.of(2026, 10, 1), BarUnit.QUARTER)).toBe('Q4 2026');
   });

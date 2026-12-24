@@ -17,7 +17,7 @@ import { Button } from '../components/Button.jsx';
 import { SegmentedButtons } from '../components/SegmentedButtons.jsx';
 import { Snackbar } from '../components/Snackbar.jsx';
 import { TodayTiles } from '../components/TodayTiles.jsx';
-import { MiniChart } from '../components/MiniChart.jsx';
+import { MiniChart } from '../charts/MiniChart.jsx';
 import { MetricDetail } from './MetricDetail.jsx';
 import { MetricsPage } from './MetricsPage.jsx';
 import { ScorePage } from './ScorePage.jsx';
@@ -27,7 +27,7 @@ import './MainPage.css';
 /** @import { JSX } from 'preact' */
 /** @import { Day } from '../../model/Day.js' */
 /** @import { Metric } from '../../model/Metric.js' */
-/** @import { Snapshot, Store } from '../../sheets/Store.js' */
+/** @import { Snapshot, Store } from '../../data/Store.js' */
 
 /**
  * The main page: the metrics in Today tiles, a table or calendars, where the user records values, or the score only.

@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import jsdoc from 'eslint-plugin-jsdoc';
 import globals from 'globals';
 
-/** The browser APIs that `src/sheets/` can use: it calls the Sheets REST API with `fetch`. They are in Node.js too. */
+/** The browser APIs that `src/data/` can use: it calls the Sheets REST API with `fetch`. They are in Node.js too. */
 const fetchGlobals = Object.fromEntries(
   [
     'fetch',
@@ -21,20 +21,20 @@ const fetchGlobals = Object.fromEntries(
 /**
  * A rule that lets a layer import only from the listed folders of `src/`, and from no package.
  * @param {string[]} allowed The other layers that this layer can use, for example `["model"]`.
- * @returns {import("eslint").Linter.RuleEntry} The rule.
+ * @returns {import('eslint').Linter.RuleEntry}
  */
 function onlyImports(allowed) {
-  const others = ['model', 'sheets', 'services', 'app'];
+  const others = ['model', 'data', 'services', 'app'];
   return [
     'error',
     {
       patterns: [
-        { regex: '^(?![./])', message: 'This layer uses no package. See CLAUDE.md.' },
+        { regex: '^(?![./])', message: 'This layer uses no package. See CLAUDE.md, "Dependencies between layers".' },
         ...others
           .filter((layer) => !allowed.includes(layer))
           .map((layer) => ({
             regex: `^\\.\\./(\\.\\./)*${layer}/`,
-            message: `This layer cannot use ${layer}. See CLAUDE.md.`,
+            message: `This layer cannot use ${layer}. See CLAUDE.md, "Dependencies between layers".`,
           })),
       ],
     },
@@ -42,7 +42,7 @@ function onlyImports(allowed) {
 }
 
 export default [
-  { ignores: ['dist/', 'design/', 'node_modules/', 'coverage/', '.claude/'] },
+  { ignores: ['dist/', 'design/', 'coverage/', '.claude/'] },
   js.configs.recommended,
   jsdoc.configs['flat/recommended-typescript-flavor-error'],
   {
@@ -66,11 +66,12 @@ export default [
           require: { FunctionDeclaration: true, ClassDeclaration: true, ArrowFunctionExpression: true },
         },
       ],
+      'jsdoc/require-param': ['error', { checkDestructured: false }],
+      'jsdoc/check-param-names': ['error', { checkDestructured: false }],
       'jsdoc/require-param-description': 'off',
       'jsdoc/require-returns-description': 'off',
       'jsdoc/require-property-description': 'off',
-      'jsdoc/require-param': ['error', { checkDestructured: false }],
-      'jsdoc/check-param-names': ['error', { checkDestructured: false }],
+      'jsdoc/no-defaults': 'off',
       'jsdoc/tag-lines': 'off',
       'jsdoc/no-undefined-types': 'off',
       'jsdoc/reject-any-type': 'off',
@@ -78,24 +79,22 @@ export default [
   },
   { files: ['src/model/**'], rules: { 'no-restricted-imports': onlyImports([]) } },
   {
-    files: ['src/sheets/**'],
+    files: ['src/data/**'],
     languageOptions: { globals: fetchGlobals },
     rules: { 'no-restricted-imports': onlyImports(['model']) },
   },
   {
     files: ['src/services/**'],
-    languageOptions: { globals: { ...globals.browser } },
-    rules: { 'no-restricted-imports': onlyImports(['model', 'sheets']) },
+    languageOptions: { globals: globals.browser },
+    rules: { 'no-restricted-imports': onlyImports(['model', 'data']) },
   },
-  { files: ['src/app/**'], languageOptions: { globals: { ...globals.browser } } },
+  { files: ['src/app/**'], languageOptions: { globals: globals.browser } },
   // Tests import vitest and can use test helpers of other layers.
   {
     files: ['src/**/*.test.{js,jsx}', 'src/**/testing/**'],
     rules: { 'no-restricted-imports': 'off', 'jsdoc/require-jsdoc': 'off' },
   },
-  { files: ['*.config.js', 'scripts/**'], languageOptions: { globals: { ...globals.node } } },
-  // The service worker template (vite.config.js writes dist/sw.js from it) and the scripts that index.html loads as
-  // they are.
-  { files: ['web/sw.js'], languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } } },
-  { files: ['public/**/*.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser } } },
+  { files: ['*.config.js', 'scripts/**'], languageOptions: { globals: globals.node } },
+  // The scripts that index.html loads as they are.
+  { files: ['public/**/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
 ];

@@ -4,7 +4,7 @@
  * downloads a file only when a text needs it. Other scripts use the fonts of the device.
  *
  * Not @fontsource/roboto/400.css: it also has the subset `symbols`, with black and white glyphs for some emojis.
- * Emojis use the color font of the device: see --font in theme.css.
+ * Emojis use the colour font of the device: see --font in tokens.css.
  */
 
 @font-face {
