@@ -105,8 +105,9 @@ Put logic in `src/model/` when you can: there, a test needs no browser.
 
 ## Code conventions
 
-- The names of the files in `src/` are in PascalCase, as in `CellFill.js`. The CSS files that have no component
-  (`tokens.css`, `themes.css`, `base.css`, `roboto.css`) are in lowercase, and `main.jsx` too.
+- A new file in `src/` has a name in `snake_case`, as in `cell_fill.js`. The older files are in PascalCase, as in
+  `CellFill.js`. The CSS files that have no component (`tokens.css`, `themes.css`, `base.css`, `roboto.css`) are in
+  lowercase, and `main.jsx` too.
 - Use `null` for "no value", not `undefined`.
 - `Day` (`src/model/Day.js`): there is one object for each date, from `Day.of`, `Day.tryParse` or the other static
   functions, never from `new`. So `===` compares days, and a day can be a `Map` key. Compare with `isBefore` and
